@@ -28,25 +28,31 @@ export type DoorSwing = 'in_left' | 'in_right' | 'out_left' | 'out_right';
 
 export interface SubRoomDimension {
   id: string;
-  label: string; // e.g., "Living & Kitchen", "Bedroom A", "Bedroom B", "Bathroom 1"
+  code: string; // e.g., "COMMON", "C", "D", "E", "F", "BATH-1", "BATH-2"
+  label: string; // e.g., "Living & Kitchen", "Bedroom C", "Bedroom D", "Bedroom E", "Bedroom F"
   lengthFt: number;
   lengthIn: number;
   widthFt: number;
   widthIn: number;
   closetWall?: ClosetWall;
+  closetWidthIn?: number;
+  closetDepthIn?: number;
   windowVariant?: WindowVariant;
   windowWidthIn?: number;
+  windowHeightIn?: number;
   windowOffsetFromLeftIn?: number;
   doorWidthIn?: number;
   doorSwing?: DoorSwing;
-  pillarBumpOutIn?: number; // > 6 in triggers structural alert
+  pillarBumpOutIn?: number; // >= 6 in triggers structural alert
+  pillarDepthIn?: number;
+  roomNotes?: string;
 }
 
 export interface RoomRecord {
-  id: string; // e.g. "sand-101"
+  id: string; // e.g. "sand-1101"
   building: BuildingId;
   floor: number;
-  roomNumber: string; // e.g. "101"
+  roomNumber: string; // e.g. "1101" or "101"
   stackSuffix: string; // e.g. "01"
   status: RoomStatus;
   archetype: UnitArchetypeCode;
@@ -61,7 +67,7 @@ export interface RoomRecord {
   polycamScanned: boolean;
   photosUploadedOneDrive: boolean;
   fireMapVerified: boolean;
-  occupantNote: string; // e.g. "B-SHARP Winter Stay - Skip until Dec 28"
+  occupantNote: string;
   subRooms: SubRoomDimension[];
   updatedAt: string;
 }
@@ -86,6 +92,8 @@ export interface BuildingMetadata {
   address: string;
   style: string;
   floors: number;
+  roomNumberingFormat: string;
+  bedroomLettersRule: string;
   totalUnitsEstimate: number;
   totalBedsEstimate: number;
   bedType: string;

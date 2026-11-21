@@ -7,15 +7,17 @@ export const BUILDINGS: Record<'sand' | 'sail' | 'surf', BuildingMetadata> = {
     address: '1 W. Victory Drive, Savannah, GA',
     style: 'Apartment-Style (1BR, 2BR, 4BR Private Bedrooms)',
     floors: 4,
-    totalUnitsEstimate: 64, // ~16 apartments per floor across 4 floors (~180-220 bedroom spaces)
+    roomNumberingFormat: '1101–1116 (Fl 1), 1201–1216 (Fl 2), 1301–1316 (Fl 3), 1401–1416 (Fl 4)',
+    bedroomLettersRule: '1-Bedroom = Room C | 2-Bedroom = Rooms C, D | 4-Bedroom = Rooms C, D, E, F',
+    totalUnitsEstimate: 64,
     totalBedsEstimate: 196,
     bedType: 'Full / Double Bed (54" × 75") — Bare Blue Mattress',
     kitchenType: 'Full Kitchen (Fridge, Stove/Oven, Microwave, Dishwasher, Granite Counter, Bar Stools)',
-    floorStackRule: 'Floor 1 has unique footprint & tight 1BR/ADA variations; Floors 2–4 stack vertically (02 (2-4) or X02).',
+    floorStackRule: 'Floor 1 (1101–1116) has unique ground-floor variations; Floors 2–4 (1201–1416) stack vertically.',
     architectContractor: 'Clayco (Design-Builder) / LJC (Architect)',
     scadUrl: 'https://www.scad.edu/life/buildings-and-facilities/sand-victory-village',
     summary:
-      'Sand is the only full apartment-style hall in Victory Village. Each student gets a private bedroom with a double bed and built-in dresser. Critical attention points from supervisor briefing: some 1-bedroom apartments are tighter and omit the living room couch altogether, and bedroom closet orientations flip between Left, Right, and Back walls across adjacent rooms.',
+      'Sand is the apartment-style hall in Victory Village (Building 1000 series: 1101–1416). Bedrooms inside each apartment are lettered starting at C: 1-bedroom units have Room C; 2-bedroom units have Rooms C & D; 4-bedroom units have Rooms C, D, E & F (A and B refer to the shared Living/Kitchen common area and Bathrooms).',
   },
   sail: {
     id: 'sail',
@@ -23,15 +25,17 @@ export const BUILDINGS: Record<'sand' | 'sail' | 'surf', BuildingMetadata> = {
     address: '201 W. Victory Drive, Savannah, GA',
     style: 'Suite-Style (4-Person Suites, 2-Person Suites, Single Studios)',
     floors: 4,
-    totalUnitsEstimate: 72, // ~18 suites per floor
+    roomNumberingFormat: '2101–2118 (Fl 1), 2201–2218 (Fl 2), 2301–2318 (Fl 3), 2401–2418 (Fl 4)',
+    bedroomLettersRule: 'Suites use Bedroom A & Bedroom B (or C/D per door plate); Single Studios are integrated',
+    totalUnitsEstimate: 72,
     totalBedsEstimate: 220,
     bedType: 'Twin XL Bed (36" × 80") — Bare Blue Mattress',
     kitchenType: 'Suite Living Area (No full stove; Single Studios include wet-bar cabinet with sink)',
-    floorStackRule: 'Floor 1 includes lobby/lounge offsets; Floors 2–4 stack identically and share templates with Surf.',
+    floorStackRule: 'Floor 1 (2101–2118) includes lobby/lounge offsets; Floors 2–4 (2201–2418) stack identically.',
     architectContractor: 'Clayco (Design-Builder) / LJC (Architect)',
     scadUrl: 'https://www.scad.edu/life/buildings-and-facilities/sail-victory-village',
     summary:
-      'Sail is a multi-story suite-style residence hall. 4-person suites pair two double-occupancy bedrooms around a central living room with soft seating and a wall-mounted TV shelf, plus two bathrooms. Single studios house one student with a couch, sink cabinet, and private bathroom.',
+      'Sail is a multi-story suite-style residence hall (2000 series). 4-person suites pair two double-occupancy bedrooms around a central living room with soft seating and a wall-mounted TV shelf, plus two bathrooms. Single studios house one student with a couch, sink cabinet, and private bathroom.',
   },
   surf: {
     id: 'surf',
@@ -39,7 +43,9 @@ export const BUILDINGS: Record<'sand' | 'sail' | 'surf', BuildingMetadata> = {
     address: '301 W. Victory Drive, Savannah, GA',
     style: 'Suite-Style (4-Person Suites, 2-Person Suites, Single Studios)',
     floors: 5,
-    totalUnitsEstimate: 90, // ~18 suites per floor across 5 floors (~440 beds capacity)
+    roomNumberingFormat: '3101–3118 (Fl 1) through 3501–3518 (Fl 5)',
+    bedroomLettersRule: 'Matches Sail Suite bedroom tabs (Double Bedrooms + Living + Baths)',
+    totalUnitsEstimate: 90,
     totalBedsEstimate: 440,
     bedType: 'Twin XL Bed (36" × 80") — Bare Blue Mattress',
     kitchenType: 'Suite Living Area (Shared living room; Single Studios include wet-bar sink cabinet)',
@@ -47,7 +53,7 @@ export const BUILDINGS: Record<'sand' | 'sail' | 'surf', BuildingMetadata> = {
     architectContractor: 'Clayco (Design-Builder) / LJC (Architect)',
     scadUrl: 'https://www.scad.edu/life/buildings-and-facilities/surf-victory-village',
     summary:
-      'Surf is the largest hall in Victory Village (~440 residents) and wraps the residential block alongside Sail. Because Surf and Sail share identical finishes, furniture manufacturers, and suite geometry, every 3D asset built for Sail plugs directly into Surf.',
+      'Surf is the largest hall in Victory Village (~440 residents, 3000 series) and wraps the residential block alongside Sail. Because Surf and Sail share identical finishes, furniture manufacturers, and suite geometry, every 3D asset built for Sail plugs directly into Surf.',
   },
 };
 
@@ -64,17 +70,300 @@ export const ARCHETYPE_CATALOG: Record<
     defaultSubRooms: SubRoomDimension[];
   }
 > = {
-  SAND_1BR_STD: {
-    code: 'SAND_1BR_STD',
+  SAND_4BR_CORNER: {
+    code: 'SAND_4BR_CORNER',
     building: 'sand',
-    title: 'Sand 1-Bedroom Standard Apartment (With Couch)',
-    occupancyBeds: 1,
-    bathrooms: 1,
+    title: 'Sand 4-Bedroom / 2-Bath Apartment (Rooms C, D, E, F)',
+    occupancyBeds: 4,
+    bathrooms: 2,
     hasCouchDefault: true,
-    plainEnglishRule: 'Full living room + kitchen with sofa, 1 private bedroom (Double bed), 1 full bathroom.',
+    plainEnglishRule:
+      '4 Private Bedrooms lettered C, D, E, F + Central Full Kitchen & Living Room + 2 Bathrooms (Left Wing C/D + Bath A; Right Wing E/F + Bath B).',
     defaultSubRooms: [
       {
         id: 'living',
+        code: 'COMMON',
+        label: 'Living Room & Full Kitchen',
+        lengthFt: 20,
+        lengthIn: 4,
+        widthFt: 14,
+        widthIn: 0,
+        windowVariant: 'double_wide',
+        windowWidthIn: 76,
+        windowOffsetFromLeftIn: 48,
+        doorWidthIn: 36,
+        doorSwing: 'in_right',
+        pillarBumpOutIn: 0,
+      },
+      {
+        id: 'bed-c',
+        code: 'C',
+        label: 'Bedroom C (Private)',
+        lengthFt: 12,
+        lengthIn: 6,
+        widthFt: 11,
+        widthIn: 0,
+        closetWall: 'left',
+        closetWidthIn: 48,
+        closetDepthIn: 24,
+        windowVariant: 'corner_dual',
+        windowWidthIn: 64,
+        windowOffsetFromLeftIn: 24,
+        doorWidthIn: 32,
+        doorSwing: 'in_left',
+        pillarBumpOutIn: 8,
+      },
+      {
+        id: 'bed-d',
+        code: 'D',
+        label: 'Bedroom D (Private)',
+        lengthFt: 11,
+        lengthIn: 4,
+        widthFt: 10,
+        widthIn: 2,
+        closetWall: 'right',
+        closetWidthIn: 48,
+        closetDepthIn: 24,
+        windowVariant: 'single_std',
+        windowWidthIn: 42,
+        windowOffsetFromLeftIn: 30,
+        doorWidthIn: 32,
+        doorSwing: 'in_right',
+        pillarBumpOutIn: 0,
+      },
+      {
+        id: 'bed-e',
+        code: 'E',
+        label: 'Bedroom E (Private)',
+        lengthFt: 11,
+        lengthIn: 4,
+        widthFt: 10,
+        widthIn: 2,
+        closetWall: 'back',
+        closetWidthIn: 48,
+        closetDepthIn: 24,
+        windowVariant: 'single_std',
+        windowWidthIn: 42,
+        windowOffsetFromLeftIn: 30,
+        doorWidthIn: 32,
+        doorSwing: 'in_left',
+        pillarBumpOutIn: 0,
+      },
+      {
+        id: 'bed-f',
+        code: 'F',
+        label: 'Bedroom F (Private)',
+        lengthFt: 11,
+        lengthIn: 10,
+        widthFt: 10,
+        widthIn: 6,
+        closetWall: 'right',
+        closetWidthIn: 48,
+        closetDepthIn: 24,
+        windowVariant: 'single_std',
+        windowWidthIn: 42,
+        windowOffsetFromLeftIn: 30,
+        doorWidthIn: 32,
+        doorSwing: 'in_right',
+        pillarBumpOutIn: 0,
+      },
+      {
+        id: 'bath-1',
+        code: 'BATH-1',
+        label: 'Bathroom 1 (C/D Wing)',
+        lengthFt: 8,
+        lengthIn: 6,
+        widthFt: 5,
+        widthIn: 6,
+        doorWidthIn: 30,
+        doorSwing: 'in_left',
+      },
+      {
+        id: 'bath-2',
+        code: 'BATH-2',
+        label: 'Bathroom 2 (E/F Wing)',
+        lengthFt: 8,
+        lengthIn: 6,
+        widthFt: 5,
+        widthIn: 6,
+        doorWidthIn: 30,
+        doorSwing: 'in_right',
+      },
+    ],
+  },
+  SAND_4BR_INLINE: {
+    code: 'SAND_4BR_INLINE',
+    building: 'sand',
+    title: 'Sand 4-Bedroom / 2-Bath Inline Row Apartment (Rooms C, D, E, F)',
+    occupancyBeds: 4,
+    bathrooms: 2,
+    hasCouchDefault: true,
+    plainEnglishRule:
+      'All 4 private bedrooms (C, D, E, F) lined along the window facade, with Kitchen/Living & 2 Bathrooms along the corridor core.',
+    defaultSubRooms: [
+      {
+        id: 'living',
+        code: 'COMMON',
+        label: 'Living Room & Full Kitchen',
+        lengthFt: 19,
+        lengthIn: 0,
+        widthFt: 13,
+        widthIn: 6,
+        windowVariant: 'single_std',
+        windowWidthIn: 48,
+        windowOffsetFromLeftIn: 36,
+        doorWidthIn: 36,
+        doorSwing: 'in_left',
+      },
+      {
+        id: 'bed-c',
+        code: 'C',
+        label: 'Bedroom C',
+        lengthFt: 11,
+        lengthIn: 2,
+        widthFt: 10,
+        widthIn: 0,
+        closetWall: 'left',
+        windowVariant: 'single_std',
+        windowWidthIn: 42,
+      },
+      {
+        id: 'bed-d',
+        code: 'D',
+        label: 'Bedroom D',
+        lengthFt: 11,
+        lengthIn: 2,
+        widthFt: 10,
+        widthIn: 0,
+        closetWall: 'right',
+        windowVariant: 'single_std',
+        windowWidthIn: 42,
+      },
+      {
+        id: 'bed-e',
+        code: 'E',
+        label: 'Bedroom E',
+        lengthFt: 11,
+        lengthIn: 2,
+        widthFt: 10,
+        widthIn: 0,
+        closetWall: 'left',
+        windowVariant: 'single_std',
+        windowWidthIn: 42,
+      },
+      {
+        id: 'bed-f',
+        code: 'F',
+        label: 'Bedroom F',
+        lengthFt: 11,
+        lengthIn: 2,
+        widthFt: 10,
+        widthIn: 0,
+        closetWall: 'right',
+        windowVariant: 'single_std',
+        windowWidthIn: 42,
+      },
+      {
+        id: 'bath-1',
+        code: 'BATH-1',
+        label: 'Bathroom 1 (C/D)',
+        lengthFt: 8,
+        lengthIn: 4,
+        widthFt: 5,
+        widthIn: 6,
+      },
+      {
+        id: 'bath-2',
+        code: 'BATH-2',
+        label: 'Bathroom 2 (E/F)',
+        lengthFt: 8,
+        lengthIn: 4,
+        widthFt: 5,
+        widthIn: 6,
+      },
+    ],
+  },
+  SAND_2BR_STD: {
+    code: 'SAND_2BR_STD',
+    building: 'sand',
+    title: 'Sand 2-Bedroom / 1-Bath Apartment (Rooms C & D)',
+    occupancyBeds: 2,
+    bathrooms: 1,
+    hasCouchDefault: true,
+    plainEnglishRule: 'Full kitchen + living room in center, 2 private bedrooms lettered Room C & Room D, 1 shared bathroom.',
+    defaultSubRooms: [
+      {
+        id: 'living',
+        code: 'COMMON',
+        label: 'Living Room & Full Kitchen',
+        lengthFt: 18,
+        lengthIn: 0,
+        widthFt: 12,
+        widthIn: 6,
+        windowVariant: 'double_wide',
+        windowWidthIn: 72,
+        windowOffsetFromLeftIn: 40,
+        doorWidthIn: 36,
+        doorSwing: 'in_right',
+        pillarBumpOutIn: 0,
+      },
+      {
+        id: 'bed-c',
+        code: 'C',
+        label: 'Bedroom C (Private)',
+        lengthFt: 11,
+        lengthIn: 8,
+        widthFt: 10,
+        widthIn: 6,
+        closetWall: 'left',
+        windowVariant: 'single_std',
+        windowWidthIn: 42,
+        windowOffsetFromLeftIn: 30,
+        doorWidthIn: 32,
+        doorSwing: 'in_left',
+        pillarBumpOutIn: 0,
+      },
+      {
+        id: 'bed-d',
+        code: 'D',
+        label: 'Bedroom D (Private)',
+        lengthFt: 11,
+        lengthIn: 8,
+        widthFt: 10,
+        widthIn: 6,
+        closetWall: 'right',
+        windowVariant: 'single_std',
+        windowWidthIn: 42,
+        windowOffsetFromLeftIn: 30,
+        doorWidthIn: 32,
+        doorSwing: 'in_right',
+        pillarBumpOutIn: 0,
+      },
+      {
+        id: 'bath-1',
+        code: 'BATH-1',
+        label: 'Shared Bathroom (C & D)',
+        lengthFt: 8,
+        lengthIn: 6,
+        widthFt: 5,
+        widthIn: 6,
+        doorWidthIn: 30,
+        doorSwing: 'in_right',
+      },
+    ],
+  },
+  SAND_1BR_STD: {
+    code: 'SAND_1BR_STD',
+    building: 'sand',
+    title: 'Sand 1-Bedroom Standard Apartment (Room C — With Couch)',
+    occupancyBeds: 1,
+    bathrooms: 1,
+    hasCouchDefault: true,
+    plainEnglishRule: 'Full living room + kitchen with sofa, 1 private bedroom lettered Room C (Double bed), 1 full bathroom.',
+    defaultSubRooms: [
+      {
+        id: 'living',
+        code: 'COMMON',
         label: 'Living Room & Kitchen',
         lengthFt: 16,
         lengthIn: 6,
@@ -88,8 +377,9 @@ export const ARCHETYPE_CATALOG: Record<
         pillarBumpOutIn: 0,
       },
       {
-        id: 'bed-a',
-        label: 'Bedroom A (Private)',
+        id: 'bed-c',
+        code: 'C',
+        label: 'Bedroom C (Private)',
         lengthFt: 11,
         lengthIn: 6,
         widthFt: 10,
@@ -104,6 +394,7 @@ export const ARCHETYPE_CATALOG: Record<
       },
       {
         id: 'bath-1',
+        code: 'BATH-1',
         label: 'Bathroom 1',
         lengthFt: 8,
         lengthIn: 0,
@@ -117,15 +408,16 @@ export const ARCHETYPE_CATALOG: Record<
   SAND_1BR_TIGHT: {
     code: 'SAND_1BR_TIGHT',
     building: 'sand',
-    title: 'Sand 1-Bedroom Compact Apartment (NO Couch Alert)',
+    title: 'Sand 1-Bedroom Compact Apartment (Room C — NO Couch Alert)',
     occupancyBeds: 1,
     bathrooms: 1,
     hasCouchDefault: false,
     plainEnglishRule:
-      'Flagged in meeting! Tighter kitchen/entry footprint with NO living room couch — only bed, desk, dresser, and kitchen.',
+      'Flagged in meeting! Tighter kitchen/entry footprint with NO living room couch — only Room C bed, desk, dresser, and kitchen.',
     defaultSubRooms: [
       {
         id: 'living',
+        code: 'COMMON',
         label: 'Compact Kitchen / Entry (No Couch)',
         lengthFt: 10,
         lengthIn: 6,
@@ -136,8 +428,9 @@ export const ARCHETYPE_CATALOG: Record<
         pillarBumpOutIn: 14,
       },
       {
-        id: 'bed-a',
-        label: 'Bedroom A (Private)',
+        id: 'bed-c',
+        code: 'C',
+        label: 'Bedroom C (Private)',
         lengthFt: 11,
         lengthIn: 0,
         widthFt: 10,
@@ -152,6 +445,7 @@ export const ARCHETYPE_CATALOG: Record<
       },
       {
         id: 'bath-1',
+        code: 'BATH-1',
         label: 'Bathroom 1',
         lengthFt: 7,
         lengthIn: 6,
@@ -162,248 +456,10 @@ export const ARCHETYPE_CATALOG: Record<
       },
     ],
   },
-  SAND_2BR_STD: {
-    code: 'SAND_2BR_STD',
-    building: 'sand',
-    title: 'Sand 2-Bedroom / 1-Bath Apartment',
-    occupancyBeds: 2,
-    bathrooms: 1,
-    hasCouchDefault: true,
-    plainEnglishRule: 'Full kitchen + living room in center, 2 private bedrooms (Bed A & Bed B), 1 shared bathroom.',
-    defaultSubRooms: [
-      {
-        id: 'living',
-        label: 'Living Room & Full Kitchen',
-        lengthFt: 18,
-        lengthIn: 0,
-        widthFt: 12,
-        widthIn: 6,
-        windowVariant: 'double_wide',
-        windowWidthIn: 72,
-        windowOffsetFromLeftIn: 40,
-        doorWidthIn: 36,
-        doorSwing: 'in_right',
-        pillarBumpOutIn: 0,
-      },
-      {
-        id: 'bed-a',
-        label: 'Bedroom A',
-        lengthFt: 11,
-        lengthIn: 8,
-        widthFt: 10,
-        widthIn: 6,
-        closetWall: 'left',
-        windowVariant: 'single_std',
-        windowWidthIn: 42,
-        windowOffsetFromLeftIn: 30,
-        doorWidthIn: 32,
-        doorSwing: 'in_left',
-        pillarBumpOutIn: 0,
-      },
-      {
-        id: 'bed-b',
-        label: 'Bedroom B',
-        lengthFt: 11,
-        lengthIn: 8,
-        widthFt: 10,
-        widthIn: 6,
-        closetWall: 'right',
-        windowVariant: 'single_std',
-        windowWidthIn: 42,
-        windowOffsetFromLeftIn: 30,
-        doorWidthIn: 32,
-        doorSwing: 'in_right',
-        pillarBumpOutIn: 0,
-      },
-      {
-        id: 'bath-1',
-        label: 'Shared Bathroom',
-        lengthFt: 8,
-        lengthIn: 6,
-        widthFt: 5,
-        widthIn: 6,
-        doorWidthIn: 30,
-        doorSwing: 'in_right',
-      },
-    ],
-  },
-  SAND_4BR_CORNER: {
-    code: 'SAND_4BR_CORNER',
-    building: 'sand',
-    title: 'Sand 4-Bedroom / 2-Bath Split-Wing Apartment',
-    occupancyBeds: 4,
-    bathrooms: 2,
-    hasCouchDefault: true,
-    plainEnglishRule: '2 bedrooms + 1 bath on Left Wing, central Full Kitchen & Living Room, 2 bedrooms + 1 bath on Right Wing.',
-    defaultSubRooms: [
-      {
-        id: 'living',
-        label: 'Central Living & Kitchen',
-        lengthFt: 20,
-        lengthIn: 4,
-        widthFt: 14,
-        widthIn: 0,
-        windowVariant: 'double_wide',
-        windowWidthIn: 76,
-        windowOffsetFromLeftIn: 48,
-        doorWidthIn: 36,
-        doorSwing: 'in_right',
-        pillarBumpOutIn: 0,
-      },
-      {
-        id: 'bed-a',
-        label: 'Bedroom A (Corner Large)',
-        lengthFt: 12,
-        lengthIn: 6,
-        widthFt: 11,
-        widthIn: 0,
-        closetWall: 'left',
-        windowVariant: 'corner_dual',
-        windowWidthIn: 64,
-        windowOffsetFromLeftIn: 24,
-        doorWidthIn: 32,
-        doorSwing: 'in_left',
-        pillarBumpOutIn: 8,
-      },
-      {
-        id: 'bed-b',
-        label: 'Bedroom B (Inner Left)',
-        lengthFt: 11,
-        lengthIn: 4,
-        widthFt: 10,
-        widthIn: 2,
-        closetWall: 'right',
-        windowVariant: 'single_std',
-        windowWidthIn: 42,
-        windowOffsetFromLeftIn: 30,
-        doorWidthIn: 32,
-        doorSwing: 'in_right',
-        pillarBumpOutIn: 0,
-      },
-      {
-        id: 'bed-c',
-        label: 'Bedroom C (Inner Right)',
-        lengthFt: 11,
-        lengthIn: 4,
-        widthFt: 10,
-        widthIn: 2,
-        closetWall: 'back',
-        windowVariant: 'single_std',
-        windowWidthIn: 42,
-        windowOffsetFromLeftIn: 30,
-        doorWidthIn: 32,
-        doorSwing: 'in_left',
-        pillarBumpOutIn: 0,
-      },
-      {
-        id: 'bed-d',
-        label: 'Bedroom D (Outer Right)',
-        lengthFt: 11,
-        lengthIn: 10,
-        widthFt: 10,
-        widthIn: 6,
-        closetWall: 'right',
-        windowVariant: 'single_std',
-        windowWidthIn: 42,
-        windowOffsetFromLeftIn: 30,
-        doorWidthIn: 32,
-        doorSwing: 'in_right',
-        pillarBumpOutIn: 0,
-      },
-      {
-        id: 'bath-1',
-        label: 'Bathroom 1 (Left Wing)',
-        lengthFt: 8,
-        lengthIn: 6,
-        widthFt: 5,
-        widthIn: 6,
-        doorWidthIn: 30,
-        doorSwing: 'in_left',
-      },
-      {
-        id: 'bath-2',
-        label: 'Bathroom 2 (Right Wing)',
-        lengthFt: 8,
-        lengthIn: 6,
-        widthFt: 5,
-        widthIn: 6,
-        doorWidthIn: 30,
-        doorSwing: 'in_right',
-      },
-    ],
-  },
-  SAND_4BR_INLINE: {
-    code: 'SAND_4BR_INLINE',
-    building: 'sand',
-    title: 'Sand 4-Bedroom / 2-Bath Inline Row Apartment',
-    occupancyBeds: 4,
-    bathrooms: 2,
-    hasCouchDefault: true,
-    plainEnglishRule: 'All 4 private bedrooms lined along the window facade, with Kitchen/Living & 2 Bathrooms along the corridor core.',
-    defaultSubRooms: [
-      {
-        id: 'living',
-        label: 'Living Room & Kitchen',
-        lengthFt: 19,
-        lengthIn: 0,
-        widthFt: 13,
-        widthIn: 6,
-        windowVariant: 'single_std',
-        windowWidthIn: 48,
-        windowOffsetFromLeftIn: 36,
-        doorWidthIn: 36,
-        doorSwing: 'in_left',
-      },
-      {
-        id: 'bed-a',
-        label: 'Bedroom A',
-        lengthFt: 11,
-        lengthIn: 2,
-        widthFt: 10,
-        widthIn: 0,
-        closetWall: 'left',
-        windowVariant: 'single_std',
-        windowWidthIn: 42,
-      },
-      {
-        id: 'bed-b',
-        label: 'Bedroom B',
-        lengthFt: 11,
-        lengthIn: 2,
-        widthFt: 10,
-        widthIn: 0,
-        closetWall: 'right',
-        windowVariant: 'single_std',
-        windowWidthIn: 42,
-      },
-      {
-        id: 'bed-c',
-        label: 'Bedroom C',
-        lengthFt: 11,
-        lengthIn: 2,
-        widthFt: 10,
-        widthIn: 0,
-        closetWall: 'left',
-        windowVariant: 'single_std',
-        windowWidthIn: 42,
-      },
-      {
-        id: 'bed-d',
-        label: 'Bedroom D',
-        lengthFt: 11,
-        lengthIn: 2,
-        widthFt: 10,
-        widthIn: 0,
-        closetWall: 'right',
-        windowVariant: 'single_std',
-        windowWidthIn: 42,
-      },
-    ],
-  },
   SAIL_4P_SUITE: {
     code: 'SAIL_4P_SUITE',
     building: 'sail',
-    title: 'Sail 4-Person Double-Bedroom Suite (2 Bed / 2 Bath)',
+    title: 'Sail 4-Person Double-Bedroom Suite (2 Double Rooms + 2 Baths)',
     occupancyBeds: 4,
     bathrooms: 2,
     hasCouchDefault: true,
@@ -411,6 +467,7 @@ export const ARCHETYPE_CATALOG: Record<
     defaultSubRooms: [
       {
         id: 'living',
+        code: 'COMMON',
         label: 'Suite Shared Living Room',
         lengthFt: 15,
         lengthIn: 0,
@@ -422,8 +479,9 @@ export const ARCHETYPE_CATALOG: Record<
         doorSwing: 'in_right',
       },
       {
-        id: 'bed-a',
-        label: 'Double Bedroom A (2 Twin XL Beds)',
+        id: 'bed-c',
+        code: 'C',
+        label: 'Double Bedroom C/A (2 Twin XL Beds)',
         lengthFt: 15,
         lengthIn: 6,
         widthFt: 11,
@@ -435,8 +493,9 @@ export const ARCHETYPE_CATALOG: Record<
         doorSwing: 'in_left',
       },
       {
-        id: 'bed-b',
-        label: 'Double Bedroom B (2 Twin XL Beds)',
+        id: 'bed-d',
+        code: 'D',
+        label: 'Double Bedroom D/B (2 Twin XL Beds)',
         lengthFt: 15,
         lengthIn: 6,
         widthFt: 11,
@@ -449,7 +508,8 @@ export const ARCHETYPE_CATALOG: Record<
       },
       {
         id: 'bath-1',
-        label: 'Suite Bathroom A',
+        code: 'BATH-1',
+        label: 'Suite Bathroom 1',
         lengthFt: 8,
         lengthIn: 0,
         widthFt: 5,
@@ -457,7 +517,8 @@ export const ARCHETYPE_CATALOG: Record<
       },
       {
         id: 'bath-2',
-        label: 'Suite Bathroom B',
+        code: 'BATH-2',
+        label: 'Suite Bathroom 2',
         lengthFt: 8,
         lengthIn: 0,
         widthFt: 5,
@@ -476,6 +537,7 @@ export const ARCHETYPE_CATALOG: Record<
     defaultSubRooms: [
       {
         id: 'living',
+        code: 'COMMON',
         label: 'Suite Living Area',
         lengthFt: 13,
         lengthIn: 6,
@@ -483,8 +545,9 @@ export const ARCHETYPE_CATALOG: Record<
         widthIn: 0,
       },
       {
-        id: 'bed-a',
-        label: 'Double Bedroom (2 Twin XL Beds)',
+        id: 'bed-c',
+        code: 'C',
+        label: 'Double Bedroom C (2 Twin XL Beds)',
         lengthFt: 15,
         lengthIn: 4,
         widthFt: 11,
@@ -495,6 +558,7 @@ export const ARCHETYPE_CATALOG: Record<
       },
       {
         id: 'bath-1',
+        code: 'BATH-1',
         label: 'Suite Bathroom',
         lengthFt: 8,
         lengthIn: 0,
@@ -514,6 +578,7 @@ export const ARCHETYPE_CATALOG: Record<
     defaultSubRooms: [
       {
         id: 'living',
+        code: 'STUDIO',
         label: 'Integrated Studio Bedroom & Wet-Bar Living',
         lengthFt: 17,
         lengthIn: 6,
@@ -525,6 +590,7 @@ export const ARCHETYPE_CATALOG: Record<
       },
       {
         id: 'bath-1',
+        code: 'BATH-1',
         label: 'Private Bathroom',
         lengthFt: 7,
         lengthIn: 8,
@@ -544,6 +610,7 @@ export const ARCHETYPE_CATALOG: Record<
     defaultSubRooms: [
       {
         id: 'living',
+        code: 'COMMON',
         label: 'Suite Shared Living Room',
         lengthFt: 15,
         lengthIn: 0,
@@ -551,8 +618,9 @@ export const ARCHETYPE_CATALOG: Record<
         widthIn: 0,
       },
       {
-        id: 'bed-a',
-        label: 'Double Bedroom A (2 Twin XL Beds)',
+        id: 'bed-c',
+        code: 'C',
+        label: 'Double Bedroom C (2 Twin XL Beds)',
         lengthFt: 15,
         lengthIn: 6,
         widthFt: 11,
@@ -560,13 +628,32 @@ export const ARCHETYPE_CATALOG: Record<
         closetWall: 'back',
       },
       {
-        id: 'bed-b',
-        label: 'Double Bedroom B (2 Twin XL Beds)',
+        id: 'bed-d',
+        code: 'D',
+        label: 'Double Bedroom D (2 Twin XL Beds)',
         lengthFt: 15,
         lengthIn: 6,
         widthFt: 11,
         widthIn: 6,
         closetWall: 'back',
+      },
+      {
+        id: 'bath-1',
+        code: 'BATH-1',
+        label: 'Suite Bathroom 1',
+        lengthFt: 8,
+        lengthIn: 0,
+        widthFt: 5,
+        widthIn: 4,
+      },
+      {
+        id: 'bath-2',
+        code: 'BATH-2',
+        label: 'Suite Bathroom 2',
+        lengthFt: 8,
+        lengthIn: 0,
+        widthFt: 5,
+        widthIn: 4,
       },
     ],
   },
@@ -581,6 +668,7 @@ export const ARCHETYPE_CATALOG: Record<
     defaultSubRooms: [
       {
         id: 'living',
+        code: 'COMMON',
         label: 'Suite Living Area',
         lengthFt: 13,
         lengthIn: 6,
@@ -588,12 +676,22 @@ export const ARCHETYPE_CATALOG: Record<
         widthIn: 0,
       },
       {
-        id: 'bed-a',
-        label: 'Double Bedroom (2 Twin XL Beds)',
+        id: 'bed-c',
+        code: 'C',
+        label: 'Double Bedroom C (2 Twin XL Beds)',
         lengthFt: 15,
         lengthIn: 4,
         widthFt: 11,
         widthIn: 6,
+      },
+      {
+        id: 'bath-1',
+        code: 'BATH-1',
+        label: 'Suite Bathroom',
+        lengthFt: 8,
+        lengthIn: 0,
+        widthFt: 5,
+        widthIn: 4,
       },
     ],
   },
@@ -608,10 +706,20 @@ export const ARCHETYPE_CATALOG: Record<
     defaultSubRooms: [
       {
         id: 'living',
+        code: 'STUDIO',
         label: 'Integrated Studio Space',
         lengthFt: 17,
         lengthIn: 6,
         widthFt: 12,
+        widthIn: 4,
+      },
+      {
+        id: 'bath-1',
+        code: 'BATH-1',
+        label: 'Private Bathroom',
+        lengthFt: 7,
+        lengthIn: 8,
+        widthFt: 5,
         widthIn: 4,
       },
     ],
@@ -619,7 +727,7 @@ export const ARCHETYPE_CATALOG: Record<
   UNIQUE_1ST_FLOOR_ADA: {
     code: 'UNIQUE_1ST_FLOOR_ADA',
     building: 'all',
-    title: '1st Floor Unique / ADA / Structural Shaft Variant',
+    title: '1st Floor Unique / ADA / Structural Shaft Variant (C, D)',
     occupancyBeds: 2,
     bathrooms: 1,
     hasCouchDefault: true,
@@ -628,6 +736,7 @@ export const ARCHETYPE_CATALOG: Record<
     defaultSubRooms: [
       {
         id: 'living',
+        code: 'COMMON',
         label: 'Ground-Floor Living Area (Custom Geometry)',
         lengthFt: 17,
         lengthIn: 2,
@@ -636,8 +745,9 @@ export const ARCHETYPE_CATALOG: Record<
         pillarBumpOutIn: 18,
       },
       {
-        id: 'bed-a',
-        label: 'Ground-Floor Bedroom A (ADA Clearance)',
+        id: 'bed-c',
+        code: 'C',
+        label: 'Bedroom C (ADA Clearance)',
         lengthFt: 13,
         lengthIn: 4,
         widthFt: 12,
@@ -645,7 +755,18 @@ export const ARCHETYPE_CATALOG: Record<
         closetWall: 'left',
       },
       {
+        id: 'bed-d',
+        code: 'D',
+        label: 'Bedroom D (ADA Clearance)',
+        lengthFt: 12,
+        lengthIn: 6,
+        widthFt: 11,
+        widthIn: 4,
+        closetWall: 'right',
+      },
+      {
         id: 'bath-1',
+        code: 'BATH-1',
         label: 'ADA Roll-In Bathroom',
         lengthFt: 9,
         lengthIn: 6,
@@ -661,7 +782,7 @@ export const MASTER_FURNITURE_CATALOG: FurnitureSpec[] = [
     id: 'furn-sand-bed',
     buildingScope: 'sand',
     category: 'Bedroom',
-    name: 'Sand Full/Double Bed Frame + Bare Blue Mattress',
+    name: 'Sand Full/Double Bed Frame + Bare Blue Mattress (Rooms C, D, E, F)',
     widthIn: 54,
     depthIn: 75,
     heightIn: 24,
@@ -719,7 +840,7 @@ export const MASTER_FURNITURE_CATALOG: FurnitureSpec[] = [
     heightIn: 42,
     finishMaterial: 'Matching Blonde Oak Laminate',
     colorHex: '#c89d66',
-    notes: 'Check whether placed inside closet nook or along bedroom wall.',
+    notes: 'Check whether placed inside closet nook or along bedroom wall in C, D, E, F.',
     includeInRender: true,
   },
   {
@@ -802,15 +923,15 @@ export const MASTER_FURNITURE_CATALOG: FurnitureSpec[] = [
   },
 ];
 
-// Generate realistic pre-populated Victory Village rooms across Sand, Sail, and Surf
+// Generate realistic pre-populated Victory Village rooms across Sand (1101-1416), Sail (2101-2418), and Surf (3101-3518)
 export function generateInitialRooms(): RoomRecord[] {
   const rooms: RoomRecord[] = [];
 
-  // 1. SAND (Floors 1 to 4, Rooms X01 to X16)
+  // 1. SAND (Building 1: Floors 1 to 4 -> 1101..1116, 1201..1216, 1301..1316, 1401..1416)
   for (let floor = 1; floor <= 4; floor++) {
     for (let unit = 1; unit <= 16; unit++) {
       const suffix = unit.toString().padStart(2, '0');
-      const roomNumber = `${floor}${suffix}`;
+      const roomNumber = `1${floor}${suffix}`; // e.g., 1101, 1102, 1201
       let archetype: UnitArchetypeCode = 'SAND_4BR_CORNER';
       let hasCouch = true;
       let isFirstFloorUnique = false;
@@ -832,18 +953,17 @@ export function generateInitialRooms(): RoomRecord[] {
         archetype = 'SAND_4BR_CORNER';
       }
 
-      // Realistic initial statuses for Sand Floor 1 so KJ can see immediate progress & B-SHARP flags
       let status: RoomRecord['status'] = 'unvisited';
       let occupantNote = '';
       if (floor === 1 && unit === 1) {
         status = 'measured';
-        occupantNote = 'First room measured on Saturday shift!';
+        occupantNote = 'Sand 1101 — Active measurement room (Rooms C, D, E, F tabs ready)';
       } else if (floor === 1 && (unit === 3 || unit === 7 || unit === 11)) {
         status = 'occupied_skip';
-        occupantNote = 'B-SHARP / Winter Athlete occupied — skip for now, check upper floor X' + suffix;
+        occupantNote = 'B-SHARP / Winter Athlete occupied — skip for now, check upper floor 12' + suffix;
       } else if (floor > 1 && unit === 1) {
         status = 'cloned_archetype';
-        occupantNote = 'Stacked above 101 — verify vertical match';
+        occupantNote = 'Stacked above 1101 — verify vertical match';
       }
 
       const template = ARCHETYPE_CATALOG[archetype];
@@ -873,11 +993,11 @@ export function generateInitialRooms(): RoomRecord[] {
     }
   }
 
-  // 2. SAIL (Floors 1 to 4, Rooms X01 to X18)
+  // 2. SAIL (Building 2: Floors 1 to 4 -> 2101..2418)
   for (let floor = 1; floor <= 4; floor++) {
     for (let unit = 1; unit <= 18; unit++) {
       const suffix = unit.toString().padStart(2, '0');
-      const roomNumber = `${floor}${suffix}`;
+      const roomNumber = `2${floor}${suffix}`;
       let archetype: UnitArchetypeCode = 'SAIL_4P_SUITE';
       let isFirstFloorUnique = false;
 
@@ -917,11 +1037,11 @@ export function generateInitialRooms(): RoomRecord[] {
     }
   }
 
-  // 3. SURF (Floors 1 to 5, Rooms X01 to X18)
+  // 3. SURF (Building 3: Floors 1 to 5 -> 3101..3518)
   for (let floor = 1; floor <= 5; floor++) {
     for (let unit = 1; unit <= 18; unit++) {
       const suffix = unit.toString().padStart(2, '0');
-      const roomNumber = `${floor}${suffix}`;
+      const roomNumber = `3${floor}${suffix}`;
       let archetype: UnitArchetypeCode = 'SURF_4P_SUITE';
       let isFirstFloorUnique = false;
 

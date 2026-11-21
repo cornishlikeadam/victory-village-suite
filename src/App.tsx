@@ -1,27 +1,23 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle,
-  Building2,
   Calculator,
-  Camera,
   CheckCircle2,
-  ClipboardCheck,
   Clock,
+  Cloud,
   Copy,
   Download,
   ExternalLink,
   FileSpreadsheet,
   FolderSync,
   Grid,
-  HelpCircle,
   Info,
   Layers,
   Plus,
   RefreshCw,
   Ruler,
   Search,
-  Sliders,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import {
   ARCHETYPE_CATALOG,
@@ -50,8 +46,8 @@ import {
 } from './utils/spatialCalculators';
 import { OverheadBlueprintPreview } from './components/OverheadBlueprintPreview';
 
-const STORAGE_KEY = 'scad_victory_village_rooms_v1';
-const HOURS_STORAGE_KEY = 'scad_victory_village_hours_v1';
+const STORAGE_KEY = 'scad_victory_village_rooms_v2';
+const HOURS_STORAGE_KEY = 'scad_victory_village_hours_v2';
 
 const STATUS_META: Record<
   RoomStatus,
@@ -109,11 +105,18 @@ export function App() {
   const [activeTab, setActiveTab] = useState<
     'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas'
   >('directory_suite');
-  const [selectedRoomId, setSelectedRoomId] = useState<string>('sand-101');
+  const [selectedRoomId, setSelectedRoomId] = useState<string>('sand-1101');
+  const [activeSubRoomCode, setActiveSubRoomCode] = useState<string>('ALL');
   const [floorFilter, setFloorFilter] = useState<number | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<RoomStatus | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [copiedFilename, setCopiedFilename] = useState<string | null>(null);
+
+  // Cloud Sync State (Vercel Blob)
+  const [cloudStatus, setCloudStatus] = useState<'loading' | 'saved' | 'saving' | 'local_only'>('loading');
+  const [lastCloudSavedAt, setLastCloudSavedAt] = useState<string | null>(null);
+  const saveTimerRef = useRef<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Homebase Hours Tracker (20h Fri+Sat cap, 40h Sun-Sat cap)
   const [hoursState, setHoursState] = useState(() => {
@@ -125,11 +128,75 @@ export function App() {
     }
     return {
       friMeetingHours: 0.75,
-      satMeetingHours: 0.67, // 10:00 to 10:40 AM (40 mins)
+      satMeetingHours: 0.67, // 10:00 to 10:40 AM
       satFieldHours: 3.5,
       sunToSatWeekHours: 0,
     };
   });
+
+  // Load latest cloud state on mount so phone & laptop stay 100% synced
+  useEffect(() => {
+    let cancelled = false;
+    async function fetchCloudState() {
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (!res.ok) {
+          if (!cancelled) setCloudStatus('local_only');
+          return;
+        }
+        const payload = await res.json();
+        if (!cancelled && payload.exists && payload.data?.rooms?.length) {
+          setRooms(payload.data.rooms);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.data.rooms));
+          if (payload.data.hoursState) {
+            setHoursState(payload.data.hoursState);
+            localStorage.setItem(HOURS_STORAGE_KEY, JSON.stringify(payload.data.hoursState));
+          }
+          setLastCloudSavedAt(payload.updatedAt || new Date().toISOString());
+          setCloudStatus('saved');
+        } else if (!cancelled) {
+          setCloudStatus('saved');
+        }
+      } catch {
+        if (!cancelled) setCloudStatus('local_only');
+      }
+    }
+    fetchCloudState();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Push state to Vercel Blob cloud storage automatically on every change
+  const pushToCloud = (nextRooms: RoomRecord[], nextHours: typeof hoursState) => {
+    setCloudStatus('saving');
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = window.setTimeout(async () => {
+      try {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            version: 2,
+            updatedAt: new Date().toISOString(),
+            rooms: nextRooms,
+            hoursState: nextHours,
+          }),
+        });
+        if (res.ok) {
+          const out = await res.json();
+          setLastCloudSavedAt(out.savedAt || new Date().toISOString());
+          setCloudStatus('saved');
+        } else {
+          setCloudStatus('local_only');
+        }
+      } catch {
+        setCloudStatus('local_only');
+      }
+    }, 350);
+  };
 
   const saveRooms = (updated: RoomRecord[]) => {
     setRooms(updated);
@@ -138,6 +205,7 @@ export function App() {
     } catch {
       // ignore
     }
+    pushToCloud(updated, hoursState);
   };
 
   const updateHours = (patch: Partial<typeof hoursState>) => {
@@ -148,12 +216,20 @@ export function App() {
     } catch {
       // ignore
     }
+    pushToCloud(rooms, next);
   };
 
   const selectedRoom = useMemo(
     () => rooms.find((r) => r.id === selectedRoomId) || rooms[0],
     [rooms, selectedRoomId]
   );
+
+  // Selected sub-room for quick single-tab editing (e.g., Room C, Room D, Room E, Room F, or COMMON)
+  const activeSubRoomsToShow = useMemo(() => {
+    if (activeSubRoomCode === 'ALL') return selectedRoom.subRooms;
+    const match = selectedRoom.subRooms.filter((sr) => sr.code === activeSubRoomCode);
+    return match.length > 0 ? match : selectedRoom.subRooms;
+  }, [selectedRoom, activeSubRoomCode]);
 
   const currentBuildingMeta = BUILDINGS[activeBuilding];
 
@@ -174,13 +250,11 @@ export function App() {
     });
   }, [rooms, activeBuilding, floorFilter, statusFilter, searchQuery]);
 
-  // Update a single room record
   const updateRoom = (roomId: string, updater: (prev: RoomRecord) => RoomRecord) => {
     const next = rooms.map((r) => (r.id === roomId ? { ...updater(r), updatedAt: new Date().toISOString() } : r));
     saveRooms(next);
   };
 
-  // Clone vertical stack (Floors 2..N) from currently selected room
   const propagateVerticalStack = (sourceRoom: RoomRecord) => {
     const next = rooms.map((r) => {
       if (
@@ -206,7 +280,6 @@ export function App() {
     saveRooms(next);
   };
 
-  // Update a sub-room inside selectedRoom
   const updateSubRoom = (subId: string, patch: Partial<SubRoomDimension>) => {
     updateRoom(selectedRoom.id, (prev) => ({
       ...prev,
@@ -214,19 +287,33 @@ export function App() {
     }));
   };
 
-  const addSubRoom = () => {
-    const newIndex = selectedRoom.subRooms.length + 1;
+  const addSubRoomTab = (codePreset?: string, labelPreset?: string) => {
+    const existingLetters = selectedRoom.subRooms.map((s) => s.code);
+    let nextCode = codePreset || 'G';
+    if (!codePreset) {
+      for (const candidate of ['C', 'D', 'E', 'F', 'BATH-1', 'BATH-2', 'CLOSET']) {
+        if (!existingLetters.includes(candidate)) {
+          nextCode = candidate;
+          break;
+        }
+      }
+    }
+    const newLabel =
+      labelPreset ||
+      (['C', 'D', 'E', 'F'].includes(nextCode) ? `Bedroom ${nextCode} (Private)` : `Space ${nextCode}`);
+
     updateRoom(selectedRoom.id, (prev) => ({
       ...prev,
       subRooms: [
         ...prev.subRooms,
         {
-          id: `custom-${Date.now()}`,
-          label: `Room Space ${newIndex}`,
+          id: `sub-${nextCode.toLowerCase()}-${Date.now()}`,
+          code: nextCode,
+          label: newLabel,
           lengthFt: 11,
-          lengthIn: 0,
+          lengthIn: 4,
           widthFt: 10,
-          widthIn: 0,
+          widthIn: 2,
           closetWall: 'right',
           windowVariant: 'single_std',
           windowWidthIn: 42,
@@ -236,6 +323,7 @@ export function App() {
         },
       ],
     }));
+    setActiveSubRoomCode(nextCode);
   };
 
   const removeSubRoom = (subId: string) => {
@@ -244,9 +332,26 @@ export function App() {
       ...prev,
       subRooms: prev.subRooms.filter((s) => s.id !== subId),
     }));
+    setActiveSubRoomCode('ALL');
   };
 
-  // Summary metrics
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(String(ev.target?.result || '{}'));
+        if (Array.isArray(parsed.rooms)) {
+          saveRooms(parsed.rooms);
+        }
+      } catch {
+        // ignore invalid json
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const stats = useMemo(() => {
     const totalUnits = rooms.length;
     const totalBeds = rooms.reduce((acc, r) => acc + (ARCHETYPE_CATALOG[r.archetype]?.occupancyBeds || 2), 0);
@@ -269,7 +374,6 @@ export function App() {
     };
   }, [rooms]);
 
-  // Selected room computed backend formulas
   const selectedLiving = selectedRoom.subRooms[0];
   const selectedLivingDecimalFt = selectedLiving
     ? toDecimalFeet(selectedLiving.lengthFt, selectedLiving.lengthIn)
@@ -282,11 +386,13 @@ export function App() {
   );
   const weekendRemainingHours = Number(Math.max(0, 20 - weekendTotalHours).toFixed(2));
 
-  // Export JSON / CSV Backup
   const exportDatasetJson = () => {
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), rooms, manifest: stats.manifest }, null, 2)], {
-      type: 'application/json',
-    });
+    const blob = new Blob(
+      [JSON.stringify({ exportedAt: new Date().toISOString(), rooms, hoursState, manifest: stats.manifest }, null, 2)],
+      {
+        type: 'application/json',
+      }
+    );
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -328,109 +434,217 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#141415] text-[#ededed] flex flex-col">
-      {/* Top Editorial Directory Bar (Inspired by RadianceFields.com Platform Index) */}
-      <header className="sticky top-0 z-30 bg-[#0f0f10]/95 backdrop-blur border-b hairline-border px-6 py-3.5">
-        <div className="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-4">
+      {/* Top Editorial Directory Bar */}
+      <header className="sticky top-0 z-30 bg-[#0f0f10]/95 backdrop-blur border-b hairline-border px-4 sm:px-6 py-3">
+        <div className="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-7 h-7 rounded-[6px] bg-[#232325] border hairline-border flex items-center justify-center font-mono text-[13px] font-semibold text-[#f59e0b]">
               VV
             </div>
-            <div className="flex items-center gap-2 text-[14px]">
-              <span className="text-[#85858b]">SCADhome Spatial Directory</span>
-              <span className="text-[#85858b]">/</span>
+            <div className="flex items-center gap-2 text-[13px] sm:text-[14px]">
+              <span className="text-[#85858b] hidden sm:inline">SCADhome Spatial Directory</span>
+              <span className="text-[#85858b] hidden sm:inline">/</span>
               <span className="font-medium text-[#ededed]">Victory Village</span>
               <span className="text-[#85858b]">/</span>
               <span className="font-mono text-[12px] px-2 py-0.5 rounded bg-[#232325] text-[#f59e0b]">
                 {activeBuilding.toUpperCase()}
               </span>
             </div>
+
+            {/* Live Cloud Auto-Save Status Pill */}
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#19191b] border hairline-border text-[11px] font-mono">
+              <Cloud
+                className={`w-3.5 h-3.5 ${
+                  cloudStatus === 'saved'
+                    ? 'text-[#4cc38a]'
+                    : cloudStatus === 'saving'
+                    ? 'text-[#f59e0b]'
+                    : 'text-[#85858b]'
+                }`}
+              />
+              {cloudStatus === 'saving' && <span className="text-[#f59e0b]">Saving to Cloud...</span>}
+              {cloudStatus === 'saved' && (
+                <span className="text-[#4cc38a]">
+                  Cloud Auto-Saved {lastCloudSavedAt ? new Date(lastCloudSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''}
+                </span>
+              )}
+              {cloudStatus === 'loading' && <span className="text-[#a1a1a6]">Syncing Cloud...</span>}
+              {cloudStatus === 'local_only' && <span className="text-[#a1a1a6]">Device Auto-Saved</span>}
+            </div>
           </div>
 
           {/* Primary Navigation Suite Tabs */}
-          <nav className="flex items-center gap-1 bg-[#19191b] p-1 rounded-[10px] border hairline-border">
+          <nav className="flex flex-wrap items-center gap-1 bg-[#19191b] p-1 rounded-[10px] border hairline-border">
             <button
               onClick={() => setActiveTab('directory_suite')}
-              className={`px-3 py-1.5 rounded-[7px] text-[13px] font-medium transition-colors flex items-center gap-2 ${
+              className={`px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'directory_suite'
                   ? 'bg-[#232325] text-[#ededed] surface-inset'
                   : 'text-[#a1a1a6] hover:text-[#ededed]'
               }`}
             >
-              <Grid className="w-4 h-4 text-[#a1a1a6]" />
-              <span>1. Building Matrix & Directory</span>
+              <Grid className="w-3.5 h-3.5 text-[#a1a1a6]" />
+              <span>1. Building Matrix</span>
             </button>
             <button
               onClick={() => setActiveTab('field_calculator')}
-              className={`px-3 py-1.5 rounded-[7px] text-[13px] font-medium transition-colors flex items-center gap-2 ${
+              className={`px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'field_calculator'
                   ? 'bg-[#232325] text-[#ededed] surface-inset'
                   : 'text-[#a1a1a6] hover:text-[#ededed]'
               }`}
             >
-              <Calculator className="w-4 h-4 text-[#f59e0b]" />
-              <span>2. Field Spec Sheet & Auto-Calculators</span>
+              <Calculator className="w-3.5 h-3.5 text-[#f59e0b]" />
+              <span>2. Room Spec Tabs (C, D, E, F)</span>
             </button>
             <button
               onClick={() => setActiveTab('starrez_deduplicator')}
-              className={`px-3 py-1.5 rounded-[7px] text-[13px] font-medium transition-colors flex items-center gap-2 ${
+              className={`px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'starrez_deduplicator'
                   ? 'bg-[#232325] text-[#ededed] surface-inset'
                   : 'text-[#a1a1a6] hover:text-[#ededed]'
               }`}
             >
-              <Layers className="w-4 h-4 text-[#a1a1a6]" />
-              <span>3. StarRez Deduplicator ({stats.uniqueFilesNeeded} Files)</span>
+              <Layers className="w-3.5 h-3.5 text-[#a1a1a6]" />
+              <span>3. StarRez Files ({stats.uniqueFilesNeeded})</span>
             </button>
             <button
               onClick={() => setActiveTab('furniture_formulas')}
-              className={`px-3 py-1.5 rounded-[7px] text-[13px] font-medium transition-colors flex items-center gap-2 ${
+              className={`px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'furniture_formulas'
                   ? 'bg-[#232325] text-[#ededed] surface-inset'
                   : 'text-[#a1a1a6] hover:text-[#ededed]'
               }`}
             >
-              <Ruler className="w-4 h-4 text-[#a1a1a6]" />
-              <span>4. Master Furniture & 16-Yr-Old Formula Guide</span>
+              <Ruler className="w-3.5 h-3.5 text-[#a1a1a6]" />
+              <span>4. Furniture & Formulas</span>
             </button>
           </nav>
 
-          {/* Export & OneDrive Quick Actions */}
+          {/* Export / Import & OneDrive Quick Actions */}
           <div className="flex items-center gap-2">
             <a
               href="https://scad1-my.sharepoint.com/personal/acoust_scad_edu/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Facoust%5Fscad%5Fedu%2FDocuments%2FSCADhome%2FInventory%2FResidence%20Hall%20Floor%20Plans&ga=1"
               target="_blank"
               rel="noreferrer"
-              className="h-8 px-3 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
+              className="h-8 px-2.5 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
             >
               <FolderSync className="w-3.5 h-3.5 text-[#a1a1a6]" />
-              <span>SCAD OneDrive</span>
+              <span className="hidden sm:inline">OneDrive</span>
               <ExternalLink className="w-3 h-3 text-[#85858b]" />
             </a>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json"
+              onChange={handleImportJson}
+              className="hidden"
+            />
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="h-8 px-2.5 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
+              title="Import JSON backup"
+            >
+              <Upload className="w-3.5 h-3.5 text-[#a1a1a6]" />
+              <span className="hidden sm:inline">Import</span>
+            </button>
             <button
               onClick={exportStarRezCsv}
-              className="h-8 px-3 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
-              title="Download CSV manifest of all StarRez filenames"
+              className="h-8 px-2.5 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-[#a1a1a6]" />
               <span>CSV</span>
             </button>
             <button
               onClick={exportDatasetJson}
-              className="h-8 px-3 rounded-[8px] bg-[#ededed] hover:bg-white text-[#141415] text-[12px] font-medium flex items-center gap-1.5 transition-colors"
+              className="h-8 px-2.5 rounded-[8px] bg-[#ededed] hover:bg-white text-[#141415] text-[12px] font-medium flex items-center gap-1.5 transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Backup JSON</span>
+              <span>JSON</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-[1560px] w-full mx-auto px-6 py-8 space-y-8">
+      <main className="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {/* ROOM TABS BAR FOR SELECTED UNIT (Always visible at top so KJ can jump straight to Room C, D, E, F) */}
+        <section className="p-4 rounded-[12px] bg-[#19191b] border hairline-border flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[12px] font-mono text-[#85858b]">ACTIVE UNIT:</span>
+            <select
+              value={selectedRoom.id}
+              onChange={(e) => {
+                setSelectedRoomId(e.target.value);
+                setActiveSubRoomCode('ALL');
+              }}
+              className="h-8 px-2.5 rounded-[8px] bg-[#141415] border border-[#f59e0b]/50 font-mono text-[13px] font-semibold text-[#f59e0b]"
+            >
+              {rooms
+                .filter((r) => r.building === activeBuilding)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.building.toUpperCase()} {r.roomNumber} — {ARCHETYPE_CATALOG[r.archetype]?.title}
+                  </option>
+                ))}
+            </select>
+
+            {/* Sub-Room Tabs: ALL, COMMON, Room C, Room D, Room E, Room F, BATH-1, BATH-2 */}
+            <div className="flex flex-wrap items-center gap-1 bg-[#141415] p-1 rounded-[8px] border hairline-border">
+              <button
+                onClick={() => {
+                  setActiveSubRoomCode('ALL');
+                  setActiveTab('field_calculator');
+                }}
+                className={`px-2.5 py-1 rounded-[6px] text-[12px] font-mono transition-colors ${
+                  activeSubRoomCode === 'ALL'
+                    ? 'bg-[#232325] text-[#ededed] font-medium'
+                    : 'text-[#85858b] hover:text-[#ededed]'
+                }`}
+              >
+                All Tabs ({selectedRoom.subRooms.length})
+              </button>
+              {selectedRoom.subRooms.map((sr) => {
+                const isRoomLetter = ['C', 'D', 'E', 'F'].includes(sr.code);
+                return (
+                  <button
+                    key={sr.id}
+                    onClick={() => {
+                      setActiveSubRoomCode(sr.code);
+                      setActiveTab('field_calculator');
+                    }}
+                    className={`px-2.5 py-1 rounded-[6px] text-[12px] font-mono transition-colors flex items-center gap-1 ${
+                      activeSubRoomCode === sr.code
+                        ? 'bg-[#f59e0b] text-[#141415] font-semibold'
+                        : isRoomLetter
+                        ? 'bg-[#232325]/60 text-[#fbbf24] hover:bg-[#232325]'
+                        : 'text-[#a1a1a6] hover:text-[#ededed]'
+                    }`}
+                  >
+                    <span>{isRoomLetter ? `Room ${sr.code}` : sr.code}</span>
+                    <span className="text-[10px] opacity-80">
+                      ({sr.lengthFt}'{sr.lengthIn}"×{sr.widthFt}'{sr.widthIn}")
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => addSubRoomTab()}
+              className="h-8 px-2.5 rounded-[7px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-mono text-[#ededed] flex items-center gap-1"
+            >
+              <Plus className="w-3.5 h-3.5 text-[#f59e0b]" />
+              <span>+ Add Room Tab</span>
+            </button>
+          </div>
+        </section>
+
         {/* RADIANCEFIELDS.COM / PLATFORMS / ADOBE STYLE EDITORIAL HEADER & METADATA TABLE */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-8 border-b hairline-border">
-          {/* Left 7 Columns: Editorial Serif Title, Building Selector & Architectural Context */}
-          <div className="lg:col-span-7 space-y-5">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-6 border-b hairline-border">
+          <div className="lg:col-span-7 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               {(['sand', 'sail', 'surf'] as BuildingId[]).map((bId) => {
                 const b = BUILDINGS[bId];
@@ -448,6 +662,7 @@ export function App() {
                       setActiveBuilding(bId);
                       const firstInB = rooms.find((r) => r.building === bId);
                       if (firstInB) setSelectedRoomId(firstInB.id);
+                      setActiveSubRoomCode('ALL');
                     }}
                     className={`px-3.5 py-2 rounded-[8px] border text-left transition-colors flex items-center gap-3 ${
                       isSelected
@@ -462,92 +677,89 @@ export function App() {
                           {bDone}/{bCount}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#85858b] font-mono">{b.address.split(',')[0]}</div>
+                      <div className="text-[11px] text-[#85858b] font-mono">{b.roomNumberingFormat.split(',')[0]}</div>
                     </div>
                   </button>
                 );
               })}
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <h1 className="font-serif text-[36px] sm:text-[44px] leading-[1.08] tracking-[-0.02em] text-[#ededed]">
+                <h1 className="font-serif text-[32px] sm:text-[40px] leading-[1.08] tracking-[-0.02em] text-[#ededed]">
                   {currentBuildingMeta.name}
                 </h1>
                 <a
                   href={currentBuildingMeta.scadUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[13px] font-mono text-[#a1a1a6] hover:text-[#ededed] border hairline-border px-2.5 py-1 rounded-[6px] bg-[#19191b] flex items-center gap-1"
+                  className="text-[12px] font-mono text-[#a1a1a6] hover:text-[#ededed] border hairline-border px-2.5 py-1 rounded-[6px] bg-[#19191b] flex items-center gap-1"
                 >
                   <span>scad.edu</span>
                   <span>↗</span>
                 </a>
               </div>
-              <p className="text-[16px] leading-[26px] text-[#a1a1a6] max-w-[46rem]">
+              <p className="text-[15px] leading-[24px] text-[#a1a1a6] max-w-[46rem]">
                 {currentBuildingMeta.summary}
               </p>
             </div>
 
-            {/* Plain-English 16-Year-Old Quick Start Banner */}
-            <div className="p-4 rounded-[12px] bg-[#19191b] border hairline-border space-y-2">
+            {/* Sand Room Lettering Rule Banner (C, D, E, F) */}
+            <div className="p-4 rounded-[12px] bg-[#19191b] border hairline-border space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-[12px] font-mono text-[#f59e0b] flex items-center gap-1.5">
                   <Info className="w-3.5 h-3.5" />
-                  <span>PLAIN-ENGLISH WORKFLOW (HOW YOU TURN 600 BEDS INTO ~35 FILES)</span>
+                  <span>SAND BEDROOM TAB SYSTEM: ROOMS GO C, D, E, F</span>
                 </span>
-                <span className="text-[12px] font-mono text-[#85858b] tabular-nums">
-                  {stats.deduplicationSavingsPct}% Less Modeling Work
-                </span>
+                <span className="text-[11px] font-mono text-[#4cc38a]">Cloud Sync Active</span>
               </div>
               <p className="text-[13px] leading-[20px] text-[#ededed]">
-                You do <span className="underline decoration-[#f59e0b]">not</span> need to build 600 separate 3D rooms.
-                In Victory Village, <span className="text-[#f59e0b] font-medium">Floor 1 is unique</span> (save as{' '}
-                <code className="font-mono text-[12px] bg-[#232325] px-1.5 py-0.5 rounded">102.png</code>), while{' '}
-                <span className="text-[#f59e0b] font-medium">Floors 2, 3, and 4 stack on top of each other</span> like
-                Lego bricks. Measure Floor 1 and Floor 2 once, click{' '}
-                <span className="font-medium">"Clone to Upper Stack"</span>, and the app generates your single{' '}
-                <code className="font-mono text-[12px] bg-[#232325] px-1.5 py-0.5 rounded">02 (2-4).png</code> or{' '}
-                <code className="font-mono text-[12px] bg-[#232325] px-1.5 py-0.5 rounded">X02.png</code> file!
+                At Sand (`1101`–`1416`), bedroom doors are lettered starting at <strong>C</strong>: a{' '}
+                <strong>1-Bedroom</strong> has tab <code className="font-mono text-[#f59e0b]">Room C</code>; a{' '}
+                <strong>2-Bedroom</strong> has tabs <code className="font-mono text-[#f59e0b]">Room C</code> &{' '}
+                <code className="font-mono text-[#f59e0b]">Room D</code>; and a <strong>4-Bedroom</strong> (like{' '}
+                <code className="font-mono text-[#f59e0b]">1101</code>) has tabs{' '}
+                <code className="font-mono text-[#f59e0b]">Room C</code>,{' '}
+                <code className="font-mono text-[#f59e0b]">Room D</code>,{' '}
+                <code className="font-mono text-[#f59e0b]">Room E</code>, and{' '}
+                <code className="font-mono text-[#f59e0b]">Room F</code>, plus Common Living/Kitchen and Bathroom tabs.
               </p>
             </div>
           </div>
 
           {/* Right 5 Columns: RadianceFields-style Structured Specification Table */}
           <div className="lg:col-span-5 bg-[#19191b] rounded-[12px] border hairline-border p-5 flex flex-col justify-between">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b hairline-border">
+            <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b hairline-border">
               <span className="text-[13px] font-medium text-[#ededed]">Platform & Architectural Specifications</span>
-              <span className="text-[12px] font-mono text-[#85858b]">Updated Nov 2026</span>
+              <span className="text-[12px] font-mono text-[#85858b]">Auto-Saved to Cloud</span>
             </div>
 
             <dl className="divide-y divide-[#ededed]/[0.07] text-[13px]">
-              <div className="py-2.5 grid grid-cols-12 gap-2">
-                <dt className="col-span-4 text-[#85858b]">Address</dt>
-                <dd className="col-span-8 text-[#ededed] font-mono text-[12px]">{currentBuildingMeta.address}</dd>
+              <div className="py-2 grid grid-cols-12 gap-2">
+                <dt className="col-span-4 text-[#85858b]">Room Numbers</dt>
+                <dd className="col-span-8 text-[#ededed] font-mono text-[12px]">
+                  {currentBuildingMeta.roomNumberingFormat}
+                </dd>
               </div>
-              <div className="py-2.5 grid grid-cols-12 gap-2">
-                <dt className="col-span-4 text-[#85858b]">Housing Style</dt>
-                <dd className="col-span-8 text-[#ededed]">{currentBuildingMeta.style}</dd>
+              <div className="py-2 grid grid-cols-12 gap-2">
+                <dt className="col-span-4 text-[#85858b]">Bedroom Tabs</dt>
+                <dd className="col-span-8 text-[#f59e0b] font-mono text-[12px]">
+                  {currentBuildingMeta.bedroomLettersRule}
+                </dd>
               </div>
-              <div className="py-2.5 grid grid-cols-12 gap-2">
+              <div className="py-2 grid grid-cols-12 gap-2">
                 <dt className="col-span-4 text-[#85858b]">Bed Spec</dt>
-                <dd className="col-span-8 text-[#f59e0b] font-medium">{currentBuildingMeta.bedType}</dd>
+                <dd className="col-span-8 text-[#ededed]">{currentBuildingMeta.bedType}</dd>
               </div>
-              <div className="py-2.5 grid grid-cols-12 gap-2">
+              <div className="py-2 grid grid-cols-12 gap-2">
                 <dt className="col-span-4 text-[#85858b]">Kitchen / Living</dt>
                 <dd className="col-span-8 text-[#a1a1a6]">{currentBuildingMeta.kitchenType}</dd>
               </div>
-              <div className="py-2.5 grid grid-cols-12 gap-2">
+              <div className="py-2 grid grid-cols-12 gap-2">
                 <dt className="col-span-4 text-[#85858b]">Vertical Stacking</dt>
                 <dd className="col-span-8 text-[#ededed]">{currentBuildingMeta.floorStackRule}</dd>
               </div>
-              <div className="py-2.5 grid grid-cols-12 gap-2">
-                <dt className="col-span-4 text-[#85858b]">Render Target</dt>
-                <dd className="col-span-8 text-[#a1a1a6] font-mono text-[12px]">
-                  Direct Overhead 3D • Orthographic • Shadowless • Move-in Empty
-                </dd>
-              </div>
-              <div className="py-2.5 grid grid-cols-12 gap-2">
+              <div className="py-2 grid grid-cols-12 gap-2">
                 <dt className="col-span-4 text-[#85858b]">Weekend Shift Cap</dt>
                 <dd className="col-span-8 flex items-center justify-between font-mono text-[12px] tabular-nums">
                   <span className="text-[#ededed]">
@@ -560,55 +772,11 @@ export function App() {
           </div>
         </section>
 
-        {/* COMPACT 4-STAT ROW (Unslop Rule: Numbers only, tabular-nums, clear comparison) */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 rounded-[12px] bg-[#19191b] border hairline-border">
-            <div className="text-[12px] text-[#85858b]">Total Victory Village Units & Beds</div>
-            <div className="mt-2 text-[28px] font-medium text-[#ededed] font-mono tabular-nums">
-              {stats.totalUnits} suites <span className="text-[16px] text-[#85858b]">/ {stats.totalBeds} beds</span>
-            </div>
-            <div className="mt-1.5 text-[12px] text-[#a1a1a6]">
-              Split across Sand (64), Sail (72), and Surf (90)
-            </div>
-          </div>
-
-          <div className="p-5 rounded-[12px] bg-[#19191b] border hairline-border">
-            <div className="text-[12px] text-[#85858b]">Documented or Stack-Cloned</div>
-            <div className="mt-2 text-[28px] font-medium text-[#f59e0b] font-mono tabular-nums">
-              {stats.measuredOrCloned} <span className="text-[16px] text-[#85858b]">/ {stats.totalUnits}</span>
-            </div>
-            <div className="mt-1.5 text-[12px] text-[#a1a1a6]">
-              {Math.round((stats.measuredOrCloned / stats.totalUnits) * 100)}% of complex mapped to dimensions
-            </div>
-          </div>
-
-          <div className="p-5 rounded-[12px] bg-[#19191b] border hairline-border">
-            <div className="text-[12px] text-[#85858b]">StarRez Unique Files Needed</div>
-            <div className="mt-2 text-[28px] font-medium text-[#4cc38a] font-mono tabular-nums">
-              {stats.uniqueFilesNeeded} files
-            </div>
-            <div className="mt-1.5 text-[12px] text-[#a1a1a6]">
-              {stats.deduplicationSavingsPct}% fewer renders via X02 & (2-4) stacking
-            </div>
-          </div>
-
-          <div className="p-5 rounded-[12px] bg-[#19191b] border hairline-border">
-            <div className="text-[12px] text-[#85858b]">Occupied B-SHARP / Athlete Skips</div>
-            <div className="mt-2 text-[28px] font-medium text-[#ededed] font-mono tabular-nums">
-              {stats.occupiedSkips} flagged
-            </div>
-            <div className="mt-1.5 text-[12px] text-[#a1a1a6]">
-              Measure matching empty room on upper floor instead
-            </div>
-          </div>
-        </section>
-
         {/* ===================================================================== */}
         {/* TAB 1: INTERACTIVE FLOOR MATRIX & FIELD INSPECTOR SPLIT               */}
         {/* ===================================================================== */}
         {activeTab === 'directory_suite' && (
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left 7 Columns: Building Floor Matrix */}
             <div className="lg:col-span-7 space-y-5">
               {/* Filter Bar */}
               <div className="p-4 rounded-[12px] bg-[#19191b] border hairline-border flex flex-wrap items-center justify-between gap-3">
@@ -635,7 +803,7 @@ export function App() {
                             : 'text-[#85858b] hover:text-[#ededed]'
                         }`}
                       >
-                        Floor {fl} {fl === 1 ? '(Unique)' : ''}
+                        Floor {fl} {fl === 1 ? '(1100s)' : `(${10 + fl}00s)`}
                       </button>
                     );
                   })}
@@ -646,7 +814,7 @@ export function App() {
                     <Search className="w-3.5 h-3.5 text-[#85858b] absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="search"
-                      placeholder="Search room (e.g. 102)..."
+                      placeholder="Search room (e.g. 1101)..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="h-8 pl-8 pr-3 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed] placeholder-[#85858b] focus:outline-none focus:border-[#f59e0b]"
@@ -680,16 +848,16 @@ export function App() {
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b hairline-border">
                       <div className="flex items-center gap-2.5">
                         <span className="font-mono text-[14px] font-semibold text-[#ededed]">
-                          {activeBuilding.toUpperCase()} — FLOOR {floorNum}
+                          {activeBuilding.toUpperCase()} — FLOOR {floorNum} ({floorRooms[0]?.roomNumber}–
+                          {floorRooms[floorRooms.length - 1]?.roomNumber})
                         </span>
                         {floorNum === 1 ? (
                           <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#f59e0b]/15 text-[#fbbf24]">
-                            Ground Floor • Verify Every Room for Unique Pillars/ADA
+                            Ground Floor • Check Unique Pillars/ADA
                           </span>
                         ) : (
                           <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#232325] text-[#a1a1a6]">
-                            Standard Vertical Stack • Matches Floor 2 Template ({floorNum}01–{floorNum}
-                            {floorRooms.length.toString().padStart(2, '0')})
+                            Standard Vertical Stack
                           </span>
                         )}
                       </div>
@@ -710,11 +878,16 @@ export function App() {
                       {floorRooms.map((room) => {
                         const isSelected = room.id === selectedRoom.id;
                         const st = STATUS_META[room.status];
-                        const arch = ARCHETYPE_CATALOG[room.archetype];
+                        const bedroomTabs = room.subRooms
+                          .filter((s) => ['C', 'D', 'E', 'F'].includes(s.code))
+                          .map((s) => s.code);
                         return (
                           <button
                             key={room.id}
-                            onClick={() => setSelectedRoomId(room.id)}
+                            onClick={() => {
+                              setSelectedRoomId(room.id);
+                              setActiveSubRoomCode('ALL');
+                            }}
                             className={`p-3 rounded-[10px] border text-left transition-colors flex flex-col justify-between gap-2 ${
                               isSelected
                                 ? 'bg-[#232325] border-[#f59e0b] ring-1 ring-[#f59e0b]/40'
@@ -731,11 +904,13 @@ export function App() {
                             </div>
 
                             <div className="space-y-1">
-                              <div className="text-[11px] text-[#a1a1a6] truncate">{arch?.title.replace(/^Sand |^Sail |^Surf /, '')}</div>
+                              <div className="text-[11px] font-mono text-[#f59e0b]">
+                                {bedroomTabs.length > 0 ? `Tabs: ${bedroomTabs.join(', ')}` : 'Studio'}
+                              </div>
                               <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#85858b]">
                                 {!room.hasCouch && <span className="text-[#f59e0b]">No Couch</span>}
-                                {room.isMirroredHorizontally && <span>• Flip-X</span>}
-                                {room.isFirstFloorUnique && <span className="text-[#fbbf24]">• Unique</span>}
+                                {room.isMirroredHorizontally && <span>Flip-X</span>}
+                                {room.isFirstFloorUnique && <span className="text-[#fbbf24]">Unique</span>}
                               </div>
                             </div>
                           </button>
@@ -747,10 +922,10 @@ export function App() {
               })}
             </div>
 
-            {/* Right 5 Columns: Quick Field Room Inspector + Live Orthographic Blueprint */}
+            {/* Right 5 Columns: Quick Field Room Inspector + Sub-Room Tabs + Live Orthographic Blueprint */}
             <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
-              <div className="p-5 rounded-[12px] bg-[#19191b] border hairline-border space-y-5">
-                <div className="flex items-start justify-between gap-3 border-b hairline-border pb-4">
+              <div className="p-5 rounded-[12px] bg-[#19191b] border hairline-border space-y-4">
+                <div className="flex items-start justify-between gap-3 border-b hairline-border pb-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-[12px] uppercase px-2 py-0.5 rounded bg-[#232325] text-[#f59e0b]">
@@ -759,11 +934,8 @@ export function App() {
                       <h2 className="text-[22px] font-medium text-[#ededed] font-mono tabular-nums">
                         Unit {selectedRoom.roomNumber}
                       </h2>
-                      <span className="text-[12px] font-mono text-[#85858b]">
-                        (Stack X{selectedRoom.stackSuffix})
-                      </span>
                     </div>
-                    <p className="text-[12px] text-[#a1a1a6] mt-1">
+                    <p className="text-[12px] text-[#a1a1a6] mt-0.5">
                       {ARCHETYPE_CATALOG[selectedRoom.archetype]?.plainEnglishRule}
                     </p>
                   </div>
@@ -773,15 +945,47 @@ export function App() {
                     className="px-3 py-1.5 rounded-[8px] bg-[#f59e0b] hover:bg-[#d97706] text-[#141415] font-medium text-[12px] flex items-center gap-1.5 shrink-0 transition-colors"
                   >
                     <Calculator className="w-3.5 h-3.5" />
-                    <span>Open Full Spec Sheet</span>
+                    <span>Edit C/D/E/F Measurements</span>
                   </button>
                 </div>
 
-                {/* One-Tap Field Status Selector */}
-                <div className="space-y-2">
-                  <label className="text-[12px] text-[#85858b] block">
-                    Room Documentation Status (Tap while walking hallway)
+                {/* Clickable Room Letter Tabs (Common, C, D, E, F, Bath) right inside Inspector */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-mono text-[#85858b] block">
+                    TAP A ROOM TAB TO ENTER OR VIEW MEASUREMENTS:
                   </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedRoom.subRooms.map((sr) => {
+                      const m = computeSubRoomMetrics(sr);
+                      const isBedroom = ['C', 'D', 'E', 'F'].includes(sr.code);
+                      return (
+                        <button
+                          key={sr.id}
+                          onClick={() => {
+                            setActiveSubRoomCode(sr.code);
+                            setActiveTab('field_calculator');
+                          }}
+                          className={`px-2.5 py-1.5 rounded-[8px] border text-left transition-colors ${
+                            isBedroom
+                              ? 'bg-[#232325] border-[#f59e0b]/40 hover:border-[#f59e0b]'
+                              : 'bg-[#141415] hairline-border hover:bg-[#232325]'
+                          }`}
+                        >
+                          <div className="font-mono text-[12px] font-semibold text-[#ededed]">
+                            {isBedroom ? `Room ${sr.code}` : sr.code}
+                          </div>
+                          <div className="font-mono text-[11px] text-[#f59e0b] tabular-nums">
+                            {sr.lengthFt}'{sr.lengthIn}" × {sr.widthFt}'{sr.widthIn}" ({m.areaSqFt} ft²)
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* One-Tap Field Status Selector */}
+                <div className="space-y-1.5">
+                  <label className="text-[12px] text-[#85858b] block">Room Documentation Status</label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {(Object.keys(STATUS_META) as RoomStatus[]).map((stKey) => {
                       const meta = STATUS_META[stKey];
@@ -804,10 +1008,12 @@ export function App() {
                   </div>
                 </div>
 
-                {/* Master Archetype & Critical Variations */}
+                {/* Master Archetype Switcher (Auto-configures C vs C,D vs C,D,E,F) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[12px] text-[#85858b] block mb-1">Unit Layout Archetype</label>
+                    <label className="text-[12px] text-[#85858b] block mb-1">
+                      Apartment / Suite Type (Sets C / C,D / C,D,E,F)
+                    </label>
                     <select
                       value={selectedRoom.archetype}
                       onChange={(e) => {
@@ -819,6 +1025,7 @@ export function App() {
                           hasCouch: tpl.hasCouchDefault,
                           subRooms: JSON.parse(JSON.stringify(tpl.defaultSubRooms)),
                         }));
+                        setActiveSubRoomCode('ALL');
                       }}
                       className="w-full h-9 px-2.5 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed]"
                     >
@@ -849,119 +1056,141 @@ export function App() {
                   </div>
                 </div>
 
-                {/* Quick Toggles for Supervisor Nitpick Checklist */}
-                <div className="grid grid-cols-2 gap-2.5 pt-1">
-                  <label className="flex items-center gap-2.5 p-2.5 rounded-[8px] bg-[#141415] border hairline-border cursor-pointer text-[12px]">
-                    <input
-                      type="checkbox"
-                      checked={selectedRoom.hasCouch}
-                      onChange={(e) => updateRoom(selectedRoom.id, (r) => ({ ...r, hasCouch: e.target.checked }))}
-                      className="accent-[#f59e0b]"
-                    />
-                    <span>Has Living Room Couch</span>
-                  </label>
-
-                  <label className="flex items-center gap-2.5 p-2.5 rounded-[8px] bg-[#141415] border hairline-border cursor-pointer text-[12px]">
-                    <input
-                      type="checkbox"
-                      checked={selectedRoom.isMirroredHorizontally}
-                      onChange={(e) =>
-                        updateRoom(selectedRoom.id, (r) => ({ ...r, isMirroredHorizontally: e.target.checked }))
-                      }
-                      className="accent-[#f59e0b]"
-                    />
-                    <span>Mirrored Horizontal (Flip X)</span>
-                  </label>
-
-                  <label className="flex items-center gap-2.5 p-2.5 rounded-[8px] bg-[#141415] border hairline-border cursor-pointer text-[12px]">
-                    <input
-                      type="checkbox"
-                      checked={selectedRoom.isFirstFloorUnique}
-                      onChange={(e) =>
-                        updateRoom(selectedRoom.id, (r) => ({ ...r, isFirstFloorUnique: e.target.checked }))
-                      }
-                      className="accent-[#f59e0b]"
-                    />
-                    <span>Unique 1st Floor Footprint</span>
-                  </label>
-
-                  <label className="flex items-center gap-2.5 p-2.5 rounded-[8px] bg-[#141415] border hairline-border cursor-pointer text-[12px]">
-                    <input
-                      type="checkbox"
-                      checked={selectedRoom.polycamScanned}
-                      onChange={(e) =>
-                        updateRoom(selectedRoom.id, (r) => ({ ...r, polycamScanned: e.target.checked }))
-                      }
-                      className="accent-[#f59e0b]"
-                    />
-                    <span>Polycam Room Scan Done</span>
-                  </label>
-                </div>
-
                 {/* Stack Clone Action Button */}
-                <div className="pt-2 border-t hairline-border flex flex-col gap-2">
+                <div className="pt-2 border-t hairline-border">
                   <button
                     onClick={() => propagateVerticalStack(selectedRoom)}
                     className="w-full py-2.5 px-4 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center justify-center gap-2 transition-colors"
                   >
                     <Copy className="w-3.5 h-3.5 text-[#38bdf8]" />
                     <span>
-                      Clone Layout & Dimensions to All Upper Floors in Stack X{selectedRoom.stackSuffix} (Floors 2–
-                      {currentBuildingMeta.floors})
+                      Clone Layout & Dimensions to Upper Floors in Stack X{selectedRoom.stackSuffix}
                     </span>
                   </button>
                 </div>
               </div>
 
-              {/* Live SVG Visual Standard Preview */}
-              <OverheadBlueprintPreview room={selectedRoom} />
+              <OverheadBlueprintPreview
+                room={selectedRoom}
+                activeSubRoomCode={activeSubRoomCode === 'ALL' ? undefined : activeSubRoomCode}
+                onSelectSubRoomCode={(code) => {
+                  setActiveSubRoomCode(code);
+                  setActiveTab('field_calculator');
+                }}
+              />
             </div>
           </section>
         )}
 
         {/* ===================================================================== */}
-        {/* TAB 2: FIELD SPEC SHEET & AUTOMATIC BACKEND CALCULATORS               */}
+        {/* TAB 2: FIELD SPEC SHEET & ROOM TABS (COMMON, C, D, E, F, BATHS)       */}
         {/* ===================================================================== */}
         {activeTab === 'field_calculator' && (
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left 7 Columns: Entry Points for Every Important Spec */}
             <div className="lg:col-span-7 space-y-6">
               <div className="p-6 rounded-[12px] bg-[#19191b] border hairline-border space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b hairline-border pb-4">
                   <div>
                     <span className="text-[12px] font-mono text-[#f59e0b]">
-                      FIELD MEASUREMENT & SPECIFICATION ENTRY SHEET
+                      AUTO-SAVING ROOM TABS • SAND C / D / E / F SYSTEM
                     </span>
                     <h2 className="text-[24px] font-medium text-[#ededed] mt-0.5">
-                      {selectedRoom.building.toUpperCase()} Room {selectedRoom.roomNumber} — Complete Spec Entry
+                      {selectedRoom.building.toUpperCase()} Unit {selectedRoom.roomNumber} — Measurements & Specs
                     </h2>
                   </div>
 
-                  {/* Quick Room Switcher inside Calculator */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-[12px] text-[#85858b]">Switch Unit:</span>
-                    <select
-                      value={selectedRoom.id}
-                      onChange={(e) => setSelectedRoomId(e.target.value)}
-                      className="h-9 px-3 rounded-[8px] bg-[#141415] border hairline-border text-[13px] font-mono text-[#ededed]"
+                  {/* Quick Preset Buttons for 1BR (C), 2BR (C, D), or 4BR (C, D, E, F) */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-mono text-[#85858b] mr-1">Set Bedroom Tabs:</span>
+                    <button
+                      onClick={() => {
+                        const tpl = ARCHETYPE_CATALOG.SAND_1BR_STD;
+                        updateRoom(selectedRoom.id, (r) => ({
+                          ...r,
+                          archetype: 'SAND_1BR_STD',
+                          subRooms: JSON.parse(JSON.stringify(tpl.defaultSubRooms)),
+                        }));
+                        setActiveSubRoomCode('ALL');
+                      }}
+                      className="px-2.5 py-1 rounded bg-[#232325] hover:bg-[#2e2e32] text-[11px] font-mono text-[#ededed]"
                     >
-                      {rooms
-                        .filter((r) => r.building === activeBuilding)
-                        .map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.building.toUpperCase()} {r.roomNumber} ({STATUS_META[r.status].shortLabel})
-                          </option>
-                        ))}
-                    </select>
+                      1BR (C)
+                    </button>
+                    <button
+                      onClick={() => {
+                        const tpl = ARCHETYPE_CATALOG.SAND_2BR_STD;
+                        updateRoom(selectedRoom.id, (r) => ({
+                          ...r,
+                          archetype: 'SAND_2BR_STD',
+                          subRooms: JSON.parse(JSON.stringify(tpl.defaultSubRooms)),
+                        }));
+                        setActiveSubRoomCode('ALL');
+                      }}
+                      className="px-2.5 py-1 rounded bg-[#232325] hover:bg-[#2e2e32] text-[11px] font-mono text-[#ededed]"
+                    >
+                      2BR (C, D)
+                    </button>
+                    <button
+                      onClick={() => {
+                        const tpl = ARCHETYPE_CATALOG.SAND_4BR_CORNER;
+                        updateRoom(selectedRoom.id, (r) => ({
+                          ...r,
+                          archetype: 'SAND_4BR_CORNER',
+                          subRooms: JSON.parse(JSON.stringify(tpl.defaultSubRooms)),
+                        }));
+                        setActiveSubRoomCode('ALL');
+                      }}
+                      className="px-2.5 py-1 rounded bg-[#f59e0b]/20 border border-[#f59e0b]/50 text-[11px] font-mono text-[#fbbf24]"
+                    >
+                      4BR (C, D, E, F)
+                    </button>
                   </div>
+                </div>
+
+                {/* Inner Room Tab Bar: Jump between All, Common, Room C, Room D, Room E, Room F, Baths */}
+                <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-[10px] bg-[#141415] border hairline-border">
+                  <button
+                    onClick={() => setActiveSubRoomCode('ALL')}
+                    className={`px-3 py-1.5 rounded-[7px] text-[12px] font-mono transition-colors ${
+                      activeSubRoomCode === 'ALL'
+                        ? 'bg-[#232325] text-[#ededed] font-semibold border hairline-border'
+                        : 'text-[#85858b] hover:text-[#ededed]'
+                    }`}
+                  >
+                    Show All ({selectedRoom.subRooms.length})
+                  </button>
+                  {selectedRoom.subRooms.map((sr) => {
+                    const isBed = ['C', 'D', 'E', 'F'].includes(sr.code);
+                    const active = activeSubRoomCode === sr.code;
+                    return (
+                      <button
+                        key={sr.id}
+                        onClick={() => setActiveSubRoomCode(sr.code)}
+                        className={`px-3 py-1.5 rounded-[7px] text-[12px] font-mono transition-colors ${
+                          active
+                            ? 'bg-[#f59e0b] text-[#141415] font-semibold'
+                            : isBed
+                            ? 'bg-[#19191b] text-[#fbbf24] border border-[#f59e0b]/30 hover:bg-[#232325]'
+                            : 'bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
+                        }`}
+                      >
+                        {isBed ? `Room ${sr.code}` : sr.code}
+                      </button>
+                    );
+                  })}
+                  <button
+                    onClick={() => addSubRoomTab()}
+                    className="ml-auto px-2.5 py-1.5 rounded-[7px] bg-[#232325] hover:bg-[#2e2e32] text-[12px] font-mono text-[#ededed] flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-[#f59e0b]" />
+                    <span>Add Tab</span>
+                  </button>
                 </div>
 
                 {/* Global Unit Specs: Ceiling Height, Wall Thickness, Polycam Longest Wall */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-[10px] bg-[#141415] border hairline-border">
                   <div>
-                    <label className="text-[12px] text-[#85858b] block mb-1">
-                      Ceiling Height (Ft / In)
-                    </label>
+                    <label className="text-[12px] text-[#85858b] block mb-1">Ceiling Height (Ft / In)</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
@@ -970,7 +1199,6 @@ export function App() {
                           updateRoom(selectedRoom.id, (r) => ({ ...r, ceilingHeightFt: Number(e.target.value) }))
                         }
                         className="w-full h-9 px-2.5 rounded-[6px] bg-[#19191b] border hairline-border font-mono text-[13px] text-[#ededed]"
-                        placeholder="Ft"
                       />
                       <span className="text-[12px] font-mono text-[#85858b]">ft</span>
                       <input
@@ -980,7 +1208,6 @@ export function App() {
                           updateRoom(selectedRoom.id, (r) => ({ ...r, ceilingHeightIn: Number(e.target.value) }))
                         }
                         className="w-full h-9 px-2.5 rounded-[6px] bg-[#19191b] border hairline-border font-mono text-[13px] text-[#ededed]"
-                        placeholder="In"
                       />
                       <span className="text-[12px] font-mono text-[#85858b]">in</span>
                     </div>
@@ -990,9 +1217,7 @@ export function App() {
                   </div>
 
                   <div>
-                    <label className="text-[12px] text-[#85858b] block mb-1">
-                      Interior Wall Thickness (In)
-                    </label>
+                    <label className="text-[12px] text-[#85858b] block mb-1">Interior Wall Thickness (In)</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
@@ -1006,14 +1231,12 @@ export function App() {
                       <span className="text-[12px] font-mono text-[#85858b]">in</span>
                     </div>
                     <div className="mt-1 text-[11px] font-mono text-[#85858b]">
-                      = {inchesToMeters(selectedRoom.wallThicknessIn)} m solidify thickness
+                      = {inchesToMeters(selectedRoom.wallThicknessIn)} m solidify
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-[12px] text-[#f59e0b] block mb-1">
-                      Polycam Longest Wall Readout (Ft)
-                    </label>
+                    <label className="text-[12px] text-[#f59e0b] block mb-1">Polycam Longest Wall Readout (Ft)</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
@@ -1032,47 +1255,36 @@ export function App() {
                   </div>
                 </div>
 
-                {/* Sub-Rooms (Living Room, Bedroom A, Bedroom B, Bathrooms) */}
+                {/* Sub-Room Cards (Filtered by selected Tab or All) */}
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-[15px] font-medium text-[#ededed]">
-                        Room-by-Room Perimeter, Windows, Closets & Pillars
-                      </h3>
-                      <p className="text-[12px] text-[#85858b]">
-                        Enter your tape measure Feet & Inches for each zone inside the apartment/suite.
-                      </p>
-                    </div>
-                    <button
-                      onClick={addSubRoom}
-                      className="h-8 px-3 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Add Sub-Room</span>
-                    </button>
-                  </div>
-
-                  {selectedRoom.subRooms.map((sub, idx) => {
+                  {activeSubRoomsToShow.map((sub) => {
                     const metrics = computeSubRoomMetrics(sub);
+                    const isBedroom = ['C', 'D', 'E', 'F'].includes(sub.code);
                     return (
                       <div
                         key={sub.id}
-                        className="p-4 rounded-[10px] bg-[#141415] border hairline-border space-y-4"
+                        className={`p-4 rounded-[10px] bg-[#141415] border space-y-4 ${
+                          isBedroom ? 'border-[#f59e0b]/40' : 'hairline-border'
+                        }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b hairline-border">
-                          <div className="flex items-center gap-2">
-                            <span className="w-6 h-6 rounded bg-[#232325] font-mono text-[12px] text-[#f59e0b] flex items-center justify-center">
-                              0{idx + 1}
-                            </span>
+                          <div className="flex items-center gap-2.5">
+                            <input
+                              type="text"
+                              value={sub.code}
+                              onChange={(e) => updateSubRoom(sub.id, { code: e.target.value.toUpperCase() })}
+                              className="w-16 h-7 px-2 rounded bg-[#232325] font-mono text-[12px] font-semibold text-[#f59e0b] text-center focus:outline-none"
+                              title="Tab Code (e.g. C, D, E, F, COMMON)"
+                            />
                             <input
                               type="text"
                               value={sub.label}
                               onChange={(e) => updateSubRoom(sub.id, { label: e.target.value })}
-                              className="bg-transparent font-medium text-[14px] text-[#ededed] focus:outline-none border-b border-transparent focus:border-[#f59e0b]"
+                              className="bg-transparent font-medium text-[15px] text-[#ededed] focus:outline-none border-b border-transparent focus:border-[#f59e0b]"
                             />
                           </div>
 
-                          <div className="flex items-center gap-3 font-mono text-[12px] tabular-nums">
+                          <div className="flex items-center gap-2.5 font-mono text-[12px] tabular-nums">
                             <span className="text-[#a1a1a6]">
                               {metrics.lenFt}' × {metrics.widFt}' ({metrics.lenM}m × {metrics.widM}m)
                             </span>
@@ -1086,7 +1298,7 @@ export function App() {
                               <button
                                 onClick={() => removeSubRoom(sub.id)}
                                 className="text-[#85858b] hover:text-[#e5484d] p-1"
-                                title="Remove space"
+                                title="Remove tab"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1094,7 +1306,7 @@ export function App() {
                           </div>
                         </div>
 
-                        {/* Dimensions Row: Length (Ft/In) and Width (Ft/In) */}
+                        {/* Primary Dimensions: Length (Ft/In) and Width (Ft/In) */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                           <div>
                             <label className="text-[11px] text-[#85858b] block mb-1">Length (Feet & Inches)</label>
@@ -1103,14 +1315,14 @@ export function App() {
                                 type="number"
                                 value={sub.lengthFt}
                                 onChange={(e) => updateSubRoom(sub.id, { lengthFt: Number(e.target.value) })}
-                                className="w-full h-8 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[13px] text-[#ededed]"
+                                className="w-full h-9 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[14px] text-[#ededed]"
                               />
                               <span className="text-[11px] font-mono text-[#85858b]">ft</span>
                               <input
                                 type="number"
                                 value={sub.lengthIn}
                                 onChange={(e) => updateSubRoom(sub.id, { lengthIn: Number(e.target.value) })}
-                                className="w-full h-8 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[13px] text-[#ededed]"
+                                className="w-full h-9 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[14px] text-[#ededed]"
                               />
                               <span className="text-[11px] font-mono text-[#85858b]">in</span>
                             </div>
@@ -1123,27 +1335,25 @@ export function App() {
                                 type="number"
                                 value={sub.widthFt}
                                 onChange={(e) => updateSubRoom(sub.id, { widthFt: Number(e.target.value) })}
-                                className="w-full h-8 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[13px] text-[#ededed]"
+                                className="w-full h-9 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[14px] text-[#ededed]"
                               />
                               <span className="text-[11px] font-mono text-[#85858b]">ft</span>
                               <input
                                 type="number"
                                 value={sub.widthIn}
                                 onChange={(e) => updateSubRoom(sub.id, { widthIn: Number(e.target.value) })}
-                                className="w-full h-8 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[13px] text-[#ededed]"
+                                className="w-full h-9 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[14px] text-[#ededed]"
                               />
                               <span className="text-[11px] font-mono text-[#85858b]">in</span>
                             </div>
                           </div>
 
                           <div>
-                            <label className="text-[11px] text-[#85858b] block mb-1">
-                              Closet Wall (Sand Orientation!)
-                            </label>
+                            <label className="text-[11px] text-[#85858b] block mb-1">Closet Wall Orientation</label>
                             <select
                               value={sub.closetWall || 'right'}
                               onChange={(e) => updateSubRoom(sub.id, { closetWall: e.target.value as ClosetWall })}
-                              className="w-full h-8 px-2 rounded bg-[#19191b] border hairline-border text-[12px] text-[#ededed]"
+                              className="w-full h-9 px-2 rounded bg-[#19191b] border hairline-border text-[12px] text-[#ededed]"
                             >
                               <option value="left">Left Wall Closet</option>
                               <option value="right">Right Wall Closet</option>
@@ -1153,15 +1363,13 @@ export function App() {
                           </div>
 
                           <div>
-                            <label className="text-[11px] text-[#85858b] block mb-1">
-                              Window Size Variant
-                            </label>
+                            <label className="text-[11px] text-[#85858b] block mb-1">Window Size Variant</label>
                             <select
                               value={sub.windowVariant || 'single_std'}
                               onChange={(e) =>
                                 updateSubRoom(sub.id, { windowVariant: e.target.value as WindowVariant })
                               }
-                              className="w-full h-8 px-2 rounded bg-[#19191b] border hairline-border text-[12px] text-[#ededed]"
+                              className="w-full h-9 px-2 rounded bg-[#19191b] border hairline-border text-[12px] text-[#ededed]"
                             >
                               <option value="single_std">Single Standard Window (~42")</option>
                               <option value="double_wide">Double-Wide Window (~72")</option>
@@ -1170,40 +1378,40 @@ export function App() {
                           </div>
                         </div>
 
-                        {/* Secondary Row: Window Offset, Door Swing, Structural Pillar Bump-out */}
+                        {/* Secondary Row: Window Width/Offset, Door Width/Swing, Structural Pillar, & Sub-Room Notes */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                           <div>
                             <label className="text-[11px] text-[#85858b] block mb-1">
-                              Window Width / Corner Offset (In)
+                              Window Width & Corner Offset (In)
                             </label>
                             <div className="flex items-center gap-1.5">
                               <input
                                 type="number"
-                                value={sub.windowWidthIn || 42}
+                                value={sub.windowWidthIn ?? 42}
                                 onChange={(e) => updateSubRoom(sub.id, { windowWidthIn: Number(e.target.value) })}
                                 className="w-full h-8 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[12px] text-[#ededed]"
                                 placeholder="Width"
                               />
-                              <span className="text-[11px] font-mono text-[#85858b]">W</span>
+                              <span className="text-[11px] font-mono text-[#85858b]">W"</span>
                               <input
                                 type="number"
-                                value={sub.windowOffsetFromLeftIn || 28}
+                                value={sub.windowOffsetFromLeftIn ?? 28}
                                 onChange={(e) =>
                                   updateSubRoom(sub.id, { windowOffsetFromLeftIn: Number(e.target.value) })
                                 }
                                 className="w-full h-8 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[12px] text-[#ededed]"
                                 placeholder="Offset"
                               />
-                              <span className="text-[11px] font-mono text-[#85858b]">Off</span>
+                              <span className="text-[11px] font-mono text-[#85858b]">Off"</span>
                             </div>
                           </div>
 
                           <div>
-                            <label className="text-[11px] text-[#85858b] block mb-1">Door Width & Swing</label>
+                            <label className="text-[11px] text-[#85858b] block mb-1">Door Width (In) & Swing</label>
                             <div className="flex items-center gap-1.5">
                               <input
                                 type="number"
-                                value={sub.doorWidthIn || 32}
+                                value={sub.doorWidthIn ?? 32}
                                 onChange={(e) => updateSubRoom(sub.id, { doorWidthIn: Number(e.target.value) })}
                                 className="w-16 h-8 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[12px] text-[#ededed]"
                               />
@@ -1227,7 +1435,7 @@ export function App() {
                             <div className="flex items-center gap-2">
                               <input
                                 type="number"
-                                value={sub.pillarBumpOutIn || 0}
+                                value={sub.pillarBumpOutIn ?? 0}
                                 onChange={(e) => updateSubRoom(sub.id, { pillarBumpOutIn: Number(e.target.value) })}
                                 className={`w-full h-8 px-2 rounded bg-[#19191b] border font-mono text-[12px] ${
                                   metrics.hasSignificantPillar
@@ -1239,35 +1447,31 @@ export function App() {
                             </div>
                             {metrics.hasSignificantPillar && (
                               <div className="text-[10px] text-[#f59e0b] mt-0.5 font-mono">
-                                ≥ 6" Rule: Include pillar in 3D model!
+                                ≥ 6" Rule: Model pillar in 3D!
                               </div>
                             )}
                           </div>
                         </div>
+
+                        {/* Specific Note for This Sub-Room (e.g. Room C specifics) */}
+                        <div>
+                          <input
+                            type="text"
+                            value={sub.roomNotes || ''}
+                            onChange={(e) => updateSubRoom(sub.id, { roomNotes: e.target.value })}
+                            placeholder={`Notes for ${sub.label} (e.g., bed against left wall, desk under window, closet depth 24")...`}
+                            className="w-full h-8 px-2.5 rounded bg-[#19191b] border hairline-border text-[12px] text-[#ededed] placeholder-[#85858b] focus:outline-none focus:border-[#f59e0b]"
+                          />
+                        </div>
                       </div>
                     );
                   })}
-                </div>
-
-                {/* Field Notes & B-SHARP Occupant Log */}
-                <div>
-                  <label className="text-[12px] text-[#85858b] block mb-1.5">
-                    Field Notes / B-SHARP Occupant Status / Unique Finishes
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={selectedRoom.occupantNote}
-                    onChange={(e) => updateRoom(selectedRoom.id, (r) => ({ ...r, occupantNote: e.target.value }))}
-                    placeholder="e.g., B-SHARP staying here over Thanksgiving — skipped, measured 203 above instead..."
-                    className="w-full p-3 rounded-[8px] bg-[#141415] border hairline-border text-[13px] text-[#ededed] focus:outline-none focus:border-[#f59e0b]"
-                  />
                 </div>
               </div>
             </div>
 
             {/* Right 5 Columns: Automatic Backend Spatial Calculators & Live Preview */}
             <div className="lg:col-span-5 space-y-6">
-              {/* Automatic Backend Calculator Card */}
               <div className="p-5 rounded-[12px] bg-[#19191b] border hairline-border space-y-5">
                 <div className="flex items-center justify-between border-b hairline-border pb-3">
                   <div className="flex items-center gap-2">
@@ -1276,7 +1480,7 @@ export function App() {
                       Automatic Spatial & Blender Backend Calculators
                     </h3>
                   </div>
-                  <span className="text-[11px] font-mono text-[#85858b]">Live Computed</span>
+                  <span className="text-[11px] font-mono text-[#4cc38a]">Auto-Saving</span>
                 </div>
 
                 {/* Calculator 1: Polycam LiDAR Drift Calibration */}
@@ -1298,11 +1502,6 @@ export function App() {
                     </span>
                   </div>
                   <div className="text-[12px] text-[#a1a1a6]">{polycamCal.plainEnglishAdvice}</div>
-                  <div className="pt-1 flex items-center justify-between text-[11px] font-mono text-[#85858b] tabular-nums">
-                    <span>Tape Wall: {selectedLivingDecimalFt} ft</span>
-                    <span>Polycam Wall: {selectedRoom.polycamLongWallFt} ft</span>
-                    <span>Drift: {polycamCal.driftInches}" ({polycamCal.driftPercent}%)</span>
-                  </div>
                 </div>
 
                 {/* Calculator 2: Blender Orthographic Camera & Shadowless Sun Preset */}
@@ -1315,22 +1514,16 @@ export function App() {
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-[12px] font-mono tabular-nums">
                     <div className="p-2 rounded bg-[#19191b] border hairline-border">
-                      <div className="text-[10px] text-[#85858b]">Camera Type</div>
-                      <div className="text-[#ededed]">Orthographic</div>
+                      <div className="text-[10px] text-[#85858b]">Total Unit Area</div>
+                      <div className="text-[#ededed]">
+                        {blenderCamera.totalAreaSqFt} ft² ({blenderCamera.totalAreaSqM} m²)
+                      </div>
                     </div>
                     <div className="p-2 rounded bg-[#19191b] border hairline-border">
                       <div className="text-[10px] text-[#85858b]">Orthographic Scale</div>
                       <div className="text-[#f59e0b] font-semibold">
                         {blenderCamera.orthoScaleMeters} m ({blenderCamera.orthoScaleFeet} ft)
                       </div>
-                    </div>
-                    <div className="p-2 rounded bg-[#19191b] border hairline-border">
-                      <div className="text-[10px] text-[#85858b]">Camera Z-Height</div>
-                      <div className="text-[#ededed]">{blenderCamera.cameraHeightM} m (Rot: 0°,0°,0°)</div>
-                    </div>
-                    <div className="p-2 rounded bg-[#19191b] border hairline-border">
-                      <div className="text-[10px] text-[#85858b]">Shadows Checkbox</div>
-                      <div className="text-[#4cc38a]">UNCHECKED (No Shadows)</div>
                     </div>
                   </div>
                 </div>
@@ -1348,7 +1541,7 @@ export function App() {
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-[11px]">
                     <div>
-                      <label className="text-[#85858b] block mb-1">Fri Meeting (hrs)</label>
+                      <label className="text-[#85858b] block mb-1">Fri Meeting</label>
                       <input
                         type="number"
                         step="0.25"
@@ -1378,14 +1571,14 @@ export function App() {
                       />
                     </div>
                   </div>
-                  <div className="text-[11px] text-[#a1a1a6]">
-                    You can work up to <strong className="text-[#ededed]">{weekendRemainingHours} more hours</strong>{' '}
-                    today. Starting tomorrow (Sunday), your new <strong>40.0-hour weekly cap</strong> begins.
-                  </div>
                 </div>
               </div>
 
-              <OverheadBlueprintPreview room={selectedRoom} />
+              <OverheadBlueprintPreview
+                room={selectedRoom}
+                activeSubRoomCode={activeSubRoomCode === 'ALL' ? undefined : activeSubRoomCode}
+                onSelectSubRoomCode={(code) => setActiveSubRoomCode(code)}
+              />
             </div>
           </section>
         )}
@@ -1403,23 +1596,14 @@ export function App() {
                 <h2 className="text-[24px] font-medium text-[#ededed]">
                   {stats.uniqueFilesNeeded} Master Floor Plan Files Cover All {stats.totalUnits} Suites ({stats.totalBeds} Beds)
                 </h2>
-                <p className="text-[13px] text-[#a1a1a6] max-w-[54rem]">
-                  Per your supervisor's exact rule in the meeting: if a vertical stack is identical across all floors,
-                  name it <code className="font-mono text-[#ededed]">X02.png</code>. If the 1st floor is unique (like in
-                  Victory Village), save Floor 1 as <code className="font-mono text-[#ededed]">102.png</code> and the
-                  upper floors as <code className="font-mono text-[#ededed]">02 (2-4).png</code> (or{' '}
-                  <code className="font-mono text-[#ededed]">02 (2-5).png</code> in 5-story Surf).
-                </p>
               </div>
-              <div className="flex items-center gap-2.5">
-                <button
-                  onClick={exportStarRezCsv}
-                  className="h-9 px-4 rounded-[8px] bg-[#ededed] hover:bg-white text-[#141415] text-[13px] font-medium flex items-center gap-2"
-                >
-                  <FileSpreadsheet className="w-4 h-4" />
-                  <span>Export Full StarRez Naming Manifest (.CSV)</span>
-                </button>
-              </div>
+              <button
+                onClick={exportStarRezCsv}
+                className="h-9 px-4 rounded-[8px] bg-[#ededed] hover:bg-white text-[#141415] text-[13px] font-medium flex items-center gap-2"
+              >
+                <FileSpreadsheet className="w-4 h-4" />
+                <span>Export Full StarRez Naming Manifest (.CSV)</span>
+              </button>
             </div>
 
             <div className="rounded-[12px] bg-[#19191b] border hairline-border overflow-hidden">
@@ -1450,7 +1634,6 @@ export function App() {
                                 setTimeout(() => setCopiedFilename(null), 1500);
                               }}
                               className="font-mono text-[13px] font-medium px-2.5 py-1 rounded bg-[#232325] hover:bg-[#2e2e32] text-[#f59e0b] border hairline-border flex items-center gap-2"
-                              title="Click to copy exact StarRez filename"
                             >
                               <span>{entry.filename}</span>
                               <Copy className="w-3 h-3 text-[#85858b]" />
@@ -1498,20 +1681,15 @@ export function App() {
         {/* ===================================================================== */}
         {activeTab === 'furniture_formulas' && (
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left 7 Columns: Measure-Once Master Furniture Catalog */}
             <div className="lg:col-span-7 space-y-5">
               <div className="p-6 rounded-[12px] bg-[#19191b] border hairline-border space-y-4">
                 <div>
                   <span className="text-[12px] font-mono text-[#f59e0b]">
-                    MEASURE ONCE IN ROOM #1 — PLUG & PLAY EVERYWHERE
+                    MEASURE ONCE IN ROOM 1101 — PLUG & PLAY EVERYWHERE
                   </span>
                   <h2 className="text-[22px] font-medium text-[#ededed] mt-0.5">
                     Victory Village Master Furniture & Finishes Catalog
                   </h2>
-                  <p className="text-[13px] text-[#a1a1a6]">
-                    Model each of these items once in Blender at exact scale. Remember the Move-In Emergency Space
-                    Rule: bare blue mattresses only, no pillows, no bedsheets, no laptops, no TVs.
-                  </p>
                 </div>
 
                 <div className="divide-y divide-[#ededed]/[0.07]">
@@ -1524,13 +1702,6 @@ export function App() {
                             style={{ backgroundColor: item.colorHex }}
                           />
                           <span className="text-[14px] font-medium text-[#ededed]">{item.name}</span>
-                          <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#232325] text-[#a1a1a6]">
-                            {item.buildingScope === 'sand'
-                              ? 'SAND ONLY'
-                              : item.buildingScope === 'sail_surf'
-                              ? 'SAIL & SURF'
-                              : 'ALL 3 BUILDINGS'}
-                          </span>
                         </div>
                         <div className="text-[12px] text-[#a1a1a6]">Material: {item.finishMaterial}</div>
                         <div className="text-[12px] text-[#f59e0b]">{item.notes}</div>
@@ -1551,9 +1722,8 @@ export function App() {
               </div>
             </div>
 
-            {/* Right 5 Columns: 16-Year-Old Friendly Formula & Field Rules Guide */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="p-6 rounded-[12px] bg-[#19191b] border hairline-border space-y-5">
+              <div className="p-6 rounded-[12px] bg-[#19191b] border hairline-border space-y-4">
                 <div>
                   <span className="text-[12px] font-mono text-[#f59e0b]">
                     ZERO-JARGON EQUATIONS & DECISION RULES
@@ -1562,65 +1732,20 @@ export function App() {
                     Every Formula Explained for a 16-Year-Old
                   </h3>
                 </div>
-
-                <div className="space-y-4 text-[13px]">
-                  <div className="p-4 rounded-[10px] bg-[#141415] border hairline-border space-y-1.5">
-                    <div className="font-medium text-[#ededed]">
-                      Formula 1: Converting Tape Measure Inches into Decimal Feet & Meters
-                    </div>
-                    <div className="font-mono text-[12px] text-[#f59e0b]">
-                      Decimal Feet = Feet + (Inches ÷ 12) | Meters = Decimal Feet × 0.3048
-                    </div>
-                    <p className="text-[#a1a1a6] text-[12px] leading-[18px]">
-                      Why it matters: A tape measure reads <strong>11 feet 6 inches</strong>. Don't type{' '}
-                      <code>11.6</code> into Blender (that's 11 feet 7.2 inches!). 6 inches is half a foot (
-                      <code>6 ÷ 12 = 0.5</code>), so it is <strong>11.50 feet</strong> (or <strong>3.505 meters</strong>
-                      ). The Spec Sheet tab does this math for you automatically.
-                    </p>
+                <div className="space-y-3 text-[12px] text-[#a1a1a6]">
+                  <div className="p-3.5 rounded bg-[#141415] border hairline-border">
+                    <strong className="text-[#ededed] block">1. Tape Measure Inches → Decimal Feet & Meters</strong>
+                    <code>Decimal Feet = Feet + (Inches ÷ 12)</code> • <code>Meters = Decimal Feet × 0.3048</code>
                   </div>
-
-                  <div className="p-4 rounded-[10px] bg-[#141415] border hairline-border space-y-1.5">
-                    <div className="font-medium text-[#ededed]">
-                      Formula 2: Fixing the "Zillow Bad Floor Plan" Aspect Ratio
-                    </div>
-                    <div className="font-mono text-[12px] text-[#f59e0b]">
-                      Room Aspect Ratio = Room Length ÷ Room Width
-                    </div>
-                    <p className="text-[#a1a1a6] text-[12px] leading-[18px]">
-                      Why it matters: In the meeting, your supervisor pointed out how bad Zillow floor plans make a{' '}
-                      <code>10×12</code> room (Ratio <code>1.20:1</code>) look identical to a <code>9×13</code> room
-                      (Ratio <code>1.44:1</code>). As long as your Length ÷ Width ratio matches our calculator, the room
-                      proportions will look 100% authentic.
-                    </p>
+                  <div className="p-3.5 rounded bg-[#141415] border hairline-border">
+                    <strong className="text-[#ededed] block">2. Sand Room Tabs Rule (C, D, E, F)</strong>
+                    1-Bedroom = <code>Room C</code> • 2-Bedroom = <code>Rooms C, D</code> • 4-Bedroom ={' '}
+                    <code>Rooms C, D, E, F</code>
                   </div>
-
-                  <div className="p-4 rounded-[10px] bg-[#141415] border hairline-border space-y-1.5">
-                    <div className="font-medium text-[#ededed]">
-                      Formula 3: The 6-Inch Rule (When to Model Pillars & Window Differences)
-                    </div>
-                    <div className="font-mono text-[12px] text-[#f59e0b]">
-                      If Difference &lt; 2" → Ignore | If Difference ≥ 6" → Model It!
-                    </div>
-                    <p className="text-[#a1a1a6] text-[12px] leading-[18px]">
-                      Why it matters: Don't waste hours on a 1-inch drywall tolerance. Only create a separate variation
-                      if: (1) a structural pillar sticks out <strong>6 inches or more</strong> and blocks furniture, (2)
-                      a window switches from <strong>Single to Double-pane width</strong>, (3) a Sand 1BR is missing its
-                      couch, or (4) the bedroom closet switches walls.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-[10px] bg-[#141415] border hairline-border space-y-1.5">
-                    <div className="font-medium text-[#ededed]">
-                      Formula 4: Mirroring Left/Right Suites in 1 Second in Blender
-                    </div>
-                    <div className="font-mono text-[12px] text-[#f59e0b]">
-                      Blender Shortcut: Select Suite Collection → Press S → Press X → Type -1
-                    </div>
-                    <p className="text-[#a1a1a6] text-[12px] leading-[18px]">
-                      Why it matters: Adjacent suites (like <code>202</code> and <code>204</code>) are almost always
-                      mirror images sharing a wet plumbing wall. Never rebuild a mirrored room from scratch—just mirror
-                      it across the X-axis in Blender!
-                    </p>
+                  <div className="p-3.5 rounded bg-[#141415] border hairline-border">
+                    <strong className="text-[#ededed] block">3. The 6-Inch Pillar Rule</strong>
+                    Ignore 1–2" drywall differences. Model any pillar bump-out <code>≥ 6"</code>, window size changes
+                    (single vs double), missing couches in tight 1BRs, and closet wall flips.
                   </div>
                 </div>
               </div>
@@ -1628,20 +1753,6 @@ export function App() {
           </section>
         )}
       </main>
-
-      {/* Editorial Footer */}
-      <footer className="border-t hairline-border bg-[#0f0f10] px-6 py-6 mt-12">
-        <div className="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-4 text-[12px] text-[#85858b]">
-          <div className="flex items-center gap-3">
-            <span className="font-medium text-[#ededed]">Victory Village Spatial Suite</span>
-            <span>•</span>
-            <span>Open-Source Architectural Documentation & StarRez Deduplication Engine</span>
-          </div>
-          <div className="font-mono">
-            Sand (1 W. Victory) • Sail (201 W. Victory) • Surf (301 W. Victory)
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

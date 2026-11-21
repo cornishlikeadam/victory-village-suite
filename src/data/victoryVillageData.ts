@@ -96,7 +96,7 @@ export const ARCHETYPE_CATALOG: Record<
         doorSwing: 'in_right',
         pillarBumpOutIn: 14,
         roomNotes:
-          'Verified 1101 Common Photos (IMG_5371–5400, 5405–5449): East Wing Living/Kitchen span 197" (16\'5") × 149" (12\'5") + 105.5" granite peninsula counter with double sink & dishwasher; South double window 74.5"W×58"H; 75"×32.5" charcoal sofa, 33.75"×21.75" coffee table, 59.5"×17.75" rolling media cart (NO TV!), 48.5"×30" white dining table + 4 red chairs, 27"×28.5"×62" white fridge in South kitchen alcove, 3 green pendants.',
+          'Verified 1101 Common Photos (IMG_5371–5400, 5405–5449): East Wing Living/Kitchen span 197" (16\'5") × 149" (12\'5"); Single Straight Kitchen Row (24" Kenmore Dishwasher + 31" Double Sink Granite Base + 12.5" Cabinet + 30" 4-Burner Stove/Oven + Hotpoint 30" Over-Range Microwave + 30" Upper Cabinet + 13" East Cabinet); White Fridge 27"×28.5"×62" on East alcove; South double window 74.5"W×58"H; 75"×32.5" charcoal sofa, 33.75"×21.75" coffee table, 59.5"×17.75" rolling media cart (NO TV!), 48.5"×30" white dining table + 4 red chairs, 3 green pendants.',
       },
       {
         id: 'bed-c',
@@ -193,7 +193,7 @@ export const ARCHETYPE_CATALOG: Record<
         doorWidthIn: 34,
         doorSwing: 'in_left',
         roomNotes:
-          'Verified 1101 Bathroom A Photos (IMG_5385, 5390–5392 & 5456–5474): Two-part split plan — open front vanity vestibule with 59"×22"×34" double-sink white vanity (2 oval basins 19.5"×16"), plus interior 34" door into wet room with toilet & 58"×33.5"×73.5" walk-in shower.',
+          'Verified 1101 Bathroom A Photos (IMG_5385, 5390–5392 & 5456–5474): Gray-oak LVP wood plank flooring throughout; open front vanity vestibule facing Room F with 59"×22"×34" cultured-marble double-sink vanity (2 oval basins 19.5"×16"), plus single full-width wet room behind 34" door with porcelain toilet (NW) & 58"×33.5"×73.5" fiberglass walk-in shower (East wall).',
       },
       {
         id: 'bath-2',

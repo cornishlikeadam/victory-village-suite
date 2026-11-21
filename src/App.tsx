@@ -46,8 +46,8 @@ import {
 } from './utils/spatialCalculators';
 import { OverheadBlueprintPreview } from './components/OverheadBlueprintPreview';
 
-const STORAGE_KEY = 'scad_victory_village_rooms_v2';
-const HOURS_STORAGE_KEY = 'scad_victory_village_hours_v2';
+const STORAGE_KEY = 'scad_victory_village_rooms_v3';
+const HOURS_STORAGE_KEY = 'scad_victory_village_hours_v3';
 
 const STATUS_META: Record<
   RoomStatus,

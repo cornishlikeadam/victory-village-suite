@@ -13,6 +13,7 @@ type PreviewMode =
   | 'interactive_before'
   | 'blender_ortho'
   | 'blender_dollhouse'
+  | 'blender_closeup_fix'
   | 'blender_eye'
   | 'polycam_xray'
   | 'comparison_sheet';
@@ -81,6 +82,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           ...(hasVerified1101Renders
             ? [
                 { id: 'blender_ortho', label: 'Blender 2D/3D Render (1101.png)' },
+                { id: 'blender_closeup_fix', label: '3D Bath A + Kitchen Row Fix' },
                 { id: 'blender_dollhouse', label: 'Blender 3D Dollhouse' },
                 { id: 'blender_eye', label: 'Eye-Level 3D Views' },
                 { id: 'polycam_xray', label: 'Polycam Scan (11_21_2026)' },
@@ -141,6 +143,19 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           </div>
         )}
 
+        {previewMode === 'blender_closeup_fix' && hasVerified1101Renders && (
+          <div className="w-full max-w-[740px] flex flex-col items-center">
+            <img
+              src="/renders/sand-1101/Sand_1101_Closeup_BathA_Kitchen_Fix.png"
+              alt="Sand 1101 Corrected Bathroom A and Single-Row Kitchen with Over-Range Microwave"
+              className="w-full h-auto rounded-lg border border-[#cfc9be]"
+            />
+            <p className="mt-2 text-[11px] font-mono text-[#525252]">
+              Verified Correction: Bathroom A Full-Width Wet Room + Single Straight Kitchen Row (Dishwasher, Double Sink, 4-Burner Stove, Over-Range Microwave &amp; Upper Cabinet)
+            </p>
+          </div>
+        )}
+
         {previewMode === 'blender_dollhouse' && hasVerified1101Renders && (
           <div className="w-full max-w-[680px] flex flex-col items-center">
             <img
@@ -149,13 +164,23 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
               className="w-full h-auto rounded-lg border border-[#cfc9be]"
             />
             <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Blender 5.3.0 3D Cutaway Dollhouse Perspective — Rooms C, D, E, F (Left) + Common, Peninsula Kitchen & Baths A/B (Right)
+              Blender 5.3.0 3D Cutaway Dollhouse Perspective — Rooms C, D, E, F (Left) + Common, Single-Row Kitchen &amp; Baths A/B (Right)
             </p>
           </div>
         )}
 
         {previewMode === 'blender_eye' && hasVerified1101Renders && (
-          <div className="w-full max-w-[740px] grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="w-full max-w-[820px] grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="flex flex-col items-center">
+              <img
+                src="/renders/sand-1101/Sand_1101_Eye_Kitchen_Stove_Microwave.png"
+                alt="Sand 1101 Eye-Level Single-Row Kitchen with Stove and Microwave"
+                className="w-full h-auto rounded-lg border border-[#cfc9be]"
+              />
+              <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
+                Single-Row Kitchen: Dishwasher → Sink → Stove + Over-Range Microwave
+              </span>
+            </div>
             <div className="flex flex-col items-center">
               <img
                 src="/renders/sand-1101/Sand_1101_Eye_Living_Kitchen.png"
@@ -163,7 +188,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                 className="w-full h-auto rounded-lg border border-[#cfc9be]"
               />
               <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
-                Eye-Level View: Common Living Room (Charcoal Sofa, Coffee Table, Media Cart — NO TV)
+                Common Living Room: Charcoal Sofa, Coffee Table, Media Cart (NO TV)
               </span>
             </div>
             <div className="flex flex-col items-center">
@@ -173,7 +198,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                 className="w-full h-auto rounded-lg border border-[#cfc9be]"
               />
               <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
-                Eye-Level View: Room F Standard (Full Bed + Bare Navy Mattress, Underbed Dresser, Desk + Red Chair)
+                Room F Standard: Full Bed + Bare Navy Mattress, Desk + Red Chair
               </span>
             </div>
           </div>
@@ -240,57 +265,60 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                 {/* Central N-S Spine Wall separating Bedrooms C/D/E/F (Left) from Right Wing */}
                 <line x1="255" y1="30" x2="255" y2="690" stroke="#2c3038" strokeWidth="7" />
 
-                {/* BATHROOM A & BATHROOM B (Top Right Zones) */}
+                {/* BATHROOM A & BATHROOM B (Fixed: Same Gray-Oak LVP Wood Floor + Full-Width Wet Room A!) */}
                 <g opacity={zoneOpacity('BATH-1')}>
                   <rect
                     x="258"
                     y="34"
-                    width="112"
+                    width="124"
                     height="198"
-                    fill="#cbc2b6"
+                    fill="#7d7265"
                     className="cursor-pointer"
                     onClick={() => onSelectSubRoomCode?.('BATH-1')}
                   />
-                  {/* Dividing Wall Wet Room */}
-                  <line x1="302" y1="130" x2="370" y2="130" stroke="#2c3038" strokeWidth="6" />
-                  <line x1="302" y1="34" x2="302" y2="130" stroke="#2c3038" strokeWidth="5" />
-                  {/* Bath A South Stub */}
-                  <line x1="318" y1="232" x2="370" y2="232" stroke="#2c3038" strokeWidth="6" />
-                  {/* Double-Sink 59" Vanity along Bath A East Wall */}
-                  <rect x="338" y="142" width="28" height="82" fill="#f5f5f3" stroke="#7a7e82" strokeWidth="1.5" />
-                  <ellipse cx="352" cy="164" rx="7" ry="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
-                  <ellipse cx="352" cy="202" rx="7" ry="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
-                  {/* Wet Room Shower + Toilet */}
-                  <rect x="305" y="38" width="60" height="44" fill="#f7f7f7" stroke="#9e988e" strokeWidth="1.5" />
-                  <ellipse cx="348" cy="103" rx="11" ry="8" fill="#ffffff" stroke="#85858b" strokeWidth="1.5" />
-                  <rect x="357" y="94" width="10" height="18" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
-                  <text x="328" y="182" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#1e293b" fontWeight="700">BATH A</text>
+                  {/* Dividing Wall Wet Room (No extra vertical partition!) */}
+                  <line x1="308" y1="130" x2="382" y2="130" stroke="#2c3038" strokeWidth="6" />
+                  {/* Interior 34" Door Leaf + Swing Arc */}
+                  <line x1="262" y1="130" x2="294" y2="104" stroke="#f8fafc" strokeWidth="3" />
+                  <path d="M 304 130 A 40 40 0 0 0 294 104" fill="none" stroke="#cbd5e1" strokeWidth="1" strokeDasharray="3 2" />
+                  {/* Double-Sink 59" Vanity along Bath A East Wall facing Room F */}
+                  <rect x="352" y="140" width="28" height="84" fill="#d8d6d2" stroke="#7a7e82" strokeWidth="1.5" />
+                  <ellipse cx="366" cy="162" rx="7" ry="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
+                  <ellipse cx="366" cy="202" rx="7" ry="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
+                  {/* Full-Width Wet Room: Toilet NW + Walk-In Shower along East Wall */}
+                  <rect x="275" y="38" width="20" height="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
+                  <ellipse cx="285" cy="56" rx="9" ry="11" fill="#ffffff" stroke="#85858b" strokeWidth="1.5" />
+                  <rect x="338" y="38" width="41" height="78" fill="#f7f7f7" stroke="#9e988e" strokeWidth="1.5" />
+                  <rect x="312" y="170" width="38" height="18" rx="3" fill="#18181b" fillOpacity="0.72" />
+                  <text x="331" y="182" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">BATH A</text>
                 </g>
 
                 <g opacity={zoneOpacity('BATH-2')}>
                   {/* Dividing Wall between A and B */}
-                  <line x1="370" y1="30" x2="370" y2="234" stroke="#2c3038" strokeWidth="7" />
+                  <line x1="382" y1="30" x2="382" y2="234" stroke="#2c3038" strokeWidth="7" />
                   <rect
-                    x="373"
+                    x="385"
                     y="34"
-                    width="103"
+                    width="91"
                     height="198"
-                    fill="#cbc2b6"
+                    fill="#7d7265"
                     className="cursor-pointer"
                     onClick={() => onSelectSubRoomCode?.('BATH-2')}
                   />
-                  {/* Wet Room Wall */}
-                  <line x1="406" y1="130" x2="476" y2="130" stroke="#2c3038" strokeWidth="6" />
-                  <line x1="373" y1="232" x2="432" y2="232" stroke="#2c3038" strokeWidth="6" />
-                  {/* Double-Sink 59" Vanity along Bath B West Wall */}
-                  <rect x="376" y="142" width="28" height="82" fill="#f5f5f3" stroke="#7a7e82" strokeWidth="1.5" />
-                  <ellipse cx="390" cy="164" rx="7" ry="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
-                  <ellipse cx="390" cy="202" rx="7" ry="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
-                  {/* Shower + Toilet */}
-                  <rect x="412" y="38" width="60" height="44" fill="#f7f7f7" stroke="#9e988e" strokeWidth="1.5" />
-                  <ellipse cx="456" cy="103" rx="11" ry="8" fill="#ffffff" stroke="#85858b" strokeWidth="1.5" />
-                  <rect x="464" y="94" width="10" height="18" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
-                  <text x="424" y="182" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#1e293b" fontWeight="700">BATH B</text>
+                  {/* Wet Room Wall + Door */}
+                  <line x1="422" y1="130" x2="476" y2="130" stroke="#2c3038" strokeWidth="6" />
+                  <line x1="385" y1="232" x2="412" y2="232" stroke="#2c3038" strokeWidth="6" />
+                  <line x1="389" y1="130" x2="415" y2="106" stroke="#f8fafc" strokeWidth="3" />
+                  {/* Double-Sink 59" Vanity along Bath B East Wall */}
+                  <rect x="446" y="140" width="28" height="84" fill="#d8d6d2" stroke="#7a7e82" strokeWidth="1.5" />
+                  <ellipse cx="460" cy="162" rx="7" ry="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
+                  <ellipse cx="460" cy="202" rx="7" ry="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
+                  {/* Full-Width Walk-In Shower across North wall + Toilet on East wall */}
+                  <rect x="387" y="38" width="87" height="44" fill="#f7f7f7" stroke="#9e988e" strokeWidth="1.5" />
+                  <rect x="463" y="92" width="10" height="18" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
+                  <ellipse cx="454" cy="101" rx="10" ry="8" fill="#ffffff" stroke="#85858b" strokeWidth="1.5" />
+                  <rect x="404" y="170" width="38" height="18" rx="3" fill="#18181b" fillOpacity="0.72" />
+                  <text x="423" y="182" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">BATH B</text>
                 </g>
 
                 {/* Front Apartment Entry Door (East end of corridor) */}
@@ -384,30 +412,36 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   );
                 })}
 
-                {/* COMMON SPACE: PENINSULA KITCHEN + DINING + LIVING ROOM (Right Wing) */}
+                {/* COMMON SPACE: SINGLE STRAIGHT KITCHEN ROW (DISHWASHER + SINK + STOVE + OVER-RANGE MICROWAVE) + DINING + LIVING */}
                 <g opacity={zoneOpacity('COMMON')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('COMMON')}>
-                  {/* Peninsula Counter (105.5" L x 27.5" D) */}
-                  <rect x="330" y="294" width="146" height="40" fill="#8e8a83" stroke="#52525b" strokeWidth="1.5" />
+                  {/* Backing Wall behind Stove + Over-Range Microwave */}
+                  <line x1="406" y1="292" x2="478" y2="292" stroke="#2c3038" strokeWidth="6" />
+                  {/* Continuous Straight Granite Row: Dishwasher + Double Sink + Mid Cab + 30" Electric Stove + East Cab */}
+                  <rect x="316" y="294" width="98" height="40" fill="#8e8a83" stroke="#52525b" strokeWidth="1.5" />
+                  {/* Dishwasher divider */}
+                  <line x1="348" y1="294" x2="348" y2="334" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="3 2" />
                   {/* Double Stainless Sink */}
-                  <rect x="364" y="302" width="44" height="24" rx="2" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.5" />
-                  <rect x="368" y="305" width="16" height="18" fill="#475569" />
-                  <rect x="388" y="305" width="16" height="18" fill="#475569" />
+                  <rect x="354" y="302" width="42" height="24" rx="2" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.5" />
+                  <rect x="358" y="305" width="15" height="18" fill="#475569" />
+                  <rect x="377" y="305" width="15" height="18" fill="#475569" />
+                  {/* 4-Burner Stove IN THE SAME ROW facing South */}
+                  <rect x="414" y="294" width="44" height="40" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
+                  <circle cx="426" cy="306" r="5" fill="#1e293b" />
+                  <circle cx="446" cy="306" r="5" fill="#1e293b" />
+                  <circle cx="426" cy="322" r="5" fill="#1e293b" />
+                  <circle cx="446" cy="322" r="5" fill="#1e293b" />
+                  {/* Dashed Over-Range Microwave & Upper Cabinet outline above Stove */}
+                  <rect x="415" y="295" width="42" height="18" fill="none" stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="3 2" />
+                  {/* East 12" Granite Counter next to Stove */}
+                  <rect x="458" y="294" width="18" height="40" fill="#8e8a83" stroke="#52525b" strokeWidth="1.5" />
                   {/* 3 Green Pendants */}
-                  <circle cx="352" cy="314" r="5" fill="#10b981" stroke="#065f46" strokeWidth="1.2" />
-                  <circle cx="400" cy="314" r="5" fill="#10b981" stroke="#065f46" strokeWidth="1.2" />
-                  <circle cx="442" cy="314" r="5" fill="#10b981" stroke="#065f46" strokeWidth="1.2" />
-
-                  {/* East Wall Stove & Counter */}
-                  <rect x="436" y="334" width="40" height="48" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
-                  <rect x="440" y="340" width="32" height="36" fill="#1e293b" />
-                  <circle cx="449" cy="349" r="5" fill="#475569" />
-                  <circle cx="463" cy="349" r="5" fill="#475569" />
-                  <circle cx="449" cy="367" r="5" fill="#475569" />
-                  <circle cx="463" cy="367" r="5" fill="#475569" />
+                  <circle cx="332" cy="314" r="4.5" fill="#10b981" stroke="#065f46" strokeWidth="1.2" />
+                  <circle cx="375" cy="314" r="4.5" fill="#10b981" stroke="#065f46" strokeWidth="1.2" />
+                  <circle cx="404" cy="314" r="4.5" fill="#10b981" stroke="#065f46" strokeWidth="1.2" />
 
                   {/* White Fridge + South Alcove Partition Wing Wall */}
-                  <rect x="432" y="394" width="42" height="40" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
-                  <line x1="422" y1="438" x2="478" y2="438" stroke="#2c3038" strokeWidth="6" />
+                  <rect x="434" y="388" width="40" height="40" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                  <line x1="424" y1="432" x2="478" y2="432" stroke="#2c3038" strokeWidth="6" />
 
                   {/* Dining Table (48.5" x 30") + 4 Coral-Red Chairs */}
                   <g transform={isBefore ? 'translate(-12, 4)' : 'translate(4, 0)'}>

@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #141415;
+    color: #ededed;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom hairline & surface utilities */
+.hairline-border {
+  border-color: rgba(237, 237, 237, 0.08);
+}
+
+.hairline-border-strong {
+  border-color: rgba(237, 237, 237, 0.14);
+}
+
+.surface-inset {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}

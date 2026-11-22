@@ -218,3 +218,353 @@ export function computeStarRezManifest(rooms: RoomRecord[]): StarRezExportEntry[
 
   return entries;
 }
+
+export interface SuiteFurnitureLineItem {
+  name: string;
+  quantity: number;
+  dimensions: string;
+  finish: string;
+  zone: 'Bedrooms (Suite Total)' | 'Common Living & Dining' | 'Kitchen / Wet-Bar' | 'Built-In Closets & Baths';
+  notes?: string;
+}
+
+export interface SuiteFurnitureManifest {
+  bedCount: number;
+  bedroomRoomCount: number;
+  bathroomCount: number;
+  totalMovablePieces: number;
+  totalAppliancesAndFixtures: number;
+  bedTypeSummary: string;
+  items: SuiteFurnitureLineItem[];
+  quickSummaryCounts: {
+    beds: number;
+    dressers: number;
+    desks: number;
+    chairs: number;
+    sofas: number;
+    tablesAndStands: number;
+    appliances: number;
+  };
+}
+
+/**
+ * 6. Complete Suite Furniture Inventory & Calculator (Every Building, Floor & Archetype)
+ * Plain English: Automatically counts every bed, dresser, desk, chair, sofa, table, appliance, and bath fixture
+ * inside ANY selected suite across Sand, Sail, and Surf so KJ knows total furniture at a glance.
+ */
+export function getSuiteFurnitureManifest(room: RoomRecord): SuiteFurnitureManifest {
+  const bedrooms = room.subRooms.filter(
+    (s) => ['A', 'B', 'C', 'D', 'E', 'F', '-1', 'BED-1'].includes(s.code) || s.id.startsWith('bed')
+  );
+  const bathrooms = room.subRooms.filter(
+    (s) => s.code?.startsWith('BATH') || s.id.startsWith('bath')
+  );
+  const bathroomCount = Math.max(1, bathrooms.length);
+  const isSand = room.building === 'sand';
+
+  // Determine exact bed count from sub-room codes/archetype (handles Surf/Sail Double occupancy!)
+  let bedCount = bedrooms.length;
+  let bedroomRoomCount = Math.max(1, bedrooms.length);
+
+  if (!isSand) {
+    if (room.archetype === 'SURF_4P_SUITE' || room.archetype === 'SAIL_4P_SUITE') {
+      bedroomRoomCount = Math.max(2, bedrooms.length);
+      bedCount = bedroomRoomCount * 2; // 2 Twin XL beds per double bedroom (A-1/A-2, B-1/B-2)
+    } else if (room.archetype === 'SURF_2P_SUITE' || room.archetype === 'SAIL_2P_SUITE') {
+      bedroomRoomCount = 1;
+      bedCount = 2; // 2 Twin XL beds (-1, -2)
+    } else {
+      bedroomRoomCount = 1;
+      bedCount = 1; // Studio single (-1)
+    }
+  } else {
+    bedCount = Math.max(1, bedrooms.length);
+    bedroomRoomCount = bedCount;
+  }
+
+  const items: SuiteFurnitureLineItem[] = [];
+
+  if (isSand) {
+    items.push(
+      {
+        name: 'White Wood Full/Double Bed + Bare Blue Mattress',
+        quantity: bedCount,
+        dimensions: '54.5" W × 80" L × 46.5" H (22" underbed)',
+        finish: 'White painted wood frame, bare SCAD blue mattress',
+        zone: 'Bedrooms (Suite Total)',
+        notes: `${bedCount} × 1 per bedroom (${bedrooms.map((b) => b.code).join(', ') || '-1'})`,
+      },
+      {
+        name: 'Underbed 2-Drawer Storage Dresser',
+        quantity: bedCount,
+        dimensions: '21" W × 24" D × 20" H',
+        finish: 'White painted wood (two 19.5" × 9.5" drawers)',
+        zone: 'Bedrooms (Suite Total)',
+        notes: 'Slides cleanly underneath the 22" bed frame',
+      },
+      {
+        name: 'White Laminate Study Desk',
+        quantity: bedCount,
+        dimensions: '48" W × 24" D × 31" H',
+        finish: 'White laminate top + white metal legs',
+        zone: 'Bedrooms (Suite Total)',
+      },
+      {
+        name: 'SCAD Red/Coral Perforated Desk Chair',
+        quantity: bedCount,
+        dimensions: '18" W × 20" D × 31.5" H (18" seat)',
+        finish: 'Red/coral perforated molded polymer',
+        zone: 'Bedrooms (Suite Total)',
+      }
+    );
+  } else {
+    items.push(
+      {
+        name: 'Twin XL Bed Frame + Bare Blue Mattress',
+        quantity: bedCount,
+        dimensions: '36" W × 80" L × 36" H',
+        finish: 'Natural wood/white metal + bare SCAD blue mattress',
+        zone: 'Bedrooms (Suite Total)',
+        notes:
+          bedCount === 4
+            ? '2 Twin XL beds in Room A (A-1, A-2) + 2 Twin XL beds in Room B (B-1, B-2)'
+            : bedCount === 2
+            ? '2 Twin XL beds in double bedroom (-1, -2)'
+            : '1 Twin XL bed in studio (-1)',
+      },
+      {
+        name: 'Underbed / Suite Chest Dresser',
+        quantity: bedCount,
+        dimensions: '21"–30" W × 20"–24" D',
+        finish: 'Suite laminate / wood veneer',
+        zone: 'Bedrooms (Suite Total)',
+      },
+      {
+        name: 'Student Study Desk',
+        quantity: bedCount,
+        dimensions: '48" W × 24" D × 31" H',
+        finish: 'White / light laminate desk',
+        zone: 'Bedrooms (Suite Total)',
+      },
+      {
+        name: 'SCAD Desk Chair',
+        quantity: bedCount,
+        dimensions: '18" W × 20" D × 31.5" H',
+        finish: 'Molded desk chair',
+        zone: 'Bedrooms (Suite Total)',
+      },
+      {
+        name: 'Built-In Wardrobe / Student Closet Unit',
+        quantity: bedCount,
+        dimensions: '36" W × 24" D × 72" H',
+        finish: '1 wardrobe / wire shelf section per resident bed',
+        zone: 'Bedrooms (Suite Total)',
+      }
+    );
+  }
+
+  let sofas = 0;
+  let tablesAndStands = 0;
+  let diningChairs = 0;
+
+  if (room.hasCouch) {
+    sofas = 1;
+    items.push({
+      name: room.archetype === 'SAIL_STUDIO' || room.archetype === 'SURF_STUDIO' ? 'Studio Loveseat / 2-Seat Sofa' : '3-Seat Charcoal Upholstered Sofa',
+      quantity: 1,
+      dimensions: room.archetype.endsWith('STUDIO') ? '58" W × 32.5" D × 29" H' : '75" W × 32.5" D × 23.5"–29" H',
+      finish: 'Charcoal woven fabric',
+      zone: 'Common Living & Dining',
+    });
+    tablesAndStands += 2;
+    items.push(
+      {
+        name: 'White Metal-Frame Coffee Table',
+        quantity: 1,
+        dimensions: '33.75" W × 21.75" D × 18" H',
+        finish: 'White laminate top + open white metal frame',
+        zone: 'Common Living & Dining',
+      },
+      {
+        name: 'White 2-Tier Rolling Media Cart (NO TV)',
+        quantity: 1,
+        dimensions: '59.5" W × 17.75" D × 20.5" H',
+        finish: 'White laminate/metal stand on casters (remove TVs)',
+        zone: 'Common Living & Dining',
+      }
+    );
+  }
+
+  let loungeChairs = 0;
+  if (isSand) {
+    diningChairs = bedCount >= 2 ? 4 : 2;
+    tablesAndStands += 1;
+    items.push(
+      {
+        name: 'White Rectangular Dining Table',
+        quantity: 1,
+        dimensions: '48.5" W × 30" D × 30" H',
+        finish: 'White laminate top + white metal legs',
+        zone: 'Common Living & Dining',
+      },
+      {
+        name: 'SCAD Red/Coral Perforated Dining Chairs',
+        quantity: diningChairs,
+        dimensions: '18" W × 20" D × 31.5" H each',
+        finish: 'Red/coral perforated polymer',
+        zone: 'Common Living & Dining',
+        notes: bedCount >= 2 ? 'Set of 4 chairs around common dining table' : 'Compact 2-chair dining set for 1BR',
+      }
+    );
+  } else if (bedCount === 4) {
+    loungeChairs = 2;
+    // Surf/Sail 4-person 2BR Double Suite often includes lounge seating
+    items.push({
+      name: 'Soft Lounge Accent Chairs / Ottoman Stools',
+      quantity: 2,
+      dimensions: '26" W × 26" D × 28" H',
+      finish: 'SCAD accent upholstery',
+      zone: 'Common Living & Dining',
+    });
+  }
+
+  if (isSand) {
+    items.push(
+      {
+        name: 'White Top-Freezer Refrigerator',
+        quantity: 1,
+        dimensions: '27" W × 28.5" D × 62" H',
+        finish: 'White enamel',
+        zone: 'Kitchen / Wet-Bar',
+      },
+      {
+        name: 'White 4-Burner Electric Stove / Oven',
+        quantity: 1,
+        dimensions: '30" W × 27.5" D × 35" H',
+        finish: 'White coil range + black oven window',
+        zone: 'Kitchen / Wet-Bar',
+      },
+      {
+        name: 'Hotpoint White Over-Range Microwave',
+        quantity: 1,
+        dimensions: '30" W × 16" D × 16.5" H',
+        finish: 'White housing mounted directly above range',
+        zone: 'Kitchen / Wet-Bar',
+      },
+      {
+        name: 'Kenmore White Built-In Dishwasher',
+        quantity: 1,
+        dimensions: '24" W × 24" D × 34.5" H',
+        finish: 'White front panel under granite peninsula',
+        zone: 'Kitchen / Wet-Bar',
+      },
+      {
+        name: 'Built-In Wire Closet Shelving Units',
+        quantity: bedCount,
+        dimensions: '68" W × 16" D shelf (30" alcove)',
+        finish: 'White ventilated wire shelving',
+        zone: 'Built-In Closets & Baths',
+      }
+    );
+  } else {
+    items.push(
+      {
+        name: 'Suite Wet-Bar Sink & Base Cabinet',
+        quantity: 1,
+        dimensions: '48" W × 24" D × 34.5" H',
+        finish: 'Laminate cabinet + stainless kitchenette sink (no stove)',
+        zone: 'Kitchen / Wet-Bar',
+      },
+      {
+        name: 'Mid/Full-Size Kitchenette Refrigerator',
+        quantity: 1,
+        dimensions: '24" W × 26" D × 58" H',
+        finish: 'White / stainless finish',
+        zone: 'Kitchen / Wet-Bar',
+      },
+      {
+        name: 'Countertop Microwave',
+        quantity: 1,
+        dimensions: '20" W × 15" D × 12" H',
+        finish: 'White / black front',
+        zone: 'Kitchen / Wet-Bar',
+      }
+    );
+  }
+
+  const bathLabel =
+    room.bathType === 'ada_roll_in'
+      ? 'ADA Roll-In Shower Stall'
+      : room.bathType === 'bathtub_combo'
+      ? 'Tub / Shower Combo'
+      : 'Walk-In Shower Stall (58" × 33.5")';
+
+  items.push(
+    {
+      name: isSand ? 'Cultured-Marble Double-Sink Vanity' : 'Bathroom Sink Vanity',
+      quantity: bathroomCount,
+      dimensions: isSand ? '59" W × 22" D × 34" H (2 basins ea)' : '42" W × 22" D × 34" H',
+      finish: 'White cabinet base + cultured marble top',
+      zone: 'Built-In Closets & Baths',
+    },
+    {
+      name: 'Porcelain Toilet + ' + bathLabel,
+      quantity: bathroomCount,
+      dimensions: 'Standard + ' + (room.bathType === 'ada_roll_in' ? '60" ADA turn clearance' : '58" × 33.5" enclosure'),
+      finish: 'White porcelain + acrylic surround',
+      zone: 'Built-In Closets & Baths',
+    }
+  );
+
+  const movableZones = new Set(['Bedrooms (Suite Total)', 'Common Living & Dining']);
+  const totalMovablePieces = items
+    .filter((i) => movableZones.has(i.zone))
+    .reduce((sum, i) => sum + i.quantity, 0);
+
+  const appliancesCount = items
+    .filter((i) => i.zone === 'Kitchen / Wet-Bar')
+    .reduce((sum, i) => sum + i.quantity, 0);
+
+  const totalAppliancesAndFixtures = items
+    .filter((i) => !movableZones.has(i.zone))
+    .reduce((sum, i) => sum + i.quantity, 0);
+
+  return {
+    bedCount,
+    bedroomRoomCount,
+    bathroomCount,
+    totalMovablePieces,
+    totalAppliancesAndFixtures,
+    bedTypeSummary: isSand
+      ? `${bedCount} × Full/Double Beds (54.5" × 80") — Bare SCAD Blue Mattress`
+      : `${bedCount} × Twin XL Beds (36" × 80") — Bare SCAD Blue Mattress`,
+    items,
+    quickSummaryCounts: {
+      beds: bedCount,
+      dressers: bedCount,
+      desks: bedCount,
+      chairs: bedCount + diningChairs + loungeChairs,
+      sofas,
+      tablesAndStands,
+      appliances: appliancesCount,
+    },
+  };
+}
+
+/**
+ * 7. Per-Suite 3D Generation Prompt Builder (Placeholders for Unrendered Units)
+ */
+export function buildSuite3DPrompt(room: RoomRecord): string {
+  const manifest = getSuiteFurnitureManifest(room);
+  const blenderSpecs = computeBlenderCameraSpecs(room);
+  const subList = room.subRooms
+    .map((s) => `${s.code} (${s.lengthFt}'${s.lengthIn}"×${s.widthFt}'${s.widthIn}")`)
+    .join(', ');
+
+  return [
+    `Generate a clean shadowless 2D Overhead Orthographic Plan + 3D Cutaway Dollhouse Model for ${room.building.toUpperCase()} Room ${room.roomNumber} (${room.archetype}).`,
+    `Sub-rooms & dimensions: ${subList}. Total area ~${blenderSpecs.totalAreaSqFt} sq ft (${blenderSpecs.totalAreaSqM} m²), ceiling ${room.ceilingHeightFt}'${room.ceilingHeightIn}".`,
+    `SCADhome Standard Furniture (${manifest.totalMovablePieces} movable pieces total): ${manifest.bedTypeSummary}, ${manifest.quickSummaryCounts.dressers} dressers, ${manifest.quickSummaryCounts.desks} white desks (48"×24"), ${manifest.quickSummaryCounts.chairs} chairs, ${room.hasCouch ? '1 charcoal sofa + coffee table + rolling media stand (NO TV)' : 'NO sofa (compact layout)'}.`,
+    `Orientation: ${room.isMirroredHorizontally ? 'Horizontally Mirrored Floorplate' : 'Standard Orientation'} | Bath variant: ${room.bathType}. Strip all student clothes, personal clutter, bedding pillows, and pendant light dots over counters. Render bare blue mattresses cleanly on gray-oak LVP flooring.`,
+  ].join('\n');
+}

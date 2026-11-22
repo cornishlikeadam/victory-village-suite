@@ -41,10 +41,12 @@ import {
   computeStarRezManifest,
   computeSubRoomMetrics,
   feetToMeters,
+  getSuiteFurnitureManifest,
   inchesToMeters,
   toDecimalFeet,
 } from './utils/spatialCalculators';
 import { OverheadBlueprintPreview } from './components/OverheadBlueprintPreview';
+import { SuiteFurnitureManifestCard } from './components/SuiteFurnitureManifestCard';
 
 const STORAGE_KEY = 'scad_victory_village_rooms_v4_zoomdocs';
 const HOURS_STORAGE_KEY = 'scad_victory_village_hours_v3';
@@ -879,6 +881,7 @@ export function App() {
                       {floorRooms.map((room) => {
                         const isSelected = room.id === selectedRoom.id;
                         const st = STATUS_META[room.status];
+                        const furnManifest = getSuiteFurnitureManifest(room);
                         const bedroomTabs = room.subRooms
                           .filter((s) => ['A', 'B', 'C', 'D', 'E', 'F', '-1'].includes(s.code))
                           .map((s) => s.code);
@@ -922,7 +925,8 @@ export function App() {
                               <div className="text-[11px] font-mono text-[#f59e0b]">
                                 {shortArchetype} {bedroomTabs.length > 0 ? `• ${bedroomTabs.join(',')}` : ''}
                               </div>
-                              <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#85858b]">
+                              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-[#85858b]">
+                                <span className="text-[#38bdf8]">{furnManifest.totalMovablePieces} pcs</span>
                                 {!room.hasCouch && <span className="text-[#f59e0b]">No Couch</span>}
                                 {room.isMirroredHorizontally && <span>Flip-X</span>}
                                 {room.isFirstFloorUnique && <span className="text-[#fbbf24]">Fl 1 Unique</span>}
@@ -938,7 +942,7 @@ export function App() {
             </div>
 
             {/* Right 5 Columns: Quick Field Room Inspector + Sub-Room Tabs + Live Orthographic Blueprint */}
-            <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+            <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-1">
               <div className="p-5 rounded-[12px] bg-[#19191b] border hairline-border space-y-4">
                 <div className="flex items-start justify-between gap-3 border-b hairline-border pb-3">
                   <div>
@@ -1093,6 +1097,8 @@ export function App() {
                   setActiveTab('field_calculator');
                 }}
               />
+
+              <SuiteFurnitureManifestCard room={selectedRoom} compact />
             </div>
           </section>
         )}
@@ -1594,6 +1600,8 @@ export function App() {
                 activeSubRoomCode={activeSubRoomCode === 'ALL' ? undefined : activeSubRoomCode}
                 onSelectSubRoomCode={(code) => setActiveSubRoomCode(code)}
               />
+
+              <SuiteFurnitureManifestCard room={selectedRoom} />
             </div>
           </section>
         )}

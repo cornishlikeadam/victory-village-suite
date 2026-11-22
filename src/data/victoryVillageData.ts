@@ -96,7 +96,7 @@ export const ARCHETYPE_CATALOG: Record<
         doorSwing: 'in_right',
         pillarBumpOutIn: 14,
         roomNotes:
-          'Verified 1101 Common Photos (IMG_5371–5400, 5405–5449): East Wing Living/Kitchen span 197" (16\'5") × 149" (12\'5"); Single Straight Kitchen Row (24" Kenmore Dishwasher + 31" Double Sink Granite Base + 12.5" Cabinet + 30" 4-Burner Stove/Oven + Hotpoint 30" Over-Range Microwave + 30" Upper Cabinet + 13" East Cabinet); White Fridge 27"×28.5"×62" on East alcove; South double window 74.5"W×58"H; 75"×32.5" charcoal sofa, 33.75"×21.75" coffee table, 59.5"×17.75" rolling media cart (NO TV!), 48.5"×30" white dining table + 4 red chairs, 3 green pendants.',
+          'Verified 1101 Common Photos (IMG_5371–5400, 5405–5449 & 5586–5593): East Wing Living/Kitchen span 197" (16\'5") × 149" (12\'5"); Single Straight Kitchen Row (24" Kenmore Dishwasher + 31" Double Sink Granite Base + 12.5" Cabinet + 30" 4-Burner Stove/Oven + Hotpoint 30" Over-Range Microwave + 30" Upper Cabinet + 13" East Cabinet); 1-101 Front Entry opens straight behind Stove/Peninsula Walkway before Bath B; White Fridge 27"×28.5"×62" on East alcove; 75"×32.5" charcoal sofa, 33.75"×21.75" coffee table, 59.5"×17.75" rolling media cart (NO TV!), 48.5"×30" white dining table + 4 red chairs (no counter pendant lights).',
       },
       {
         id: 'bed-c',
@@ -117,7 +117,7 @@ export const ARCHETYPE_CATALOG: Record<
         doorSwing: 'in_left',
         pillarBumpOutIn: 0,
         roomNotes:
-          'Verified 1101 Room C Photos (IMG_5364–5370): South-West corner unit with TWO 37.5"×58.5" windows (West + South walls), SE open wire-shelf closet 68"×30", NE 34" door into Living Room. Clutter/bedding stripped to SCADhome bare navy mattress + white bed, desk, red chair.',
+          'Verified 1101 Room C Photos (IMG_5364–5370): South-West corner unit with TWO 37.5"×58.5" windows (West + South walls), SE open wire-shelf closet 68"×30", NE 34" door into Living Room. Clutter/bedding stripped to SCADhome bare blue mattress + white bed, desk, red chair.',
       },
       {
         id: 'bed-d',

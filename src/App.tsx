@@ -47,6 +47,7 @@ import {
 } from './utils/spatialCalculators';
 import { OverheadBlueprintPreview } from './components/OverheadBlueprintPreview';
 import { SuiteFurnitureManifestCard } from './components/SuiteFurnitureManifestCard';
+import { OneDriveFlashUploadCard } from './components/OneDriveFlashUploadCard';
 
 const STORAGE_KEY = 'scad_victory_village_rooms_v4_zoomdocs';
 const HOURS_STORAGE_KEY = 'scad_victory_village_hours_v3';
@@ -1099,6 +1100,8 @@ export function App() {
               />
 
               <SuiteFurnitureManifestCard room={selectedRoom} compact />
+
+              <OneDriveFlashUploadCard room={selectedRoom} />
             </div>
           </section>
         )}
@@ -1602,6 +1605,8 @@ export function App() {
               />
 
               <SuiteFurnitureManifestCard room={selectedRoom} />
+
+              <OneDriveFlashUploadCard room={selectedRoom} />
             </div>
           </section>
         )}

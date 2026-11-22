@@ -569,3 +569,196 @@ export function buildSuite3DPrompt(room: RoomRecord): string {
     `Orientation: ${room.isMirroredHorizontally ? 'Horizontally Mirrored Floorplate' : 'Standard Orientation'} | Bath variant: ${room.bathType}.`,
   ].join('\n');
 }
+
+export interface OneDriveDeliverableRoute {
+  targetFolder: string;
+  deliverableFiles: string[];
+  purpose: string;
+}
+
+export interface OneDriveFlashUploadSpec {
+  buildingLabel: string;
+  floorLabel: string;
+  roomNumber: string;
+  floorColorName: string;
+  floorColorHexCss: string;
+  sharePointColorIndex: string;
+  relativePath: string;
+  oneDriveRootUrl: string;
+  starRezPrimaryFilename: string;
+  starRezUpperStackFilename: string | null;
+  childFolders: string[][];
+  deliverableRoutes: OneDriveDeliverableRoute[];
+}
+
+export const ONEDRIVE_FLOOR_PLAN_ROOT_URL =
+  'https://scad1-my.sharepoint.com/personal/acoust_scad_edu/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Facoust%5Fscad%5Fedu%2FDocuments%2FSCADhome%2FInventory%2FResidence%20Hall%20Floor%20Plans&viewid=75ad26ef%2D7918%2D4803%2D9959%2D539a1b7c79bb&ga=1';
+
+const ONEDRIVE_FLOOR_COLORS: Record<number, { name: string; css: string; index: string }> = {
+  1: { name: 'Dark Blue', css: '#2563EB', index: '5' },
+  2: { name: 'Dark Green', css: '#16A34A', index: '3' },
+  3: { name: 'Dark Orange', css: '#EA580C', index: '2' },
+  4: { name: 'Dark Purple', css: '#7C3AED', index: '6' },
+};
+
+/**
+ * 8. OneDrive Color-Coded Folder & 1-Room Flash Upload Router
+ * Plain English: Maps any unit in Sand, Sail, or Surf 1:1 to its exact colored OneDrive folder tree
+ * and lists which files go into Final Deliverables, Furniture, Common Space, Rooms, and Bathrooms.
+ */
+export function getOneDriveFlashUploadSpec(room: RoomRecord): OneDriveFlashUploadSpec {
+  const buildingLabel =
+    room.building === 'sand' ? 'Sand' : room.building === 'sail' ? 'Sail' : 'Surf';
+  const floorLabel = `Floor ${room.floor}`;
+  const colorMeta = ONEDRIVE_FLOOR_COLORS[room.floor] || ONEDRIVE_FLOOR_COLORS[1];
+  const relativePath = `${buildingLabel}/${floorLabel}/${room.roomNumber}`;
+  const unitTag = `${buildingLabel}_${room.roomNumber}`;
+
+  const childFolders: string[][] = [];
+  if (room.building === 'sand') {
+    if (room.archetype === 'SAND_4BR_CORNER' || room.archetype === 'SAND_4BR_INLINE') {
+      childFolders.push(
+        ['Room C'],
+        ['Room D'],
+        ['Room E'],
+        ['Room F'],
+        ['Common Space'],
+        ['Bathrooms'],
+        ['Bathrooms', 'Bathroom A'],
+        ['Bathrooms', 'Bathroom B'],
+        ['Furniture'],
+        ['Final Deliverables']
+      );
+    } else if (room.archetype === 'SAND_2BR_STD' || room.archetype === 'UNIQUE_1ST_FLOOR_ADA') {
+      childFolders.push(
+        ['Room A'],
+        ['Room B'],
+        ['Common Space'],
+        ['Bathrooms'],
+        ['Bathrooms', 'Bathroom 1'],
+        ['Furniture'],
+        ['Final Deliverables']
+      );
+    } else {
+      childFolders.push(
+        ['Room -1'],
+        ['Common Space'],
+        ['Bathrooms'],
+        ['Bathrooms', 'Bathroom 1'],
+        ['Furniture'],
+        ['Final Deliverables']
+      );
+    }
+  } else if (room.archetype === 'SAIL_4P_SUITE' || room.archetype === 'SURF_4P_SUITE') {
+    childFolders.push(
+      ['Room A'],
+      ['Room A', 'Bed A-1'],
+      ['Room A', 'Bed A-2'],
+      ['Room B'],
+      ['Room B', 'Bed B-1'],
+      ['Room B', 'Bed B-2'],
+      ['Common Space'],
+      ['Bathrooms'],
+      ['Bathrooms', 'Bathroom A'],
+      ['Bathrooms', 'Bathroom B'],
+      ['Furniture'],
+      ['Final Deliverables']
+    );
+  } else if (room.archetype === 'SAIL_2P_SUITE' || room.archetype === 'SURF_2P_SUITE') {
+    childFolders.push(
+      ['Bedroom'],
+      ['Bedroom', 'Bed -1'],
+      ['Bedroom', 'Bed -2'],
+      ['Common Space'],
+      ['Bathrooms'],
+      ['Bathrooms', 'Bathroom 1'],
+      ['Furniture'],
+      ['Final Deliverables']
+    );
+  } else {
+    childFolders.push(
+      ['Studio -1'],
+      ['Common Space'],
+      ['Bathrooms'],
+      ['Bathrooms', 'Bathroom 1'],
+      ['Furniture'],
+      ['Final Deliverables']
+    );
+  }
+
+  const starRezPrimaryFilename = room.isFirstFloorUnique
+    ? `${room.roomNumber}.png`
+    : room.floor === 1
+    ? `X${room.stackSuffix}.png`
+    : `${room.roomNumber}.png`;
+  const starRezUpperStackFilename = room.isFirstFloorUnique
+    ? `${room.stackSuffix} (2-4).png`
+    : null;
+
+  const bedroomDirs = childFolders
+    .filter((parts) => parts.length === 1 && !['Common Space', 'Bathrooms', 'Furniture', 'Final Deliverables'].includes(parts[0]))
+    .map((p) => `${p[0]}/`);
+
+  const deliverableRoutes: OneDriveDeliverableRoute[] = [
+    {
+      targetFolder: 'Final Deliverables/',
+      deliverableFiles: [
+        starRezPrimaryFilename,
+        `${unitTag}_UltraRealistic_Overhead_3D.jpg`,
+        `${unitTag}_UltraRealistic_RichColor.blend`,
+        `${unitTag}_Clean.glb`,
+        `${unitTag}_2D_Blueprint.dxf`,
+        `${unitTag}_Process_Documentation_15Page_Deck.pdf`,
+      ],
+      purpose: 'StarRez overhead render + Blender 5.3 scene + CAD/GLB + 15-page stakeholder/benefactor process deck.',
+    },
+    {
+      targetFolder: 'Furniture/',
+      deliverableFiles: [
+        `${unitTag}_Furniture_Manifest.json`,
+        `${unitTag}_Furniture_Catalog_Snapshot.csv`,
+      ],
+      purpose: 'Verified unit furniture counts, missing-item flags, and Move-In Ready material specs.',
+    },
+    {
+      targetFolder: 'Common Space/',
+      deliverableFiles: [
+        `${unitTag}_Eye_Living_Kitchen.png`,
+        `${unitTag}_Eye_Entry_${room.roomNumber}.png`,
+        'Polycam_Blueprint.png + Common_Tape_Photos',
+      ],
+      purpose: 'Entryway, living, dining, and kitchen/wet-bar geometry verification.',
+    },
+    {
+      targetFolder: bedroomDirs.join(' • ') || 'Room/',
+      deliverableFiles: [
+        'Doorway + Closet Wall + Window Span Photos',
+        `${unitTag}_Eye_Room.png`,
+      ],
+      purpose: 'Per-bedroom / bed-space proportions, closet orientation, and window size proof.',
+    },
+    {
+      targetFolder: 'Bathrooms/',
+      deliverableFiles: [
+        `${unitTag}_Bath_WetRoom_Check.png`,
+        'Bathroom Vanity & Shower/Tub Tape Photos',
+      ],
+      purpose: 'Confirms vanity, shower/tub/ADA fixture, and continuous LVP flooring.',
+    },
+  ];
+
+  return {
+    buildingLabel,
+    floorLabel,
+    roomNumber: room.roomNumber,
+    floorColorName: colorMeta.name,
+    floorColorHexCss: colorMeta.css,
+    sharePointColorIndex: colorMeta.index,
+    relativePath,
+    oneDriveRootUrl: ONEDRIVE_FLOOR_PLAN_ROOT_URL,
+    starRezPrimaryFilename,
+    starRezUpperStackFilename,
+    childFolders,
+    deliverableRoutes,
+  };
+}

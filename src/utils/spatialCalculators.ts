@@ -552,7 +552,7 @@ export function getSuiteFurnitureManifest(room: RoomRecord): SuiteFurnitureManif
 }
 
 /**
- * 7. Per-Suite 3D Generation Prompt Builder (Placeholders for Unrendered Units & Clean Style Guide)
+ * 7. Per-Suite Next-Room Master Kit Prompt Builder (Ultra-HD Final Product Reference Standard)
  */
 export function buildSuite3DPrompt(room: RoomRecord): string {
   const manifest = getSuiteFurnitureManifest(room);
@@ -560,13 +560,42 @@ export function buildSuite3DPrompt(room: RoomRecord): string {
   const subList = room.subRooms
     .map((s) => `${s.code} (${s.lengthFt}'${s.lengthIn}"×${s.widthFt}'${s.widthIn}")`)
     .join(', ');
+  const bldgTitle = room.building.charAt(0).toUpperCase() + room.building.slice(1);
+  const unitLabel = `${bldgTitle} ${room.roomNumber}`;
+  const unitSlug = `${room.building}-${room.roomNumber.toLowerCase()}`;
+  const unitPrefix = `${bldgTitle}_${room.roomNumber}`;
+  const icloudHint =
+    room.building === 'sand'
+      ? `/Users/kjcornish/Library/Mobile Documents/com~apple~CloudDocs/Victory village/Victory village sand /Sand Floor ${room.floor}/${unitLabel}`
+      : `/Users/kjcornish/Library/Mobile Documents/com~apple~CloudDocs/Victory village/${bldgTitle} Floor ${room.floor}/${unitLabel}`;
 
   return [
-    `Render an Ultra-HD (2800×3360) photorealistic rich-color 3D floor plan image (.JPG + .PNG) and separate Blender 5.3.0 (.blend) scene for ${room.building.toUpperCase()} Room ${room.roomNumber} (${room.archetype}).`,
-    `Sub-rooms & dimensions: ${subList}. Total area ~${blenderSpecs.totalAreaSqFt} sq ft (${blenderSpecs.totalAreaSqM} m²), ceiling ${room.ceilingHeightFt}'${room.ceilingHeightIn}".`,
-    `Furniture included (${manifest.totalMovablePieces} movable pieces): ${manifest.bedTypeSummary} (beveled deep naval-blue bare mattresses cleanly), ${manifest.quickSummaryCounts.dressers} dressers, ${manifest.quickSummaryCounts.desks} white beveled desks (48"×24"), ${manifest.quickSummaryCounts.chairs} chairs, ${room.hasCouch ? '1 charcoal cushioned sofa + coffee table + rolling media stand' : 'NO sofa (compact layout)'}.`,
-    `Final Product Visual Standard (Blender 5.3.0 EEVEE Next): (1) AgX + AgX - Punchy color management with 64-sample TAA, Raytracing + Fast GI (quality=1.0), soft 18m overhead studio softbox + perimeter fill lights (soft ambient grounding/AO without harsh cast wall shadows). (2) Crisp white cutaway wall top caps, warm cream interior walls, soft studio backdrop perimeter halo, NO 2D CAD door-swing arcs on floors. (3) Wide-plank walnut-oak flooring (zero moiré) + warm stone-taupe bathroom floors + recessed 3D sinks, showers, and toilets. (4) Clear kitchen countertop (granite, sink, stove, cabinetry ONLY — zero blue/teal circular objects) + proper entry hallway leading straight into the unit alongside the kitchen counter walkway without bathroom obstruction. (5) Zero bedding, laptops, TVs, unnecessary labels, or decorative clutter.`,
-    `Orientation: ${room.isMirroredHorizontally ? 'Horizontally Mirrored Floorplate' : 'Standard Orientation'} | Bath variant: ${room.bathType}.`,
+    `Follow the \`victory-village-spatial-pipeline\` skill and match the exact Sand 1101 Final Product Reference quality standard (\`scripts/build_sand_1101_blender.py\`).`,
+    ``,
+    `TARGET UNIT & FOLDER:`,
+    `- Unit: ${unitLabel} (${room.archetype}) — Orientation: ${room.isMirroredHorizontally ? 'Horizontally Mirrored (Flip-X)' : 'Standard'} | Bath: ${room.bathType}`,
+    `- Raw Room Folder: ${icloudHint}`,
+    `- Baseline Archetype Specs: ${subList}. Estimated area ~${blenderSpecs.totalAreaSqFt} sq ft (${blenderSpecs.totalAreaSqM} m²), ceiling ${room.ceilingHeightFt}'${room.ceilingHeightIn}".`,
+    `- Expected Furniture (${manifest.totalMovablePieces} movable pieces): ${manifest.bedTypeSummary} (beveled deep naval-blue bare mattresses), ${manifest.quickSummaryCounts.dressers} dressers, ${manifest.quickSummaryCounts.desks} beveled white desks (48"×24"), ${manifest.quickSummaryCounts.chairs} chairs, ${room.hasCouch ? '1 charcoal cushioned sofa + coffee table + rolling media stand' : 'NO sofa (compact layout)'}.`,
+    ``,
+    `1. PHOTO & POLYCAM EXTRACTION (MEASURE ONCE + DIFFERENCE CHECK):`,
+    `   - Convert any \`.HEIC\` photos via \`sips -s format jpeg\` to a scratch folder BEFORE reading (never feed raw \`.HEIC\` directly to vision inputs).`,
+    `   - Inspect the Polycam X-Ray scan + all room photos + \`Measurements/\` tape photos. Verify exact sub-room L × W, bedroom lettering, mirroring, closet wall sides, window count/sizes, structural pillar bump-outs (>= 6"), entryway alignment, kitchen layout, sofa presence, shower/tub/ADA variant, and any new furniture for the Master Furniture Catalog.`,
+    ``,
+    `2. BLENDER 5.3.0 FINAL PRODUCT VISUAL STANDARD (ZERO PIXELATION, STRONG RICH COLOR, EEVEE NEXT GI/AO):`,
+    `   - Render engine & color: \`BLENDER_EEVEE\` (EEVEE Next), \`view_transform = "AgX"\`, \`look = "AgX - Punchy"\`, \`exposure = 0.32\`, \`gamma = 1.0\`, \`taa_render_samples = 64\`.`,
+    `   - Raytracing & soft ambient grounding: \`use_raytracing = True\`, \`use_fast_gi = True\` (\`fast_gi_quality = 1.0\`, \`fast_gi_ray_count = 4\`, \`fast_gi_step_count = 12\`, \`fast_gi_distance = 1.6\`), \`use_shadows = True\` (\`shadow_ray_count = 4\`, \`shadow_step_count = 12\`, \`shadow_resolution_scale = 1.0\`). One 18.0 m overhead softbox (\`Area_Fill_Top_Softbox\`, \`energy = 680.0\`, \`use_shadow = True\`) + 4 shadowless perimeter fill lights (\`energy = 145..175\`) + shadowless sun (\`energy = 0.75\`).`,
+    `   - Materials & architecture: N-S wide-plank walnut-oak wood floor (\`Scale = 1.6\`, \`Brick Width = 1.8\`, \`Row Height = 0.24\`, longitudinal wood grain + Bump, zero moiré); warm stone-taupe bathroom floor (\`Mat_Bath_Stone_LVP\`); crisp white beveled cutaway wall top caps; warm cream interior wall faces; seamless outer \`Studio_Backdrop_Plane\`; NO 2D CAD door-swing arcs on floors (doors get 3D panel insets + chrome handles). Clear granite countertop (zero blue/teal circular objects) + unobstructed entry hallway.`,
+    `   - Beveled 3D furniture (\`bmesh.ops.bevel\` + \`WeightedNormal\`) with \`furn_trim\` edge contrast, gunmetal steel legs, deep naval-blue bare mattresses (0.025, 0.078, 0.25), coral chairs (0.76, 0.105, 0.04), charcoal cushioned sofa, and recessed 3D bathroom sinks, showers, and toilets. Zero bedding, pillows, rugs, laptops, TVs, clutter, or unnecessary floor labels.`,
+    ``,
+    `3. ULTRA-HD EXPORTS, JFIF SANITIZATION & CONNECTED DELIVERABLES:`,
+    `   - Render 2800×3360 primary overhead 3D realistic (\`${room.roomNumber}.png\`/\`.jpg\` & \`${unitPrefix}_UltraRealistic_Overhead_3D\`), 2000×2400 ortho 2D & Frame 1 before, 2200×1650 dollhouse 3D & entry/bath closeup, and 1600×1200 eye-level verification views.`,
+    `   - Run Python \`PIL\` post-pass: \`ImageFilter.UnsharpMask(radius=1.1, percent=60, threshold=2)\` and save clean 4:4:4 JFIF \`.jpg\` (\`quality=96, subsampling=0, optimize=True\`, zero \`0xFFE1\`/\`0xFFE2\` markers). Build \`${unitPrefix}_Comparison_Sheet.png\`/\`.jpg\`.`,
+    `   - Save \`${unitPrefix}_Master.blend\`, \`${unitPrefix}_Colored_Textured.blend\`, \`${unitPrefix}_UltraRealistic_RichColor.blend\`, \`${unitPrefix}_Masterv2.blend\` (defaulting to \`Cam_Overhead_3D_Realistic\` at 2800×3360 PNG), plus \`.glb\`, \`.obj\`, \`.dxf\` into iCloud (\`Blender_Output/\` + root) and \`public/renders/${unitSlug}/\`. Inspect final \`.jpg\` renders via \`read_file\`.`,
+    ``,
+    `4. CLOUD SYNC, LIVE WEB APP & 15-PAGE SLIDE DECK:`,
+    `   - \`GET https://victory-village-suite.vercel.app/api/state\`, merge ${unitLabel} + vertical stack clones, and \`POST\` back with \`version: 4\`.`,
+    `   - Update web app, run \`npx tsc --noEmit && npm run build\`, push to GitHub, deploy (\`vercel deploy --prod --yes\`), and generate the 15-page visual Process Slide Deck (zero raw camera photos).`,
   ].join('\n');
 }
 

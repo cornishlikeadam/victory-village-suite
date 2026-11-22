@@ -104,7 +104,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
             2D &amp; 3D Spatial Blueprint ({room.building.toUpperCase()} {room.roomNumber})
           </span>
         </div>
-        <div className="flex items-center gap-3 text-[12px] font-mono text-[#a1a1a6] tabular-nums">
+        <div className="flex flex-wrap items-center gap-2.5 text-[12px] font-mono text-[#a1a1a6] tabular-nums">
           <span>
             {manifest.totalMovablePieces} Movable Pieces ({manifest.bedCount} Beds)
           </span>
@@ -112,6 +112,15 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           <span>
             {blenderSpecs.totalAreaSqFt} sq ft ({blenderSpecs.totalAreaSqM} m²)
           </span>
+          <button
+            type="button"
+            onClick={handleCopyPrompt}
+            className="ml-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[#fbbf24] text-[11px] font-mono font-medium transition-colors"
+            title="Copy the complete Next-Room Master Kit Prompt pre-filled for this room"
+          >
+            {copiedPrompt ? <Check className="w-3 h-3 text-[#22c55e]" /> : <Copy className="w-3 h-3" />}
+            <span>{copiedPrompt ? 'Copied Master Kit Prompt!' : 'Copy Next-Room Master Kit Prompt'}</span>
+          </button>
         </div>
       </div>
 

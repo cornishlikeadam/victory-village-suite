@@ -951,16 +951,72 @@ export const MASTER_FURNITURE_CATALOG: FurnitureSpec[] = [
     includeInRender: true,
   },
   {
-    id: 'furn-sailsurf-bed',
-    buildingScope: 'sail_surf',
+    id: 'furn-loveseat-sand',
+    buildingScope: 'all',
+    category: 'Living Room',
+    name: '2-Seat Charcoal Upholstered Loveseat (Verified Sand 1102 IMG_5700–5704)',
+    widthIn: 52,
+    depthIn: 32.5,
+    heightIn: 23.5,
+    finishMaterial: 'Charcoal Grey Heavy-Duty Woven Fabric (29" Back H, 17.5" Seat H)',
+    colorHex: '#42454a',
+    notes:
+      'Verified in Sand 1102 (IMG_5700–5704): 52" (4\'4") W × 32.5" D × 23.5" Arm H (29" Back H, 17.5" Seat H). Bare loveseat ONLY (no plushies/blankets).',
+    includeInRender: true,
+  },
+  {
+    id: 'furn-bistro-sand',
+    buildingScope: 'sand',
+    category: 'Kitchen / Wet Bar',
+    name: '2-Person Compact Pedestal Bistro Table + 2 Coral Chairs (Verified Sand 1102 IMG_5663–5666)',
+    widthIn: 26,
+    depthIn: 26,
+    heightIn: 30,
+    finishMaterial: 'White Speckled Laminate Top + Silver Metal Pedestal Base',
+    colorHex: '#f5f5f7',
+    notes:
+      'Verified in Sand 1102 (IMG_5663–5666): 26" × 26" × 30" H square pedestal dining table paired with 2 SCAD coral-red perforated chairs.',
+    includeInRender: true,
+  },
+  {
+    id: 'furn-desk-compact-sand',
+    buildingScope: 'sand',
     category: 'Bedroom',
-    name: 'Sail & Surf Twin XL Bed Frame + Bare Blue Mattress',
+    name: 'Sand Compact Study Desk — 1BR Nook (Verified Sand 1102 IMG_5713–5714)',
     widthIn: 36,
-    depthIn: 80,
-    heightIn: 24,
-    finishMaterial: 'Natural Oak Wood Frame + Navy Blue Mattress',
+    depthIn: 24,
+    heightIn: 31,
+    finishMaterial: 'White Laminate Top + White Metal Legs',
+    colorHex: '#f5f5f7',
+    notes:
+      'Verified in Sand 1102 Living Room SW desk alcove (IMG_5713–5714): 36" (3\'0") W × 24" D × 31" H. Bare desk only.',
+    includeInRender: true,
+  },
+  {
+    id: 'furn-bathtub-sand',
+    buildingScope: 'all',
+    category: 'Bathroom',
+    name: '60"×32" White Acrylic Bathtub / Tub-Shower Combo (Verified Sand 1102 IMG_5679–5680, 5719–5721)',
+    widthIn: 60,
+    depthIn: 32,
+    heightIn: 74,
+    finishMaterial: 'White Acrylic/Fiberglass Bathtub (16" Apron) + 3-Wall Surround + Chrome Controls',
+    colorHex: '#f2f2f0',
+    notes:
+      'Verified in Sand 1102 Wet Room (IMG_5679–5680, 5719–5721): 60" L × 32" W × 16" apron / 74" surround. Zero shower curtain or bath mat in render!',
+    includeInRender: true,
+  },
+  {
+    id: 'furn-sailsurf-bed',
+    buildingScope: 'all',
+    category: 'Bedroom',
+    name: 'SCAD Twin XL Bed Frame + Bare Blue Mattress (Verified Sand 1102 IMG_5725–5737 / Sail & Surf)',
+    widthIn: 38.5,
+    depthIn: 84.5,
+    heightIn: 46.5,
+    finishMaterial: 'White Wood Frame (38.5"×84.5") + Bare Deep Naval-Blue Twin XL Mattress (36"×80")',
     colorHex: '#1e3a5f',
-    notes: 'Two per double bedroom in Sail/Surf suites. Bare blue mattress only!',
+    notes: 'Verified in Sand 1102 Bedroom -1 (IMG_5725–5737) and standard Twin XL size for Sail/Surf suites. Bare blue mattress only!',
     includeInRender: true,
   },
 ];
@@ -1111,20 +1167,25 @@ export function generateInitialRooms(): RoomRecord[] {
       const isFirstFloorUnique = floor === 1 && 'uniqueFl1' in item && Boolean(item.uniqueFl1);
 
       if (item.type === '1BR') {
-        archetype = floor === 1 && suffix === '02' ? 'SAND_1BR_TIGHT' : 'SAND_1BR_STD';
-        hasCouch = archetype !== 'SAND_1BR_TIGHT';
+        archetype = 'SAND_1BR_STD';
+        hasCouch = true;
       } else if (item.type === '2BR') {
         archetype = 'SAND_2BR_STD';
       } else {
         archetype = suffix === '01' || suffix === '33' || suffix === '34' ? 'SAND_4BR_CORNER' : 'SAND_4BR_INLINE';
       }
 
+      const isSand1102 = floor === 1 && suffix === '02';
       let status: RoomRecord['status'] = 'unvisited';
       let occupantNote = ZOOM_DOCS_NON_PERSONAL_NOTES[id] || '';
       if (floor === 1 && suffix === '01') {
         status = 'rendered_uploaded';
         occupantNote =
           'BLENDER 2D/3D FLOOR PLAN BUILT & VERIFIED: Polycam (11_21_2026.png/mp4/zip) + 159 photos cross-checked! True Inline 4BR layout (C-1..F-1 on West Wing; Single-Row Kitchen with Over-Range Microwave & Baths A/B on East Wing). Outputs: 1101.png, Sand_1101_Master.blend, Sand_1101_Colored_Textured.blend.';
+      } else if (isSand1102) {
+        status = 'rendered_uploaded';
+        occupantNote =
+          'BLENDER 2D/3D FLOOR PLAN BUILT & VERIFIED: Polycam (11_22_2026) + 56 photos & 31 tape measurements cross-checked! Unique 1st-floor 1BR corner layout (11\'8" ceiling, NOT cloned to 1202–1402 2BRs): NW Living/Study Den w/ 18"×16" pillar bump-out, 52" 2-seat loveseat, 36"×24" nook desk; NE Corner Bedroom (-1) w/ Twin XL bed & 60"×25" SE closet; SE Common w/ 26" bistro table + South kitchen row (single-basin sink, DW, stove+micro, fridge); SW Two-Zone Bath w/ 59" double vanity + 60"×32" bathtub combo. Outputs: 1102.png/.jpg, Sand_1102_UltraRealistic_RichColor.blend, Sand_1102_Clean.glb, Sand_1102_2D_Blueprint.dxf.';
       } else if (WINTER_BREAK_OCCUPIED_IDS.has(id)) {
         status = 'occupied_skip';
       } else if (floor > 1 && suffix === '01') {
@@ -1133,6 +1194,60 @@ export function generateInitialRooms(): RoomRecord[] {
       }
 
       const template = ARCHETYPE_CATALOG[archetype];
+      const subRooms: SubRoomDimension[] = isSand1102
+        ? [
+            {
+              id: 'common',
+              code: 'COMMON',
+              label: 'Common Kitchen / Dining / Entry Foyer',
+              lengthFt: 13,
+              lengthIn: 6,
+              widthFt: 10,
+              widthIn: 1,
+              windowType: 'double_wide',
+              doorWidthIn: 36,
+              doorSwing: 'in_right',
+              pillarBumpOutIn: 0,
+            },
+            {
+              id: 'living',
+              code: 'LIVING',
+              label: 'NW Living / Study Den (Open Cased Entry + Desk Nook)',
+              lengthFt: 11,
+              lengthIn: 11,
+              widthFt: 9,
+              widthIn: 6,
+              windowType: 'single_std',
+              pillarBumpOutIn: 18,
+            },
+            {
+              id: 'bed-1',
+              code: '-1',
+              label: 'Bedroom -1 (NE Corner, Twin XL)',
+              lengthFt: 11,
+              lengthIn: 11,
+              widthFt: 9,
+              widthIn: 2,
+              windowType: 'corner_dual',
+              closetWall: 'back',
+              doorWidthIn: 34,
+              doorSwing: 'in_left',
+              pillarBumpOutIn: 0,
+            },
+            {
+              id: 'bath-1',
+              code: 'BATH-1',
+              label: 'Bathroom 1 (Double Vanity + 60"×32" Bathtub Combo)',
+              lengthFt: 12,
+              lengthIn: 2,
+              widthFt: 5,
+              widthIn: 2,
+              doorWidthIn: 34,
+              doorSwing: 'in_right',
+            },
+          ]
+        : JSON.parse(JSON.stringify(template.defaultSubRooms));
+
       rooms.push({
         id,
         building: 'sand',
@@ -1142,18 +1257,18 @@ export function generateInitialRooms(): RoomRecord[] {
         status,
         archetype,
         isFirstFloorUnique,
-        isMirroredHorizontally: unitNum % 2 === 0,
+        isMirroredHorizontally: isSand1102 ? false : unitNum % 2 === 0,
         hasCouch,
-        bathType: 'shower_stall',
-        ceilingHeightFt: floor === 1 ? 9 : 8,
-        ceilingHeightIn: 0,
+        bathType: isSand1102 ? 'bathtub_combo' : 'shower_stall',
+        ceilingHeightFt: isSand1102 ? 11 : floor === 1 ? 9 : 8,
+        ceilingHeightIn: isSand1102 ? 8 : 0,
         wallThicknessIn: 5,
-        polycamLongWallFt: Number((template.defaultSubRooms[0].lengthFt + template.defaultSubRooms[0].lengthIn / 12).toFixed(2)),
+        polycamLongWallFt: isSand1102 ? 25.73 : Number((template.defaultSubRooms[0].lengthFt + template.defaultSubRooms[0].lengthIn / 12).toFixed(2)),
         polycamScanned: status === 'rendered_uploaded',
         photosUploadedOneDrive: status === 'rendered_uploaded',
-        fireMapVerified: floor === 1 && suffix === '01',
+        fireMapVerified: (floor === 1 && suffix === '01') || isSand1102,
         occupantNote,
-        subRooms: JSON.parse(JSON.stringify(template.defaultSubRooms)),
+        subRooms,
         updatedAt: nowIso,
       });
     }

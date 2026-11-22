@@ -65,17 +65,129 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
 
   const hasVerified1101Renders =
     room.building === 'sand' && (room.roomNumber === '1101' || (room.stackSuffix === '01' && isInline4BR));
+  const hasVerified1102Renders = room.building === 'sand' && room.roomNumber === '1102';
+  const hasVerifiedRenders = hasVerified1101Renders || hasVerified1102Renders;
+
+  const renderPack = hasVerified1102Renders
+    ? {
+        code: '1102',
+        dir: '/renders/sand-1102',
+        v: 'v=2',
+        overheadTab: 'Overhead 3D Realistic Floor Plan (1102.jpg / .png)',
+        overheadAlt: 'Sand 1102 Ultra-HD Rich Color Overhead 3D Floor Plan',
+        overheadCaption:
+          'Ultra-HD (2800×3360) AgX Punchy + EEVEE Next Raytraced GI/AO — Unique 1st-Floor 1BR Corner (11\'8" Ceiling), Twin XL Bare Navy Bed, 52" Loveseat, 26" Bistro, South Kitchen Row, & 60"×32" Bathtub',
+        closeupTab: '3D Kitchen Row + Entry + Bathtub',
+        closeupFile: 'Sand_1102_Closeup_Bath_Kitchen_Entry.jpg',
+        closeupAlt: 'Sand 1102 Closeup of South Single-Row Kitchen, Recessed Entry, and Two-Zone Bathtub Bathroom',
+        closeupCaption:
+          'Field-Verified South Kitchen Row (Single-Basin Sink → 24" DW → 30" Stove/Micro → 27" Fridge), 36" Recessed Entry, & SW Double-Vanity + 60"×32" Bathtub Combo',
+        dollhouseFile: 'Sand_1102_Dollhouse_3D.jpg',
+        dollhouseAlt: 'Sand 1102 Blender 3D Dollhouse Cutaway',
+        dollhouseCaption:
+          'Blender 5.3.0 AgX Punchy 3D Cutaway Dollhouse Perspective — NW Living/Study Den, NE Corner Twin XL Bedroom, SE Kitchen/Bistro, & SW Bathtub',
+        polycamTab: 'Polycam Scan (11_22_2026)',
+        polycamAlt: 'Sand 1102 Original Polycam X-Ray Scan',
+        polycamCaption:
+          'Original Polycam 2D X-Ray Wall Trace (11_22_2026_blueprint.png) — Verified 1st-Floor Corner 1BR Footprint (Not Cloned to 1202–1402 2BRs)',
+        comparisonFile: 'Sand_1102_Comparison_Sheet.jpg',
+        comparisonAlt: 'Sand 1102 4-Panel Comparison Sheet',
+        comparisonCaption:
+          'Cross-Check Verification: Polycam Scan vs Frame 1 (As-Scanned) vs Ultra-HD Overhead 3D (1102.jpg Clean Standard) vs 3D Dollhouse',
+        glbFile: 'Sand_1102_Clean.glb',
+        dxfFile: 'Sand_1102_2D_Blueprint.dxf',
+        eyeViews: [
+          {
+            file: 'Sand_1102_Eye_Entry_1102.jpg',
+            alt: 'Sand 1102 Eye-Level Entry Foyer & Dining View',
+            caption: 'Entry Foyer (1-102) Approach: Open Common Foyer, 26" Square Pedestal Bistro Table + 2 Coral Chairs, & Double-Wide East Window',
+          },
+          {
+            file: 'Sand_1102_Eye_Kitchen_Stove_Microwave.jpg',
+            alt: 'Sand 1102 Eye-Level South Single-Row Kitchen',
+            caption: 'South Single-Row Kitchen: 27" Fridge → 30" Stove & Over-Range Microwave → 24" Dishwasher → Single-Basin Stainless Sink (Granite Top)',
+          },
+          {
+            file: 'Sand_1102_Eye_Living.jpg',
+            alt: 'Sand 1102 Eye-Level Living & Study Den',
+            caption: 'NW Living / Study Den: 52" Charcoal 2-Seat Loveseat, Coffee Table, 2-Tier Media Stand (NO TV), & NW Pillar Bump-Out',
+          },
+          {
+            file: 'Sand_1102_Eye_Bedroom.jpg',
+            alt: 'Sand 1102 Eye-Level NE Corner Bedroom -1',
+            caption: 'Bedroom -1 (Corner): Twin XL Bed (38.5"×84.5" Frame / 36"×80" Bare Navy Mattress), Nightstand, & Dual North/East Windows',
+          },
+          {
+            file: 'Sand_1102_Eye_Bath.jpg',
+            alt: 'Sand 1102 Eye-Level Bathroom Wet Room & Bathtub',
+            caption: 'BATH-1 Wet Room: Sculpted Porcelain Toilet (West Wall) & Full-Width 60"×32" White Acrylic Bathtub/Tub-Shower Combo (Zero Curtain)',
+          },
+        ],
+      }
+    : hasVerified1101Renders
+    ? {
+        code: '1101',
+        dir: '/renders/sand-1101',
+        v: 'v=5',
+        overheadTab: 'Overhead 3D Realistic Floor Plan (1101.jpg / .png)',
+        overheadAlt: 'Sand 1101 Ultra-HD Rich Color Overhead 3D Floor Plan',
+        overheadCaption:
+          'Ultra-HD (2800×3360) AgX Punchy + EEVEE Next Raytraced GI/AO — Wide-Plank Walnut-Oak Flooring, White Cutaway Wall Caps, Naval-Blue Bare Mattresses, & Proper East Entry Hallway',
+        closeupTab: '3D Entry + Bath A/B + Kitchen Fix',
+        closeupFile: 'Sand_1101_Closeup_BathA_Kitchen_Fix.jpg',
+        closeupAlt: 'Sand 1101 Corrected Entryway Hallway, Bathroom A/B and Single-Row Kitchen',
+        closeupCaption:
+          'Verified Correction: East Entry Hallway (1-101) Leads Straight Past the Stove/Kitchen Peninsula & Before Bath B + Recessed Bathroom A/B Sinks & Showers',
+        dollhouseFile: 'Sand_1101_Dollhouse_3D.jpg',
+        dollhouseAlt: 'Sand 1101 Blender 3D Dollhouse Cutaway',
+        dollhouseCaption:
+          'Blender 5.3.0 AgX Punchy 3D Cutaway Dollhouse Perspective — Naval-Blue Mattresses, Proper Entry Hallway, & Recessed Bath A/B',
+        polycamTab: 'Polycam Scan (11_21_2026)',
+        polycamAlt: 'Sand 1101 Original Polycam X-Ray Scan',
+        polycamCaption:
+          'Original Polycam 2D X-Ray Wall Trace (11_21_2026.png) — Verified 4-in-a-row bedroom spine!',
+        comparisonFile: 'Sand_1101_Comparison_Sheet.jpg',
+        comparisonAlt: 'Sand 1101 4-Panel Comparison Sheet',
+        comparisonCaption:
+          'Cross-Check Verification: Polycam Scan vs Frame 1 (Before) vs Ultra-HD Overhead 3D (After Clean) vs 3D Dollhouse',
+        glbFile: 'Sand_1101_Clean.glb',
+        dxfFile: 'Sand_1101_2D_Blueprint.dxf',
+        eyeViews: [
+          {
+            file: 'Sand_1101_Eye_Entry_1101.jpg',
+            alt: 'Sand 1101 Eye-Level Front Entry Hallway 1-101 View',
+            caption: 'Front Entry Hallway (1-101) Approach: Stove/Granite Peninsula (Left) & Bath B Cased Entry (Right)',
+          },
+          {
+            file: 'Sand_1101_Eye_Kitchen_Stove_Microwave.jpg',
+            alt: 'Sand 1101 Eye-Level Single-Row Kitchen with Stove and Microwave',
+            caption: 'Single-Row Kitchen: Dishwasher → Sink → Stove + Over-Range Microwave (Clear Countertop)',
+          },
+          {
+            file: 'Sand_1101_Eye_Living_Kitchen.jpg',
+            alt: 'Sand 1101 Eye-Level Living Room',
+            caption: 'Common Living Room: Charcoal Cushioned Sofa, Coffee Table, Media Cart (NO TV)',
+          },
+          {
+            file: 'Sand_1101_Eye_Room_F.jpg',
+            alt: 'Sand 1101 Eye-Level Bedroom F',
+            caption: 'Room F Standard: Full Bed + Bare Naval-Blue Mattress, Beveled Desk + Coral Chair',
+          },
+        ],
+      }
+    : null;
+
   const isMirrored = room.isMirroredHorizontally;
   const isBefore = previewMode === 'interactive_before';
 
   useEffect(() => {
-    if (!hasVerified1101Renders && previewMode.startsWith('blender_') || (!hasVerified1101Renders && (previewMode === 'polycam_xray' || previewMode === 'comparison_sheet'))) {
+    if (!hasVerifiedRenders && (previewMode.startsWith('blender_') || previewMode === 'polycam_xray' || previewMode === 'comparison_sheet')) {
       setPreviewMode('interactive_after');
     }
-    if (hasVerified1101Renders && previewMode === 'suite_3d_placeholder') {
-      setPreviewMode('blender_dollhouse');
+    if (hasVerifiedRenders && previewMode === 'suite_3d_placeholder') {
+      setPreviewMode('blender_ortho');
     }
-  }, [room.id, hasVerified1101Renders, previewMode]);
+  }, [room.id, hasVerifiedRenders, previewMode]);
 
   const zoneOpacity = (code: string) => {
     if (!activeSubRoomCode) return 1;
@@ -130,13 +242,13 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {[
           { id: 'interactive_after', label: '2D Floor Plan (Clean Standard)' },
           { id: 'interactive_before', label: '2D Plan (Before — As-Scanned)' },
-          ...(hasVerified1101Renders
+          ...(renderPack
             ? [
-                { id: 'blender_ortho', label: 'Overhead 3D Realistic Floor Plan (1101.jpg / .png)' },
-                { id: 'blender_closeup_fix', label: '3D Entry + Bath A/B + Kitchen Fix' },
+                { id: 'blender_ortho', label: renderPack.overheadTab },
+                { id: 'blender_closeup_fix', label: renderPack.closeupTab },
                 { id: 'blender_dollhouse', label: 'Blender 3D Dollhouse' },
                 { id: 'blender_eye', label: 'Eye-Level 3D Views' },
-                { id: 'polycam_xray', label: 'Polycam Scan (11_21_2026)' },
+                { id: 'polycam_xray', label: renderPack.polycamTab },
                 { id: 'comparison_sheet', label: '4-Panel Comparison' },
               ]
             : [
@@ -183,118 +295,90 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
 
       {/* Canvas Container */}
       <div className="p-4 sm:p-5 bg-[#e9e5e0] text-[#171717] flex flex-col items-center justify-center relative">
-        {previewMode === 'blender_ortho' && hasVerified1101Renders && (
+        {previewMode === 'blender_ortho' && renderPack && (
           <div className="w-full max-w-[680px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/1101.jpg?v=5"
-              alt="Sand 1101 Ultra-HD Rich Color Overhead 3D Floor Plan"
+              src={`${renderPack.dir}/${renderPack.code}.jpg?${renderPack.v}`}
+              alt={renderPack.overheadAlt}
               className="w-full max-w-[560px] h-auto rounded-lg border border-[#cfc9be]"
             />
-            <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Ultra-HD (2800×3360) AgX Punchy + EEVEE Next Raytraced GI/AO — Wide-Plank Walnut-Oak Flooring, White Cutaway Wall Caps, Naval-Blue Bare Mattresses, &amp; Proper East Entry Hallway
+            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+              {renderPack.overheadCaption}
             </p>
           </div>
         )}
 
-        {previewMode === 'blender_closeup_fix' && hasVerified1101Renders && (
+        {previewMode === 'blender_closeup_fix' && renderPack && (
           <div className="w-full max-w-[740px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/Sand_1101_Closeup_BathA_Kitchen_Fix.jpg?v=5"
-              alt="Sand 1101 Corrected Entryway Hallway, Bathroom A/B and Single-Row Kitchen"
+              src={`${renderPack.dir}/${renderPack.closeupFile}?${renderPack.v}`}
+              alt={renderPack.closeupAlt}
               className="w-full h-auto rounded-lg border border-[#cfc9be]"
             />
-            <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Verified Correction: East Entry Hallway (1-101) Leads Straight Past the Stove/Kitchen Peninsula &amp; Before Bath B + Recessed Bathroom A/B Sinks &amp; Showers
+            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+              {renderPack.closeupCaption}
             </p>
           </div>
         )}
 
-        {previewMode === 'blender_dollhouse' && hasVerified1101Renders && (
+        {previewMode === 'blender_dollhouse' && renderPack && (
           <div className="w-full max-w-[680px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/Sand_1101_Dollhouse_3D.jpg?v=5"
-              alt="Sand 1101 Blender 3D Dollhouse Cutaway"
+              src={`${renderPack.dir}/${renderPack.dollhouseFile}?${renderPack.v}`}
+              alt={renderPack.dollhouseAlt}
               className="w-full h-auto rounded-lg border border-[#cfc9be]"
             />
-            <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Blender 5.3.0 AgX Punchy 3D Cutaway Dollhouse Perspective — Naval-Blue Mattresses, Proper Entry Hallway, &amp; Recessed Bath A/B
+            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+              {renderPack.dollhouseCaption}
             </p>
           </div>
         )}
 
-        {previewMode === 'blender_eye' && hasVerified1101Renders && (
+        {previewMode === 'blender_eye' && renderPack && (
           <div className="w-full max-w-[820px] grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="flex flex-col items-center">
-              <img
-                src="/renders/sand-1101/Sand_1101_Eye_Entry_1101.jpg?v=5"
-                alt="Sand 1101 Eye-Level Front Entry Hallway 1-101 View"
-                className="w-full h-auto rounded-lg border border-[#cfc9be]"
-              />
-              <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
-                Front Entry Hallway (1-101) Approach: Stove/Granite Peninsula (Left) &amp; Bath B Cased Entry (Right)
-              </span>
-            </div>
-            <div className="flex flex-col items-center">
-              <img
-                src="/renders/sand-1101/Sand_1101_Eye_Kitchen_Stove_Microwave.jpg?v=5"
-                alt="Sand 1101 Eye-Level Single-Row Kitchen with Stove and Microwave"
-                className="w-full h-auto rounded-lg border border-[#cfc9be]"
-              />
-              <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
-                Single-Row Kitchen: Dishwasher → Sink → Stove + Over-Range Microwave (Clear Countertop)
-              </span>
-            </div>
-            <div className="flex flex-col items-center">
-              <img
-                src="/renders/sand-1101/Sand_1101_Eye_Living_Kitchen.jpg?v=5"
-                alt="Sand 1101 Eye-Level Living Room"
-                className="w-full h-auto rounded-lg border border-[#cfc9be]"
-              />
-              <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
-                Common Living Room: Charcoal Cushioned Sofa, Coffee Table, Media Cart (NO TV)
-              </span>
-            </div>
-            <div className="flex flex-col items-center">
-              <img
-                src="/renders/sand-1101/Sand_1101_Eye_Room_F.jpg?v=5"
-                alt="Sand 1101 Eye-Level Bedroom F"
-                className="w-full h-auto rounded-lg border border-[#cfc9be]"
-              />
-              <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
-                Room F Standard: Full Bed + Bare Naval-Blue Mattress, Beveled Desk + Coral Chair
-              </span>
-            </div>
+            {renderPack.eyeViews.map((ev) => (
+              <div key={ev.file} className="flex flex-col items-center">
+                <img
+                  src={`${renderPack.dir}/${ev.file}?${renderPack.v}`}
+                  alt={ev.alt}
+                  className="w-full h-auto rounded-lg border border-[#cfc9be]"
+                />
+                <span className="mt-1.5 text-[11px] font-mono text-[#525252] text-center">
+                  {ev.caption}
+                </span>
+              </div>
+            ))}
           </div>
         )}
 
-        {previewMode === 'polycam_xray' && hasVerified1101Renders && (
+        {previewMode === 'polycam_xray' && renderPack && (
           <div className="w-full max-w-[680px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/polycam-blueprint.png"
-              alt="Sand 1101 Original Polycam X-Ray Scan"
+              src={`${renderPack.dir}/polycam-blueprint.png?${renderPack.v}`}
+              alt={renderPack.polycamAlt}
               className="w-full max-w-[520px] h-auto rounded-lg border border-[#cfc9be] bg-white p-2"
             />
-            <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Original Polycam 2D X-Ray Wall Trace (11_21_2026.png) — Verified 4-in-a-row bedroom spine!
+            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+              {renderPack.polycamCaption}
             </p>
           </div>
         )}
 
-        {previewMode === 'comparison_sheet' && hasVerified1101Renders && (
+        {previewMode === 'comparison_sheet' && renderPack && (
           <div className="w-full max-w-[820px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/Sand_1101_Comparison_Sheet.jpg?v=5"
-              alt="Sand 1101 4-Panel Comparison Sheet"
+              src={`${renderPack.dir}/${renderPack.comparisonFile}?${renderPack.v}`}
+              alt={renderPack.comparisonAlt}
               className="w-full h-auto rounded-lg border border-[#cfc9be]"
             />
-            <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Cross-Check Verification: Polycam Scan vs Frame 1 (Before) vs Ultra-HD Overhead 3D (After Clean) vs 3D Dollhouse
+            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+              {renderPack.comparisonCaption}
             </p>
           </div>
         )}
 
         {/* 3D SUITE PREVIEW & GENERATION PROMPT PLACEHOLDER FOR ALL UNRENDERED UNITS */}
-        {previewMode === 'suite_3d_placeholder' && !hasVerified1101Renders && (
+        {previewMode === 'suite_3d_placeholder' && !hasVerifiedRenders && (
           <div className="w-full max-w-[740px] space-y-4">
             <div className="rounded-lg border border-[#cfc9be] bg-[#dcd7ce] p-3 flex flex-col items-center">
               <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -860,39 +944,43 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
               Beds: {manifest.bedCount} ({bedrooms.map((b) => b.code).join(', ') || '-1'})
             </span>
             <span className="px-2 py-0.5 rounded bg-[#ded9d0] text-[#171717]">
-              {isApartment ? 'Full Bed (54.5"×80" Blue)' : 'Twin XL (36"×80" Blue)'}
+              {hasVerified1102Renders
+                ? 'Twin XL (38.5"×84.5" Frame / 36"×80" Blue)'
+                : isApartment
+                ? 'Full Bed (54.5"×80" Blue)'
+                : 'Twin XL (36"×80" Blue)'}
             </span>
             <span className="px-2 py-0.5 rounded bg-[#ded9d0] text-[#171717]">
               {manifest.totalMovablePieces} Furniture Pieces • {bathrooms.length} Baths
             </span>
           </div>
 
-          {hasVerified1101Renders ? (
+          {renderPack ? (
             <div className="flex flex-wrap items-center gap-1.5">
               <a
-                href="/renders/sand-1101/1101.jpg?v=5"
-                download="1101.jpg"
+                href={`${renderPack.dir}/${renderPack.code}.jpg?${renderPack.v}`}
+                download={`${renderPack.code}.jpg`}
                 className="px-2 py-0.5 rounded bg-[#18181b] text-[#f59e0b] hover:bg-[#27272a] font-semibold"
               >
-                ↓ 1101.jpg (Ultra-HD JPEG)
+                ↓ {renderPack.code}.jpg (Ultra-HD JPEG)
               </a>
               <a
-                href="/renders/sand-1101/1101.png?v=5"
-                download="1101.png"
+                href={`${renderPack.dir}/${renderPack.code}.png?${renderPack.v}`}
+                download={`${renderPack.code}.png`}
                 className="px-2 py-0.5 rounded bg-[#18181b] text-[#38bdf8] hover:bg-[#27272a]"
               >
-                ↓ 1101.png (2800×3360 PNG)
+                ↓ {renderPack.code}.png (2800×3360 PNG)
               </a>
               <a
-                href="/renders/sand-1101/Sand_1101_Clean.glb?v=5"
-                download="Sand_1101_Clean.glb"
+                href={`${renderPack.dir}/${renderPack.glbFile}?${renderPack.v}`}
+                download={renderPack.glbFile}
                 className="px-2 py-0.5 rounded bg-[#18181b] text-[#ededed] hover:bg-[#27272a]"
               >
                 ↓ .GLB 3D
               </a>
               <a
-                href="/renders/sand-1101/Sand_1101_2D_Blueprint.dxf?v=5"
-                download="Sand_1101_2D_Blueprint.dxf"
+                href={`${renderPack.dir}/${renderPack.dxfFile}?${renderPack.v}`}
+                download={renderPack.dxfFile}
                 className="px-2 py-0.5 rounded bg-[#18181b] text-[#ededed] hover:bg-[#27272a]"
               >
                 ↓ .DXF CAD

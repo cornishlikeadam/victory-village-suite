@@ -136,36 +136,160 @@ def make_mat(name, rgba, roughness=0.72, metallic=0.0, alpha=1.0):
 
 
 def make_wood_lvp_mat(name="Mat_GrayOak_LVP"):
-    """Photo-matched warm gray-oak wood plank LVP (used across rooms AND bathrooms)."""
+    """Photorealistic wide-plank walnut-oak LVP shader (zero moire, longitudinal grain + bump)."""
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     mat = bpy.data.materials.new(name=name)
-    mat.diffuse_color = (0.31, 0.27, 0.23, 1.0)
-    mat.roughness = 0.60
+    mat.diffuse_color = (0.24, 0.145, 0.085, 1.0)
+    mat.roughness = 0.42
     nt = mat.node_tree
     nodes = nt.nodes
     links = nt.links
     bsdf = nodes.get("Principled BSDF")
 
     tex_coord = nodes.new("ShaderNodeTexCoord")
-    mapping = nodes.new("ShaderNodeMapping")
-    mapping.inputs["Scale"].default_value = (3.5, 18.0, 1.0)
+
+    # Planks oriented North-South (rotated 90 deg) at realistic architectural plank scale
+    map_plank = nodes.new("ShaderNodeMapping")
+    map_plank.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(90.0))
 
     brick = nodes.new("ShaderNodeTexBrick")
     brick.offset = 0.5
-    brick.inputs["Scale"].default_value = 3.5
-    brick.inputs["Mortar Size"].default_value = 0.014
-    brick.inputs["Mortar Smooth"].default_value = 0.1
-    brick.inputs["Color1"].default_value = (0.38, 0.31, 0.25, 1.0)
-    brick.inputs["Color2"].default_value = (0.29, 0.23, 0.185, 1.0)
-    brick.inputs["Mortar"].default_value = (0.14, 0.11, 0.09, 1.0)
+    brick.inputs["Scale"].default_value = 1.6
+    brick.inputs["Brick Width"].default_value = 1.8
+    brick.inputs["Row Height"].default_value = 0.24
+    brick.inputs["Mortar Size"].default_value = 0.005
+    brick.inputs["Mortar Smooth"].default_value = 0.65
+    brick.inputs["Color1"].default_value = (0.82, 0.82, 0.82, 1.0)
+    brick.inputs["Color2"].default_value = (0.48, 0.48, 0.48, 1.0)
+    brick.inputs["Mortar"].default_value = (0.05, 0.05, 0.05, 1.0)
 
-    links.new(tex_coord.outputs["Object"], mapping.inputs["Vector"])
-    links.new(mapping.outputs["Vector"], brick.inputs["Vector"])
-    links.new(brick.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.60
+    # Longitudinal wood grain noise stretched vertically along N-S planks
+    map_grain = nodes.new("ShaderNodeMapping")
+    map_grain.inputs["Scale"].default_value = (16.0, 1.2, 1.0)
+
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 5.0
+    noise.inputs["Detail"].default_value = 10.0
+    noise.inputs["Roughness"].default_value = 0.65
+
+    # Combine plank variation + grain
+    mul_plank = nodes.new("ShaderNodeMath")
+    mul_plank.operation = "MULTIPLY"
+    mul_plank.inputs[1].default_value = 0.55
+
+    mul_grain = nodes.new("ShaderNodeMath")
+    mul_grain.operation = "MULTIPLY"
+    mul_grain.inputs[1].default_value = 0.45
+
+    add_tone = nodes.new("ShaderNodeMath")
+    add_tone.operation = "ADD"
+
+    # Subtle darkening along plank seam mortar
+    mul_seam = nodes.new("ShaderNodeMath")
+    mul_seam.operation = "MULTIPLY"
+    mul_seam.inputs[1].default_value = 0.38
+
+    sub_seam = nodes.new("ShaderNodeMath")
+    sub_seam.operation = "SUBTRACT"
+    sub_seam.use_clamp = True
+
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.14
+    ramp.color_ramp.elements[0].color = (0.13, 0.075, 0.042, 1.0)
+    mid = ramp.color_ramp.elements.new(0.52)
+    mid.color = (0.24, 0.145, 0.085, 1.0)
+    ramp.color_ramp.elements[2].position = 0.88
+    ramp.color_ramp.elements[2].color = (0.34, 0.215, 0.13, 1.0)
+
+    # Bump map from wood grain + plank seams
+    bump_grain = nodes.new("ShaderNodeMath")
+    bump_grain.operation = "MULTIPLY"
+    bump_grain.inputs[1].default_value = 0.35
+
+    bump_height = nodes.new("ShaderNodeMath")
+    bump_height.operation = "SUBTRACT"
+
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.15
+    bump.inputs["Distance"].default_value = 0.01
+
+    links.new(tex_coord.outputs["Object"], map_plank.inputs["Vector"])
+    links.new(map_plank.outputs["Vector"], brick.inputs["Vector"])
+    links.new(tex_coord.outputs["Object"], map_grain.inputs["Vector"])
+    links.new(map_grain.outputs["Vector"], noise.inputs["Vector"])
+
+    links.new(brick.outputs["Color"], mul_plank.inputs[0])
+    links.new(noise.outputs["Fac"], mul_grain.inputs[0])
+    links.new(mul_plank.outputs["Value"], add_tone.inputs[0])
+    links.new(mul_grain.outputs["Value"], add_tone.inputs[1])
+    links.new(brick.outputs["Factor"], mul_seam.inputs[0])
+    links.new(add_tone.outputs["Value"], sub_seam.inputs[0])
+    links.new(mul_seam.outputs["Value"], sub_seam.inputs[1])
+    links.new(sub_seam.outputs["Value"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+
+    links.new(noise.outputs["Fac"], bump_grain.inputs[0])
+    links.new(bump_grain.outputs["Value"], bump_height.inputs[0])
+    links.new(brick.outputs["Factor"], bump_height.inputs[1])
+    links.new(bump_height.outputs["Value"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+    bsdf.inputs["Roughness"].default_value = 0.42
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.18
+        bsdf.inputs["Specular IOR Level"].default_value = 0.35
+    return mat
+
+
+def make_bath_stone_mat(name="Mat_Bath_Stone_LVP"):
+    """Warm travertine/stone-taupe bathroom tile shader matching the reference contrast."""
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = bpy.data.materials.new(name=name)
+    mat.diffuse_color = (0.50, 0.44, 0.38, 1.0)
+    mat.roughness = 0.46
+    nt = mat.node_tree
+    nodes = nt.nodes
+    links = nt.links
+    bsdf = nodes.get("Principled BSDF")
+
+    tex_coord = nodes.new("ShaderNodeTexCoord")
+    brick = nodes.new("ShaderNodeTexBrick")
+    brick.offset = 0.5
+    brick.inputs["Scale"].default_value = 2.4
+    brick.inputs["Brick Width"].default_value = 0.9
+    brick.inputs["Row Height"].default_value = 0.9
+    brick.inputs["Mortar Size"].default_value = 0.008
+    brick.inputs["Mortar Smooth"].default_value = 0.45
+    brick.inputs["Color1"].default_value = (0.54, 0.48, 0.42, 1.0)
+    brick.inputs["Color2"].default_value = (0.47, 0.41, 0.35, 1.0)
+    brick.inputs["Mortar"].default_value = (0.35, 0.30, 0.26, 1.0)
+
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 14.0
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.6
+
+    mix_col = nodes.new("ShaderNodeMix")
+    mix_col.data_type = "RGBA"
+    mix_col.blend_type = "OVERLAY"
+    mix_col.inputs[0].default_value = 0.16
+
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.08
+    bump.inputs["Distance"].default_value = 0.008
+
+    links.new(tex_coord.outputs["Object"], brick.inputs["Vector"])
+    links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
+    links.new(brick.outputs["Color"], mix_col.inputs[6])
+    links.new(noise.outputs["Color"], mix_col.inputs[7])
+    links.new(mix_col.outputs[2], bsdf.inputs["Base Color"])
+    links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+    bsdf.inputs["Roughness"].default_value = 0.46
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.25
     return mat
 
 
@@ -249,39 +373,41 @@ def make_marble_vein_mat(name="Mat_Cultured_Marble"):
 
 def create_materials():
     return {
-        "wall_body": make_mat("Mat_Wall_Eggshell", (0.94, 0.92, 0.88, 1.0), roughness=0.84),
-        "wall_cap": make_mat("Mat_Wall_Cap_Charcoal", (0.13, 0.15, 0.19, 1.0), roughness=0.90),
+        "wall_body": make_mat("Mat_Wall_Cream", (0.80, 0.75, 0.67, 1.0), roughness=0.78),
+        "wall_cap": make_mat("Mat_Wall_Cap_White", (0.96, 0.96, 0.95, 1.0), roughness=0.50),
+        "studio_backdrop": make_mat("Mat_Studio_Backdrop", (0.91, 0.90, 0.89, 1.0), roughness=0.90),
         "floor_wood": make_wood_lvp_mat(),
-        "floor_bath_wood": make_wood_lvp_mat("Mat_Bath_GrayOak_LVP"),  # Verified: Sand 1101 uses LVP in Baths!
+        "floor_bath_wood": make_bath_stone_mat("Mat_Bath_Stone_LVP"),
         "subway_tile": make_subway_tile_mat(),
         "window_glass": make_mat("Mat_Window_Glass", (0.44, 0.76, 0.94, 1.0), roughness=0.14),
         "window_frame": make_mat("Mat_Window_Frame", (0.86, 0.87, 0.88, 1.0), roughness=0.40),
-        "door_leaf": make_mat("Mat_Door_White", (0.97, 0.97, 0.96, 1.0), roughness=0.44),
-        "swing_arc": make_mat("Mat_Door_Swing_Arc", (0.88, 0.88, 0.88, 1.0), roughness=0.78),
-        "furn_white": make_mat("Mat_Furniture_White", (0.97, 0.97, 0.96, 1.0), roughness=0.40),
-        "cabinet_seam": make_mat("Mat_Cabinet_Seam", (0.70, 0.72, 0.75, 1.0), roughness=0.46),
-        "metal_frame": make_mat("Mat_White_Metal", (0.80, 0.82, 0.85, 1.0), roughness=0.32, metallic=0.25),
-        "navy_mattress": make_mat("Mat_Navy_Mattress", (0.055, 0.165, 0.44, 1.0), roughness=0.65),
-        "mattress_piping": make_mat("Mat_Navy_Mattress_Trim", (0.035, 0.11, 0.32, 1.0), roughness=0.58),
-        "charcoal_sofa": make_mat("Mat_Charcoal_Sofa", (0.11, 0.125, 0.15, 1.0), roughness=0.84),
-        "charcoal_sofa_cushion": make_mat("Mat_Charcoal_Sofa_Cushion", (0.15, 0.165, 0.195, 1.0), roughness=0.82),
-        "coral_chair": make_mat("Mat_Coral_Chair", (0.86, 0.17, 0.08, 1.0), roughness=0.36),
+        "door_leaf": make_mat("Mat_Door_White", (0.91, 0.90, 0.87, 1.0), roughness=0.40),
+        "furn_white": make_mat("Mat_Furniture_White", (0.91, 0.90, 0.87, 1.0), roughness=0.36),
+        "furn_trim": make_mat("Mat_Furniture_Trim", (0.62, 0.58, 0.53, 1.0), roughness=0.45),
+        "cabinet_seam": make_mat("Mat_Cabinet_Seam", (0.62, 0.58, 0.53, 1.0), roughness=0.45),
+        "metal_frame": make_mat("Mat_Gunmetal_Steel", (0.28, 0.30, 0.33, 1.0), roughness=0.30, metallic=0.65),
+        "navy_mattress": make_mat("Mat_Navy_Mattress", (0.025, 0.078, 0.25, 1.0), roughness=0.62),
+        "mattress_piping": make_mat("Mat_Navy_Mattress_Trim", (0.015, 0.05, 0.17, 1.0), roughness=0.58),
+        "charcoal_sofa": make_mat("Mat_Charcoal_Sofa", (0.11, 0.11, 0.125, 1.0), roughness=0.84),
+        "charcoal_sofa_cushion": make_mat("Mat_Charcoal_Sofa_Cushion", (0.17, 0.17, 0.19, 1.0), roughness=0.82),
+        "coral_chair": make_mat("Mat_Coral_Chair", (0.76, 0.105, 0.04, 1.0), roughness=0.36),
         "granite": make_granite_mat(),
         "stainless": make_mat("Mat_Brushed_Stainless", (0.72, 0.75, 0.79, 1.0), roughness=0.20, metallic=0.86),
         "stove_dark": make_mat("Mat_Appliance_BlackGlass", (0.05, 0.05, 0.07, 1.0), roughness=0.14, metallic=0.2),
-        "appliance_white": make_mat("Mat_Appliance_White", (0.95, 0.96, 0.97, 1.0), roughness=0.22),
+        "appliance_white": make_mat("Mat_Appliance_White", (0.93, 0.94, 0.95, 1.0), roughness=0.22),
         "marble_vanity": make_marble_vein_mat(),
-        "porcelain": make_mat("Mat_Porcelain_White", (0.98, 0.98, 0.99, 1.0), roughness=0.14),
-        "shower_acrylic": make_mat("Mat_Shower_Fiberglass", (0.94, 0.94, 0.92, 1.0), roughness=0.24),
+        "porcelain": make_mat("Mat_Porcelain_White", (0.95, 0.95, 0.95, 1.0), roughness=0.14),
+        "shower_acrylic": make_mat("Mat_Shower_Fiberglass", (0.92, 0.92, 0.90, 1.0), roughness=0.24),
         "mirror_glass": make_mat("Mat_Mirror_Chrome", (0.78, 0.83, 0.87, 1.0), roughness=0.06, metallic=0.92),
-        "wire_shelf": make_mat("Mat_Wire_Shelf", (0.85, 0.86, 0.88, 1.0), roughness=0.42, metallic=0.2),
+        "wire_shelf": make_mat("Mat_Wire_Shelf", (0.28, 0.30, 0.33, 1.0), roughness=0.32, metallic=0.65),
+        "basin_shadow": make_mat("Mat_Basin_Shadow", (0.18, 0.19, 0.21, 1.0), roughness=0.25, metallic=0.5),
     }
 
 
 # ---------------------------------------------------------------------------
 # Low-level Geometry Helpers
 # ---------------------------------------------------------------------------
-def add_box(name, x0, x1, y0, y1, z0, z1, mat, col, parent=None):
+def add_box(name, x0, x1, y0, y1, z0, z1, mat, col, parent=None, bevel=0.0, bevel_segs=3):
     cx = 0.5 * (x0 + x1)
     cy = 0.5 * (y0 + y1)
     cz = z0
@@ -296,6 +422,23 @@ def add_box(name, x0, x1, y0, y1, z0, z1, mat, col, parent=None):
         v.co.x *= sx
         v.co.y *= sy
         v.co.z = (v.co.z + 0.5) * sz
+
+    did_bevel = False
+    if bevel > 0.0:
+        safe_bevel = min(bevel, sx * 0.32, sy * 0.32, sz * 0.32)
+        if safe_bevel > 0.0005:
+            bmesh.ops.bevel(
+                bm,
+                geom=list(bm.edges),
+                offset=safe_bevel,
+                segments=bevel_segs,
+                profile=0.5,
+                affect="EDGES",
+            )
+            for f in bm.faces:
+                f.smooth = True
+            did_bevel = True
+
     bm.to_mesh(mesh)
     bm.free()
 
@@ -305,6 +448,9 @@ def add_box(name, x0, x1, y0, y1, z0, z1, mat, col, parent=None):
         obj.data.materials.append(mat)
         obj.color = mat.diffuse_color
     col.objects.link(obj)
+    if did_bevel:
+        mod = obj.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL")
+        mod.keep_sharp = False
     if parent:
         obj.parent = parent
     return obj
@@ -324,6 +470,8 @@ def add_cylinder(name, cx, cy, z0, radius, height, segs, mat, col, parent=None):
     )
     for v in bm.verts:
         v.co.z += height * 0.5
+    for f in bm.faces:
+        f.smooth = len(f.verts) == 4
     bm.to_mesh(mesh)
     bm.free()
     obj = bpy.data.objects.new(name, mesh)
@@ -342,13 +490,25 @@ def add_wall_segment(name, x0, x1, y0, y1, mats, col, z0=0.0, h=WALL_H_CUTAWAY, 
     if cap:
         sx = 0.5 * (x1 - x0)
         sy = 0.5 * (y1 - y0)
-        add_box(name + "_Cap", -sx, sx, -sy, sy, h - 0.015, h + 0.005, mats["wall_cap"], col, parent=w_obj)
+        add_box(
+            name + "_Cap",
+            -sx - 0.004,
+            sx + 0.004,
+            -sy - 0.004,
+            sy + 0.004,
+            h - 0.03,
+            h + 0.006,
+            mats["wall_cap"],
+            col,
+            parent=w_obj,
+            bevel=0.004,
+        )
     return w_obj
 
 
 def add_window_unit(name, x0, x1, y0, y1, mats, col, sill_z=0.55, head_z=WALL_H_CUTAWAY):
     add_wall_segment(name + "_Apron", x0, x1, y0, y1, mats, col, z0=0.0, h=sill_z, cap=False)
-    add_box(name + "_Frame", x0, x1, y0, y1, sill_z, sill_z + 0.05, mats["window_frame"], col)
+    add_box(name + "_Frame", x0, x1, y0, y1, sill_z, sill_z + 0.05, mats["window_frame"], col, bevel=0.004)
     cx = 0.5 * (x0 + x1)
     cy = 0.5 * (y0 + y1)
     if (x1 - x0) > (y1 - y0):
@@ -358,14 +518,18 @@ def add_window_unit(name, x0, x1, y0, y1, mats, col, sill_z=0.55, head_z=WALL_H_
 
 
 def add_door_assembly(name, hinge_x, hinge_y, open_dir_x, open_dir_y, leaf_len, swing_angle_deg, mats, col):
-    leaf_t = 0.04
+    leaf_t = 0.045
+    leaf_h = min(DOOR_H, WALL_H_CUTAWAY - 0.02)
     mesh = bpy.data.meshes.new(name + "_Leaf_mesh")
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     for v in bm.verts:
         v.co.x = (v.co.x + 0.5) * leaf_len
         v.co.y *= leaf_t
-        v.co.z = (v.co.z + 0.5) * min(DOOR_H, WALL_H_CUTAWAY - 0.02)
+        v.co.z = (v.co.z + 0.5) * leaf_h
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.004, segments=2, profile=0.5, affect="EDGES")
+    for f in bm.faces:
+        f.smooth = True
     bm.to_mesh(mesh)
     bm.free()
 
@@ -376,44 +540,27 @@ def add_door_assembly(name, hinge_x, hinge_y, open_dir_x, open_dir_y, leaf_len, 
     leaf.data.materials.append(mats["door_leaf"])
     leaf.color = mats["door_leaf"].diffuse_color
     col.objects.link(leaf)
+    mod = leaf.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL")
+    mod.keep_sharp = False
 
-    arc_mesh = bpy.data.meshes.new(name + "_Arc_mesh")
-    bm = bmesh.new()
-    steps = 18
-    r_in = leaf_len - 0.022
-    r_out = leaf_len
-    sign = 1.0 if swing_angle_deg >= 0 else -1.0
-    a0 = base_angle
-    a1 = base_angle + sign * math.pi * 0.5
-    prev_in = prev_out = None
-    for i in range(steps + 1):
-        t = i / steps
-        ang = a0 + t * (a1 - a0)
-        vi = bm.verts.new((r_in * math.cos(ang), r_in * math.sin(ang), 0.008))
-        vo = bm.verts.new((r_out * math.cos(ang), r_out * math.sin(ang), 0.008))
-        if prev_in is not None:
-            bm.faces.new((prev_in, prev_out, vo, vi))
-        prev_in, prev_out = vi, vo
-    bm.to_mesh(arc_mesh)
-    bm.free()
-
-    arc = bpy.data.objects.new(name + "_Arc", arc_mesh)
-    arc.location = (hinge_x, hinge_y, 0.0)
-    arc.data.materials.append(mats["swing_arc"])
-    arc.color = mats["swing_arc"].diffuse_color
-    col.objects.link(arc)
+    # 3D raised recessed door panel inset + chrome door handles on both faces (no 2D floor CAD arcs!)
+    add_box(name + "_PanelInset", 0.12, leaf_len - 0.12, -leaf_t * 0.5 - 0.004, leaf_t * 0.5 + 0.004, 0.16, leaf_h - 0.14, mats["furn_trim"], col, parent=leaf, bevel=0.003)
+    add_box(name + "_Handle", leaf_len - 0.13, leaf_len - 0.05, -leaf_t * 0.5 - 0.035, leaf_t * 0.5 + 0.035, 0.90, 0.94, mats["stainless"], col, parent=leaf, bevel=0.004)
 
 
 # ---------------------------------------------------------------------------
 # Architectural Shell (Corrected Bathroom A, Bathroom B & Kitchen Backing)
 # ---------------------------------------------------------------------------
 def build_architecture_shell(mats, col):
-    # Floors (Same photo-verified gray-oak LVP plank throughout Left Wing, Common, Entry Hallway & Bathrooms)
-    add_box("Floor_LeftWing_Wood", X_WEST_IN, X_SPINE_W, Y_SOUTH_IN, YF_1, -0.08, 0.0, mats["floor_wood"], col)
-    add_box("Floor_Common_Kitchen_Wood", X_SPINE_E, X_EAST_IN, Y_SOUTH_IN, Y_BATH_SOUTH, -0.08, 0.0, mats["floor_wood"], col)
+    # Seamless studio ground plane catching soft outer perimeter drop-shadow halo
+    add_box("Studio_Backdrop_Plane", -4.0, 13.5, -3.5, 16.0, -0.04, -0.002, mats["studio_backdrop"], col)
+
+    # Floors (Continuous rich walnut-oak plank across bedrooms/common/entryway + warm stone-taupe in baths)
+    add_box("Floor_LeftWing_Wood", X_WEST_IN, X_SPINE_E, Y_SOUTH_IN, YF_1, -0.08, 0.0, mats["floor_wood"], col)
+    add_box("Floor_Common_Kitchen_Wood", X_SPINE_E, X_EAST_IN, Y_SOUTH_IN, Y_BATH_SOUTH + WALL_INT_T, -0.08, 0.0, mats["floor_wood"], col)
     add_box("Floor_Hall_Entry_Wood", X_EAST_IN, X_HALL_END - WALL_EXT_T, Y_ENTRY_S, Y_ENTRY_N, -0.08, 0.0, mats["floor_wood"], col)
-    add_box("Floor_Bath_A_Wood", X_SPINE_E, X_BATH_DIV, Y_BATH_SOUTH, YF_1, -0.08, 0.0, mats["floor_bath_wood"], col)
-    add_box("Floor_Bath_B_Wood", X_BATH_B_W, X_EAST_IN, Y_BATH_SOUTH, YF_1, -0.08, 0.0, mats["floor_bath_wood"], col)
+    add_box("Floor_Bath_A_Wood", X_SPINE_E, X_BATH_DIV, Y_BATH_SOUTH + WALL_INT_T, YF_1, -0.08, 0.0, mats["floor_bath_wood"], col)
+    add_box("Floor_Bath_B_Wood", X_BATH_B_W, X_EAST_IN, Y_BATH_SOUTH + WALL_INT_T, YF_1, -0.08, 0.0, mats["floor_bath_wood"], col)
 
     # South Exterior Wall
     w_c_s_0, w_c_s_1 = 1.35, 1.35 + 0.953
@@ -553,121 +700,176 @@ def build_fixtures(mats, col):
     x_ecab0, x_ecab1 = x_stv1, X_EAST_IN
 
     # 1. Dishwasher (Kenmore 24" White, facing South)
-    add_box("Kitchen_Dishwasher_Body", x_dw0, x_dw1, y0, y1, 0.0, ctr_h - 0.04, mats["appliance_white"], col)
-    add_box("Kitchen_Dishwasher_ControlStrip", x_dw0 + 0.03, x_dw1 - 0.03, y0 - 0.012, y0, ctr_h - 0.14, ctr_h - 0.06, mats["cabinet_seam"], col)
+    add_box("Kitchen_Dishwasher_Body", x_dw0, x_dw1, y0, y1, 0.0, ctr_h - 0.04, mats["appliance_white"], col, bevel=0.008)
+    add_box("Kitchen_Dishwasher_ControlStrip", x_dw0 + 0.03, x_dw1 - 0.03, y0 - 0.012, y0, ctr_h - 0.14, ctr_h - 0.06, mats["cabinet_seam"], col, bevel=0.003)
 
     # 2 & 3. Sink + Mid Base Cabinets + Continuous Granite Top Left of Stove
-    add_box("Kitchen_Peninsula_Base", x_snk0, x_mid1, y0 + 0.02, y1 - 0.02, 0.0, ctr_h - 0.04, mats["furn_white"], col)
-    add_box("Kitchen_Peninsula_GraniteTop", x_dw0 - 0.02, x_mid1, y0 - 0.01, y1 + 0.01, ctr_h - 0.04, ctr_h, mats["granite"], col)
+    add_box("Kitchen_Peninsula_Base", x_snk0, x_mid1, y0 + 0.02, y1 - 0.02, 0.0, ctr_h - 0.04, mats["furn_white"], col, bevel=0.006)
+    add_box("Kitchen_Peninsula_GraniteTop", x_dw0 - 0.02, x_mid1, y0 - 0.01, y1 + 0.01, ctr_h - 0.04, ctr_h, mats["granite"], col, bevel=0.008)
     # Brushed stainless cabinet door pulls on South face
     for hx in (x_snk0 + 0.34, x_snk0 + 0.44, x_mid0 + 0.16):
-        add_box(f"Kitchen_Pull_{hx:.2f}", hx - 0.01, hx + 0.01, y0 - 0.02, y0, 0.62, 0.74, mats["stainless"], col)
+        add_box(f"Kitchen_Pull_{hx:.2f}", hx - 0.01, hx + 0.01, y0 - 0.02, y0, 0.62, 0.74, mats["stainless"], col, bevel=0.003)
 
     # Double Stainless Steel Kitchen Sink + Gooseneck Faucet
     sx0, sx1 = x_snk0 + 0.06, x_snk1 - 0.06
     sy0, sy1 = y0 + 0.09, y1 - 0.11
-    add_box("Kitchen_Sink_Rim", sx0, sx1, sy0, sy1, ctr_h, ctr_h + 0.015, mats["stainless"], col)
+    add_box("Kitchen_Sink_Rim", sx0, sx1, sy0, sy1, ctr_h, ctr_h + 0.016, mats["stainless"], col, bevel=0.006)
     mid_sx = 0.5 * (sx0 + sx1)
-    add_box("Kitchen_Sink_BasinL", sx0 + 0.04, mid_sx - 0.015, sy0 + 0.04, sy1 - 0.04, ctr_h + 0.015, ctr_h + 0.019, mats["stove_dark"], col)
-    add_box("Kitchen_Sink_BasinR", mid_sx + 0.015, sx1 - 0.04, sy0 + 0.04, sy1 - 0.04, ctr_h + 0.015, ctr_h + 0.019, mats["stove_dark"], col)
-    add_cylinder("Kitchen_Sink_Faucet", mid_sx, sy1 - 0.02, ctr_h + 0.015, 0.02, 0.24, 14, mats["stainless"], col)
+    add_box("Kitchen_Sink_BasinL", sx0 + 0.04, mid_sx - 0.015, sy0 + 0.04, sy1 - 0.04, ctr_h + 0.015, ctr_h + 0.019, mats["basin_shadow"], col)
+    add_box("Kitchen_Sink_BasinR", mid_sx + 0.015, sx1 - 0.04, sy0 + 0.04, sy1 - 0.04, ctr_h + 0.015, ctr_h + 0.019, mats["basin_shadow"], col)
+    add_cylinder("Kitchen_Sink_DrainL", 0.5 * (sx0 + 0.04 + mid_sx - 0.015), 0.5 * (sy0 + sy1), ctr_h + 0.018, 0.028, 0.004, 16, mats["stainless"], col)
+    add_cylinder("Kitchen_Sink_DrainR", 0.5 * (mid_sx + 0.015 + sx1 - 0.04), 0.5 * (sy0 + sy1), ctr_h + 0.018, 0.028, 0.004, 16, mats["stainless"], col)
+    add_cylinder("Kitchen_Sink_Faucet", mid_sx, sy1 - 0.02, ctr_h + 0.015, 0.018, 0.24, 14, mats["stainless"], col)
+    add_box("Kitchen_Sink_FaucetArm", mid_sx - 0.014, mid_sx + 0.014, sy1 - 0.14, sy1 - 0.01, ctr_h + 0.23, ctr_h + 0.255, mats["stainless"], col, bevel=0.005)
 
     # 4. 4-Burner White Electric Stove / Oven IN THE EXACT SAME ROW facing South (30" W)
-    add_box("Kitchen_Stove_Body", x_stv0 + 0.005, x_stv1 - 0.005, y0, y1, 0.0, ctr_h + 0.01, mats["appliance_white"], col)
+    add_box("Kitchen_Stove_Body", x_stv0 + 0.005, x_stv1 - 0.005, y0, y1, 0.0, ctr_h + 0.01, mats["appliance_white"], col, bevel=0.008)
     # Oven front black glass window + white oven handle (South face)
-    add_box("Kitchen_Stove_OvenWindow", x_stv0 + 0.14, x_stv1 - 0.14, y0 - 0.012, y0, 0.30, 0.56, mats["stove_dark"], col)
-    add_box("Kitchen_Stove_OvenHandle", x_stv0 + 0.08, x_stv1 - 0.08, y0 - 0.045, y0 - 0.01, 0.68, 0.72, mats["appliance_white"], col)
+    add_box("Kitchen_Stove_OvenWindow", x_stv0 + 0.14, x_stv1 - 0.14, y0 - 0.012, y0, 0.30, 0.56, mats["stove_dark"], col, bevel=0.004)
+    add_box("Kitchen_Stove_OvenHandle", x_stv0 + 0.08, x_stv1 - 0.08, y0 - 0.045, y0 - 0.01, 0.68, 0.72, mats["appliance_white"], col, bevel=0.004)
     # Rear stove control backsplash
-    add_box("Kitchen_Stove_BackPanel", x_stv0 + 0.005, x_stv1 - 0.005, y1 - 0.10, y1, ctr_h + 0.01, ctr_h + 0.24, mats["appliance_white"], col)
+    add_box("Kitchen_Stove_BackPanel", x_stv0 + 0.005, x_stv1 - 0.005, y1 - 0.10, y1, ctr_h + 0.01, ctr_h + 0.24, mats["appliance_white"], col, bevel=0.006)
     # 4 Black Coil Burners on cooktop
     for bx in (x_stv0 + 0.21, x_stv1 - 0.21):
         for by in (y0 + 0.18, y1 - 0.24):
-            add_cylinder(f"Stove_Burner_{bx:.2f}_{by:.2f}", bx, by, ctr_h + 0.01, 0.088, 0.012, 20, mats["stove_dark"], col)
+            add_cylinder(f"Stove_Burner_{bx:.2f}_{by:.2f}", bx, by, ctr_h + 0.01, 0.088, 0.012, 24, mats["stove_dark"], col)
 
     # 5. East Narrow Cabinet + Granite Top between Stove & East Wall
-    add_box("Kitchen_East_Cabinet_Base", x_ecab0, x_ecab1, y0 + 0.02, y1, 0.0, ctr_h - 0.04, mats["furn_white"], col)
-    add_box("Kitchen_East_Cabinet_GraniteTop", x_ecab0, x_ecab1, y0 - 0.01, y1, ctr_h - 0.04, ctr_h, mats["granite"], col)
+    add_box("Kitchen_East_Cabinet_Base", x_ecab0, x_ecab1, y0 + 0.02, y1, 0.0, ctr_h - 0.04, mats["furn_white"], col, bevel=0.006)
+    add_box("Kitchen_East_Cabinet_GraniteTop", x_ecab0, x_ecab1, y0 - 0.01, y1, ctr_h - 0.04, ctr_h, mats["granite"], col, bevel=0.008)
 
     # ---- HOTPOINT WHITE OVER-RANGE MICROWAVE & UPPER CABINET (Directly above the 30" Stove!) ----
-    # Verified from IMG_5380, IMG_5399 & IMG_5437 (16.5" tall microwave + 15" tall upper cabinet)
     mw_z0 = ctr_h + 0.50       # ~1.38 m bottom above range
     mw_z1 = mw_z0 + 16.5 * INCH  # ~1.80 m top of microwave
     cab_z1 = mw_z1 + 15.0 * INCH # ~2.18 m top of upper cabinet
     mw_y0 = y1 - 16.0 * INCH
     uc_y0 = y1 - 12.5 * INCH
 
-    add_box("Kitchen_OverRange_Microwave_Body", x_stv0 + 0.005, x_stv1 - 0.005, mw_y0, y1, mw_z0, mw_z1, mats["appliance_white"], col)
-    add_box("Kitchen_Microwave_Window", x_stv0 + 0.06, x_stv1 - 0.22, mw_y0 - 0.012, mw_y0, mw_z0 + 0.05, mw_z1 - 0.05, mats["stove_dark"], col)
-    add_box("Kitchen_Microwave_Handle", x_stv1 - 0.20, x_stv1 - 0.18, mw_y0 - 0.035, mw_y0, mw_z0 + 0.08, mw_z1 - 0.08, mats["appliance_white"], col)
+    add_box("Kitchen_OverRange_Microwave_Body", x_stv0 + 0.005, x_stv1 - 0.005, mw_y0, y1, mw_z0, mw_z1, mats["appliance_white"], col, bevel=0.008)
+    add_box("Kitchen_Microwave_Window", x_stv0 + 0.06, x_stv1 - 0.22, mw_y0 - 0.012, mw_y0, mw_z0 + 0.05, mw_z1 - 0.05, mats["stove_dark"], col, bevel=0.003)
+    add_box("Kitchen_Microwave_Handle", x_stv1 - 0.20, x_stv1 - 0.18, mw_y0 - 0.035, mw_y0, mw_z0 + 0.08, mw_z1 - 0.08, mats["appliance_white"], col, bevel=0.003)
 
-    add_box("Kitchen_Upper_Cabinet_Stove", x_stv0 + 0.005, x_stv1 - 0.005, uc_y0, y1, mw_z1 + 0.01, cab_z1, mats["furn_white"], col)
+    add_box("Kitchen_Upper_Cabinet_Stove", x_stv0 + 0.005, x_stv1 - 0.005, uc_y0, y1, mw_z1 + 0.01, cab_z1, mats["furn_white"], col, bevel=0.008)
     for hx in (0.5 * (x_stv0 + x_stv1) - 0.04, 0.5 * (x_stv0 + x_stv1) + 0.04):
-        add_box(f"Kitchen_UpperCab_Pull_{hx:.2f}", hx - 0.008, hx + 0.008, uc_y0 - 0.025, uc_y0, mw_z1 + 0.05, mw_z1 + 0.18, mats["stainless"], col)
+        add_box(f"Kitchen_UpperCab_Pull_{hx:.2f}", hx - 0.008, hx + 0.008, uc_y0 - 0.025, uc_y0, mw_z1 + 0.05, mw_z1 + 0.18, mats["stainless"], col, bevel=0.003)
 
     # Drywall Vent Chase column next to East wall/cabinet (seen in IMG_5380/5437)
     add_box("Kitchen_Upper_Chase_East", x_ecab0, x_ecab1, y1 - 0.34, y1, ctr_h, WALL_H_KITCHEN, mats["wall_body"], col)
 
     # White Top-Freezer Refrigerator (27" W x 28.5" D x 62" H) in South Kitchen Alcove facing West
     fr_w, fr_d, fr_h = 27.0 * INCH, 28.5 * INCH, 62.0 * INCH
-    add_box("Kitchen_Fridge_Body", X_EAST_IN - fr_d, X_EAST_IN - 0.02, Y_FRIDGE_WING + 0.12, Y_FRIDGE_WING + 0.12 + fr_w, 0.0, min(fr_h, WALL_H_CUTAWAY - 0.05), mats["appliance_white"], col)
-    add_box("Kitchen_Fridge_Handle", X_EAST_IN - fr_d - 0.025, X_EAST_IN - fr_d, Y_FRIDGE_WING + 0.16, Y_FRIDGE_WING + 0.19, 0.72, 1.38, mats["metal_frame"], col)
+    add_box("Kitchen_Fridge_Body", X_EAST_IN - fr_d, X_EAST_IN - 0.02, Y_FRIDGE_WING + 0.12, Y_FRIDGE_WING + 0.12 + fr_w, 0.0, min(fr_h, WALL_H_CUTAWAY - 0.05), mats["appliance_white"], col, bevel=0.012)
+    add_box("Kitchen_Fridge_Handle", X_EAST_IN - fr_d - 0.025, X_EAST_IN - fr_d, Y_FRIDGE_WING + 0.16, Y_FRIDGE_WING + 0.19, 0.72, 1.38, mats["metal_frame"], col, bevel=0.004)
 
-    # ---- BATHROOM A & BATHROOM B FIXTURES (Verified against IMG_5385, 5390, 5391, 5393, 5395) ----
+    # ---- BATHROOM A & BATHROOM B FIXTURES (Recessed Sinks, Sculpted Walk-In Showers & Toilets) ----
     van_len = 59.0 * INCH    # 1.499 m
     van_dep = 22.0 * INCH    # 0.559 m
     van_h = 34.0 * INCH      # 0.864 m
     shw_w = 58.0 * INCH      # 1.473 m
     shw_d = 33.5 * INCH      # 0.851 m
 
+    def build_vanity_sink(prefix, cx, cy, wall_x, facing_west=True):
+        # Raised beveled porcelain outer rim + recessed darker bowl + chrome drain & 3D faucet spout
+        add_cylinder(f"{prefix}_Rim", cx, cy, van_h, 0.20, 0.022, 28, mats["porcelain"], col)
+        add_cylinder(f"{prefix}_Bowl", cx, cy, van_h + 0.014, 0.165, 0.010, 28, mats["basin_shadow"], col)
+        add_cylinder(f"{prefix}_Drain", cx, cy, van_h + 0.018, 0.026, 0.008, 16, mats["stainless"], col)
+        fx = wall_x - 0.08 if facing_west else wall_x + 0.08
+        sx0, sx1 = (fx - 0.11, fx + 0.015) if facing_west else (fx - 0.015, fx + 0.11)
+        add_cylinder(f"{prefix}_FaucetBase", fx, cy, van_h, 0.020, 0.11, 14, mats["stainless"], col)
+        add_box(f"{prefix}_FaucetSpout", sx0, sx1, cy - 0.014, cy + 0.014, van_h + 0.09, van_h + 0.115, mats["stainless"], col, bevel=0.004)
+        add_box(f"{prefix}_FaucetHandleL", fx - 0.012, fx + 0.012, cy - 0.08, cy - 0.04, van_h + 0.01, van_h + 0.045, mats["stainless"], col, bevel=0.003)
+        add_box(f"{prefix}_FaucetHandleR", fx - 0.012, fx + 0.012, cy + 0.04, cy + 0.08, van_h + 0.01, van_h + 0.045, mats["stainless"], col, bevel=0.003)
+
     # Bathroom A Double Vanity (against East dividing wall X_BATH_DIV, facing West toward Room F door!)
     van_y0 = Y_BATH_SOUTH + WALL_INT_T + 0.04
     van_y1 = van_y0 + van_len
-    add_box("BathA_Vanity_Base", X_BATH_DIV - van_dep, X_BATH_DIV, van_y0, van_y1, 0.0, van_h - 0.04, mats["furn_white"], col)
-    add_box("BathA_Vanity_MarbleTop", X_BATH_DIV - van_dep - 0.015, X_BATH_DIV, van_y0 - 0.01, van_y1 + 0.01, van_h - 0.04, van_h, mats["marble_vanity"], col)
+    add_box("BathA_Vanity_Base", X_BATH_DIV - van_dep, X_BATH_DIV, van_y0, van_y1, 0.0, van_h - 0.04, mats["furn_white"], col, bevel=0.006)
+    add_box("BathA_Vanity_Trim", X_BATH_DIV - van_dep - 0.005, X_BATH_DIV, van_y0 - 0.004, van_y1 + 0.004, 0.0, 0.09, mats["furn_trim"], col)
+    add_box("BathA_Vanity_MarbleTop", X_BATH_DIV - van_dep - 0.015, X_BATH_DIV, van_y0 - 0.01, van_y1 + 0.01, van_h - 0.04, van_h, mats["marble_vanity"], col, bevel=0.008)
     add_box("BathA_Mirror", X_BATH_DIV - 0.02, X_BATH_DIV, van_y0 + 0.02, van_y1 - 0.02, van_h + 0.14, min(WALL_H_CUTAWAY - 0.04, 1.60), mats["mirror_glass"], col)
     for idx, sy_off in enumerate([0.40, 1.10]):
-        add_cylinder(f"BathA_Basin_{idx+1}", X_BATH_DIV - 0.5 * van_dep, van_y0 + sy_off, van_h, 0.19, 0.015, 24, mats["porcelain"], col)
-        add_cylinder(f"BathA_Faucet_{idx+1}", X_BATH_DIV - 0.10, van_y0 + sy_off, van_h, 0.018, 0.14, 12, mats["stainless"], col)
+        build_vanity_sink(f"BathA_Sink_{idx+1}", X_BATH_DIV - 0.5 * van_dep, van_y0 + sy_off, X_BATH_DIV, facing_west=True)
 
-    # Bathroom A Single Full-Width Wet Room (x = 4.011 .. 6.170, y = 10.627 .. 12.315):
-    # - Porcelain Toilet on North-West side against North wall (facing South, IMG_5391.jpg)
-    add_box("BathA_Toilet_Tank", X_SPINE_E + 0.42, X_SPINE_E + 0.88, YF_1 - 0.24, YF_1 - 0.02, 0.0, 0.74, mats["porcelain"], col)
-    add_cylinder("BathA_Toilet_Bowl", X_SPINE_E + 0.65, YF_1 - 0.42, 0.0, 0.195, 0.40, 24, mats["porcelain"], col)
-    # - Walk-In Shower (58" N-S x 33.5" E-W) along East wall (X_BATH_DIV - shw_d .. X_BATH_DIV)
-    add_box("BathA_Shower_Pan", X_BATH_DIV - shw_d, X_BATH_DIV, YF_1 - shw_w, YF_1, 0.0, 0.14, mats["shower_acrylic"], col)
-    add_box("BathA_Shower_BackWall", X_BATH_DIV - 0.03, X_BATH_DIV, YF_1 - shw_w, YF_1, 0.14, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
-    add_box("BathA_Shower_Curb", X_BATH_DIV - shw_d, X_BATH_DIV - shw_d + 0.08, YF_1 - shw_w, YF_1, 0.14, 0.22, mats["porcelain"], col)
+    # Bathroom A Single Full-Width Wet Room:
+    # - Sculpted Porcelain Toilet (beveled tank + lid + chrome flush handle + contoured seat + dark bowl shadow)
+    tx0, tx1, ty0, ty1 = X_SPINE_E + 0.42, X_SPINE_E + 0.88, YF_1 - 0.24, YF_1 - 0.02
+    add_box("BathA_Toilet_Tank", tx0, tx1, ty0, ty1, 0.0, 0.72, mats["porcelain"], col, bevel=0.012)
+    add_box("BathA_Toilet_TankLid", tx0 - 0.012, tx1 + 0.012, ty0 - 0.012, ty1 + 0.012, 0.72, 0.76, mats["porcelain"], col, bevel=0.008)
+    add_box("BathA_Toilet_FlushHandle", tx0 - 0.025, tx0 + 0.015, ty0 - 0.015, ty0 + 0.01, 0.65, 0.68, mats["stainless"], col, bevel=0.003)
+    add_box("BathA_Toilet_Base", X_SPINE_E + 0.50, X_SPINE_E + 0.80, YF_1 - 0.54, ty0 + 0.02, 0.0, 0.36, mats["porcelain"], col, bevel=0.010)
+    add_cylinder("BathA_Toilet_SeatRim", X_SPINE_E + 0.65, YF_1 - 0.44, 0.36, 0.195, 0.045, 28, mats["porcelain"], col)
+    add_cylinder("BathA_Toilet_BowlInner", X_SPINE_E + 0.65, YF_1 - 0.44, 0.37, 0.135, 0.040, 24, mats["basin_shadow"], col)
 
-    # Bathroom B Double Vanity (against East exterior wall X_EAST_IN, facing West, IMG_5393.jpg)
-    add_box("BathB_Vanity_Base", X_EAST_IN - van_dep, X_EAST_IN, van_y0, van_y1, 0.0, van_h - 0.04, mats["furn_white"], col)
-    add_box("BathB_Vanity_MarbleTop", X_EAST_IN - van_dep - 0.015, X_EAST_IN, van_y0 - 0.01, van_y1 + 0.01, van_h - 0.04, van_h, mats["marble_vanity"], col)
+    # - Sculpted Walk-In Shower (58" N-S x 33.5" E-W) along East wall (recessed pan + 4 beveled curbs + center drain + chrome valve/head)
+    sa_x0, sa_x1 = X_BATH_DIV - shw_d, X_BATH_DIV
+    sa_y0, sa_y1 = YF_1 - shw_w, YF_1
+    add_box("BathA_Shower_Floor", sa_x0 + 0.07, sa_x1 - 0.04, sa_y0 + 0.07, sa_y1 - 0.04, 0.0, 0.06, mats["shower_acrylic"], col)
+    add_box("BathA_Shower_CurbW", sa_x0, sa_x0 + 0.08, sa_y0, sa_y1, 0.0, 0.20, mats["porcelain"], col, bevel=0.008)
+    add_box("BathA_Shower_CurbS", sa_x0, sa_x1, sa_y0, sa_y0 + 0.08, 0.0, 0.20, mats["porcelain"], col, bevel=0.008)
+    add_box("BathA_Shower_CurbE", sa_x1 - 0.05, sa_x1, sa_y0, sa_y1, 0.0, 0.20, mats["shower_acrylic"], col, bevel=0.008)
+    add_box("BathA_Shower_CurbN", sa_x0, sa_x1, sa_y1 - 0.05, sa_y1, 0.0, 0.20, mats["shower_acrylic"], col, bevel=0.008)
+    add_box("BathA_Shower_BackWallE", X_BATH_DIV - 0.03, X_BATH_DIV, sa_y0, sa_y1, 0.20, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
+    add_box("BathA_Shower_BackWallN", sa_x0, sa_x1, sa_y1 - 0.03, sa_y1, 0.20, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
+    add_box("BathA_Shower_Drain", 0.5 * (sa_x0 + sa_x1) - 0.055, 0.5 * (sa_x0 + sa_x1) + 0.055, 0.5 * (sa_y0 + sa_y1) - 0.055, 0.5 * (sa_y0 + sa_y1) + 0.055, 0.06, 0.066, mats["metal_frame"], col, bevel=0.002)
+    add_cylinder("BathA_Shower_Valve", X_BATH_DIV - 0.04, 0.5 * (sa_y0 + sa_y1), 1.12, 0.045, 0.025, 18, mats["stainless"], col)
+    add_box("BathA_Shower_Arm", X_BATH_DIV - 0.18, X_BATH_DIV - 0.03, 0.5 * (sa_y0 + sa_y1) - 0.015, 0.5 * (sa_y0 + sa_y1) + 0.015, 1.50, 1.53, mats["stainless"], col, bevel=0.004)
+    add_cylinder("BathA_Shower_Head", X_BATH_DIV - 0.19, 0.5 * (sa_y0 + sa_y1), 1.45, 0.048, 0.04, 18, mats["stainless"], col)
+
+    # Bathroom B Double Vanity (against East exterior wall X_EAST_IN, facing West)
+    add_box("BathB_Vanity_Base", X_EAST_IN - van_dep, X_EAST_IN, van_y0, van_y1, 0.0, van_h - 0.04, mats["furn_white"], col, bevel=0.006)
+    add_box("BathB_Vanity_Trim", X_EAST_IN - van_dep - 0.005, X_EAST_IN, van_y0 - 0.004, van_y1 + 0.004, 0.0, 0.09, mats["furn_trim"], col)
+    add_box("BathB_Vanity_MarbleTop", X_EAST_IN - van_dep - 0.015, X_EAST_IN, van_y0 - 0.01, van_y1 + 0.01, van_h - 0.04, van_h, mats["marble_vanity"], col, bevel=0.008)
     add_box("BathB_Mirror", X_EAST_IN - 0.02, X_EAST_IN, van_y0 + 0.02, van_y1 - 0.02, van_h + 0.14, min(WALL_H_CUTAWAY - 0.04, 1.60), mats["mirror_glass"], col)
     for idx, sy_off in enumerate([0.40, 1.10]):
-        add_cylinder(f"BathB_Basin_{idx+1}", X_EAST_IN - 0.5 * van_dep, van_y0 + sy_off, van_h, 0.19, 0.015, 24, mats["porcelain"], col)
-        add_cylinder(f"BathB_Faucet_{idx+1}", X_EAST_IN - 0.10, van_y0 + sy_off, van_h, 0.018, 0.14, 12, mats["stainless"], col)
+        build_vanity_sink(f"BathB_Sink_{idx+1}", X_EAST_IN - 0.5 * van_dep, van_y0 + sy_off, X_EAST_IN, facing_west=True)
 
-    # Bathroom B Wet Room (59" wide): Walk-in Shower wall-to-wall across North wall + Toilet in front on East wall (IMG_5395.jpg)
-    add_box("BathB_Shower_Pan", X_BATH_B_W + 0.01, X_EAST_IN - 0.01, YF_1 - shw_d, YF_1, 0.0, 0.14, mats["shower_acrylic"], col)
-    add_box("BathB_Shower_BackWall", X_BATH_B_W + 0.01, X_EAST_IN - 0.01, YF_1 - 0.03, YF_1, 0.14, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
-    add_box("BathB_Shower_Curb", X_BATH_B_W + 0.01, X_EAST_IN - 0.01, YF_1 - shw_d, YF_1 - shw_d + 0.08, 0.14, 0.22, mats["porcelain"], col)
-    add_box("BathB_Toilet_Tank", X_EAST_IN - 0.24, X_EAST_IN - 0.02, Y_BATH_WET_DIV + WALL_INT_T + 0.22, Y_BATH_WET_DIV + WALL_INT_T + 0.68, 0.0, 0.74, mats["porcelain"], col)
-    add_cylinder("BathB_Toilet_Bowl", X_EAST_IN - 0.42, Y_BATH_WET_DIV + WALL_INT_T + 0.45, 0.0, 0.195, 0.40, 24, mats["porcelain"], col)
+    # Bathroom B Wet Room (59" wide): Walk-in Shower across North wall + Sculpted Toilet on East wall
+    sb_x0, sb_x1 = X_BATH_B_W + 0.01, X_EAST_IN - 0.01
+    sb_y0, sb_y1 = YF_1 - shw_d, YF_1
+    add_box("BathB_Shower_Floor", sb_x0 + 0.04, sb_x1 - 0.04, sb_y0 + 0.07, sb_y1 - 0.04, 0.0, 0.06, mats["shower_acrylic"], col)
+    add_box("BathB_Shower_CurbS", sb_x0, sb_x1, sb_y0, sb_y0 + 0.08, 0.0, 0.20, mats["porcelain"], col, bevel=0.008)
+    add_box("BathB_Shower_CurbW", sb_x0, sb_x0 + 0.05, sb_y0, sb_y1, 0.0, 0.20, mats["shower_acrylic"], col, bevel=0.008)
+    add_box("BathB_Shower_CurbE", sb_x1 - 0.05, sb_x1, sb_y0, sb_y1, 0.0, 0.20, mats["shower_acrylic"], col, bevel=0.008)
+    add_box("BathB_Shower_CurbN", sb_x0, sb_x1, sb_y1 - 0.05, sb_y1, 0.0, 0.20, mats["shower_acrylic"], col, bevel=0.008)
+    add_box("BathB_Shower_BackWallN", sb_x0, sb_x1, sb_y1 - 0.03, sb_y1, 0.20, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
+    add_box("BathB_Shower_BackWallE", sb_x1 - 0.03, sb_x1, sb_y0, sb_y1, 0.20, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
+    add_box("BathB_Shower_Drain", 0.5 * (sb_x0 + sb_x1) - 0.055, 0.5 * (sb_x0 + sb_x1) + 0.055, 0.5 * (sb_y0 + sb_y1) - 0.055, 0.5 * (sb_y0 + sb_y1) + 0.055, 0.06, 0.066, mats["metal_frame"], col, bevel=0.002)
+    add_cylinder("BathB_Shower_Valve", 0.5 * (sb_x0 + sb_x1), sb_y1 - 0.04, 1.12, 0.045, 0.025, 18, mats["stainless"], col)
+    add_box("BathB_Shower_Arm", 0.5 * (sb_x0 + sb_x1) - 0.015, 0.5 * (sb_x0 + sb_x1) + 0.015, sb_y1 - 0.18, sb_y1 - 0.03, 1.50, 1.53, mats["stainless"], col, bevel=0.004)
+    add_cylinder("BathB_Shower_Head", 0.5 * (sb_x0 + sb_x1), sb_y1 - 0.19, 1.45, 0.048, 0.04, 18, mats["stainless"], col)
+
+    tbx0, tbx1 = X_EAST_IN - 0.24, X_EAST_IN - 0.02
+    tby0, tby1 = Y_BATH_WET_DIV + WALL_INT_T + 0.22, Y_BATH_WET_DIV + WALL_INT_T + 0.68
+    add_box("BathB_Toilet_Tank", tbx0, tbx1, tby0, tby1, 0.0, 0.72, mats["porcelain"], col, bevel=0.012)
+    add_box("BathB_Toilet_TankLid", tbx0 - 0.012, tbx1 + 0.012, tby0 - 0.012, tby1 + 0.012, 0.72, 0.76, mats["porcelain"], col, bevel=0.008)
+    add_box("BathB_Toilet_FlushHandle", tbx0 - 0.015, tbx0 + 0.01, tby0 - 0.025, tby0 + 0.015, 0.65, 0.68, mats["stainless"], col, bevel=0.003)
+    add_box("BathB_Toilet_Base", X_EAST_IN - 0.54, tbx0 + 0.02, tby0 + 0.08, tby1 - 0.08, 0.0, 0.36, mats["porcelain"], col, bevel=0.010)
+    add_cylinder("BathB_Toilet_SeatRim", X_EAST_IN - 0.44, 0.5 * (tby0 + tby1), 0.36, 0.195, 0.045, 28, mats["porcelain"], col)
+    add_cylinder("BathB_Toilet_BowlInner", X_EAST_IN - 0.44, 0.5 * (tby0 + tby1), 0.37, 0.135, 0.040, 24, mats["basin_shadow"], col)
 
 
 # ---------------------------------------------------------------------------
-# Movable Clean Furniture Generators
+# Movable Clean Furniture Generators (Beveled 3D + Edge Trim Contrast)
 # ---------------------------------------------------------------------------
 def build_bed_asset(name, mats, col):
     w, l = 54.5 * INCH, 80.0 * INCH
     deck_h, hb_h, mat_h = 22.0 * INCH, 46.5 * INCH, 8.5 * INCH
     root = bpy.data.objects.new(name, None)
     col.objects.link(root)
-    add_box(name + "_Platform", -w * 0.5, w * 0.5, -l * 0.5, l * 0.5, 0.08, deck_h, mats["furn_white"], col, parent=root)
-    add_box(name + "_Headboard", -w * 0.5, w * 0.5, -l * 0.5, -l * 0.5 + 0.07, 0.0, hb_h, mats["furn_white"], col, parent=root)
-    add_box(name + "_Footboard", -w * 0.5, w * 0.5, l * 0.5 - 0.05, l * 0.5, 0.0, deck_h + 0.08, mats["furn_white"], col, parent=root)
-    # Bare Dark-Blue SCAD Mattress (no bedding/pillows) + crisp seam trim
-    add_box(name + "_NavyMattress", -w * 0.46, w * 0.46, -l * 0.5 + 0.08, l * 0.5 - 0.06, deck_h, deck_h + mat_h - 0.015, mats["navy_mattress"], col, parent=root)
-    add_box(name + "_NavyMattressPiping", -w * 0.455, w * 0.455, -l * 0.5 + 0.085, l * 0.5 - 0.065, deck_h + mat_h - 0.015, deck_h + mat_h, mats["mattress_piping"], col, parent=root)
+    add_box(name + "_Platform", -w * 0.5, w * 0.5, -l * 0.5, l * 0.5, 0.08, deck_h, mats["furn_white"], col, parent=root, bevel=0.008)
+    # Distinct side-rail & corner-post trim so bed frame edges read crisply overhead
+    add_box(name + "_SideRailL", -w * 0.5 - 0.005, -w * 0.5 + 0.03, -l * 0.5 + 0.07, l * 0.5 - 0.05, deck_h - 0.10, deck_h + 0.02, mats["furn_trim"], col, parent=root, bevel=0.004)
+    add_box(name + "_SideRailR", w * 0.5 - 0.03, w * 0.5 + 0.005, -l * 0.5 + 0.07, l * 0.5 - 0.05, deck_h - 0.10, deck_h + 0.02, mats["furn_trim"], col, parent=root, bevel=0.004)
+    add_box(name + "_Headboard", -w * 0.5, w * 0.5, -l * 0.5, -l * 0.5 + 0.07, 0.0, hb_h, mats["furn_white"], col, parent=root, bevel=0.008)
+    add_box(name + "_HeadboardCap", -w * 0.5 - 0.008, w * 0.5 + 0.008, -l * 0.5 - 0.005, -l * 0.5 + 0.075, hb_h - 0.03, hb_h + 0.01, mats["furn_trim"], col, parent=root, bevel=0.005)
+    add_box(name + "_Footboard", -w * 0.5, w * 0.5, l * 0.5 - 0.05, l * 0.5, 0.0, deck_h + 0.08, mats["furn_white"], col, parent=root, bevel=0.008)
+    add_box(name + "_FootboardCap", -w * 0.5 - 0.006, w * 0.5 + 0.006, l * 0.5 - 0.054, l * 0.5 + 0.004, deck_h + 0.05, deck_h + 0.09, mats["furn_trim"], col, parent=root, bevel=0.005)
+    for px in (-w * 0.5 + 0.025, w * 0.5 - 0.025):
+        add_box(f"{name}_PostHB_{px:.2f}", px - 0.03, px + 0.03, -l * 0.5 - 0.008, -l * 0.5 + 0.078, 0.0, hb_h + 0.02, mats["furn_trim"], col, parent=root, bevel=0.006)
+        add_box(f"{name}_PostFB_{px:.2f}", px - 0.028, px + 0.028, l * 0.5 - 0.058, l * 0.5 + 0.008, 0.0, deck_h + 0.10, mats["furn_trim"], col, parent=root, bevel=0.006)
+    # Bare Deep Naval-Blue SCAD Mattress (no bedding/pillows) with smooth rounded bevel
+    add_box(name + "_NavyMattress", -w * 0.46, w * 0.46, -l * 0.5 + 0.08, l * 0.5 - 0.06, deck_h, deck_h + mat_h - 0.012, mats["navy_mattress"], col, parent=root, bevel=0.025)
+    add_box(name + "_NavyMattressPiping", -w * 0.452, w * 0.452, -l * 0.5 + 0.088, l * 0.5 - 0.068, deck_h + mat_h - 0.018, deck_h + mat_h, mats["mattress_piping"], col, parent=root, bevel=0.012)
     return root
 
 
@@ -675,9 +877,10 @@ def build_dresser_asset(name, mats, col):
     w, d, h = 21.0 * INCH, 24.0 * INCH, 20.0 * INCH
     root = bpy.data.objects.new(name, None)
     col.objects.link(root)
-    add_box(name + "_Body", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, 0.0, h, mats["furn_white"], col, parent=root)
-    add_box(name + "_DrawerTop", -w * 0.45, w * 0.45, d * 0.5, d * 0.5 + 0.015, h * 0.52, h * 0.94, mats["metal_frame"], col, parent=root)
-    add_box(name + "_DrawerBot", -w * 0.45, w * 0.45, d * 0.5, d * 0.5 + 0.015, h * 0.06, h * 0.48, mats["metal_frame"], col, parent=root)
+    add_box(name + "_Body", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, 0.0, h - 0.025, mats["furn_white"], col, parent=root, bevel=0.008)
+    add_box(name + "_Top", -w * 0.5 - 0.008, w * 0.5 + 0.008, -d * 0.5 - 0.008, d * 0.5 + 0.008, h - 0.025, h, mats["furn_trim"], col, parent=root, bevel=0.006)
+    add_box(name + "_DrawerTop", -w * 0.45, w * 0.45, d * 0.5, d * 0.5 + 0.016, h * 0.52, h * 0.92, mats["metal_frame"], col, parent=root, bevel=0.004)
+    add_box(name + "_DrawerBot", -w * 0.45, w * 0.45, d * 0.5, d * 0.5 + 0.016, h * 0.06, h * 0.46, mats["metal_frame"], col, parent=root, bevel=0.004)
     return root
 
 
@@ -685,9 +888,10 @@ def build_desk_asset(name, mats, col):
     w, d, h = 48.0 * INCH, 24.0 * INCH, 31.0 * INCH
     root = bpy.data.objects.new(name, None)
     col.objects.link(root)
-    add_box(name + "_Top", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, h - 0.035, h, mats["furn_white"], col, parent=root)
-    add_box(name + "_LegL", -w * 0.5 + 0.02, -w * 0.5 + 0.06, -d * 0.5 + 0.02, d * 0.5 - 0.02, 0.0, h - 0.035, mats["metal_frame"], col, parent=root)
-    add_box(name + "_LegR", w * 0.5 - 0.06, w * 0.5 - 0.02, -d * 0.5 + 0.02, d * 0.5 - 0.02, 0.0, h - 0.035, mats["metal_frame"], col, parent=root)
+    add_box(name + "_EdgeBand", -w * 0.5 - 0.006, w * 0.5 + 0.006, -d * 0.5 - 0.006, d * 0.5 + 0.006, h - 0.036, h - 0.006, mats["furn_trim"], col, parent=root, bevel=0.006)
+    add_box(name + "_Top", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, h - 0.032, h, mats["furn_white"], col, parent=root, bevel=0.008)
+    add_box(name + "_LegL", -w * 0.5 + 0.02, -w * 0.5 + 0.065, -d * 0.5 + 0.02, d * 0.5 - 0.02, 0.0, h - 0.035, mats["metal_frame"], col, parent=root, bevel=0.004)
+    add_box(name + "_LegR", w * 0.5 - 0.065, w * 0.5 - 0.02, -d * 0.5 + 0.02, d * 0.5 - 0.02, 0.0, h - 0.035, mats["metal_frame"], col, parent=root, bevel=0.004)
     return root
 
 
@@ -695,11 +899,11 @@ def build_chair_asset(name, mats, col):
     w, d, h, seat_h = 18.0 * INCH, 20.0 * INCH, 31.5 * INCH, 18.0 * INCH
     root = bpy.data.objects.new(name, None)
     col.objects.link(root)
-    add_box(name + "_Seat", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, seat_h - 0.04, seat_h, mats["coral_chair"], col, parent=root)
-    add_box(name + "_Back", -w * 0.48, w * 0.48, -d * 0.5, -d * 0.5 + 0.05, seat_h, h, mats["coral_chair"], col, parent=root)
+    add_box(name + "_Seat", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, seat_h - 0.045, seat_h, mats["coral_chair"], col, parent=root, bevel=0.012)
+    add_box(name + "_Back", -w * 0.48, w * 0.48, -d * 0.5, -d * 0.5 + 0.055, seat_h, h, mats["coral_chair"], col, parent=root, bevel=0.012)
     for lx in (-w * 0.42, w * 0.42):
         for ly in (-d * 0.42, d * 0.42):
-            add_cylinder(f"{name}_Leg_{lx:.2f}_{ly:.2f}", lx, ly, 0.0, 0.015, seat_h - 0.04, 12, mats["coral_chair"], col, parent=root)
+            add_cylinder(f"{name}_Leg_{lx:.2f}_{ly:.2f}", lx, ly, 0.0, 0.015, seat_h - 0.04, 14, mats["metal_frame"], col, parent=root)
     return root
 
 
@@ -708,17 +912,16 @@ def build_sofa_asset(name, mats, col):
     arm_h, seat_h, back_h = 23.5 * INCH, 17.5 * INCH, 29.0 * INCH
     root = bpy.data.objects.new(name, None)
     col.objects.link(root)
-    add_box(name + "_Base", -w * 0.5 + 0.14, w * 0.5 - 0.14, -d * 0.5 + 0.14, d * 0.5, 0.05, seat_h - 0.09, mats["charcoal_sofa"], col, parent=root)
-    # 3 distinct seat & back cushion modules for ultra-realistic overhead 3D appearance (no loose throw pillows)
+    add_box(name + "_Base", -w * 0.5 + 0.14, w * 0.5 - 0.14, -d * 0.5 + 0.14, d * 0.5, 0.05, seat_h - 0.09, mats["charcoal_sofa"], col, parent=root, bevel=0.010)
     seat_span = (w - 0.28) / 3.0
     for idx in range(3):
         cx0 = -w * 0.5 + 0.14 + idx * seat_span + 0.008
         cx1 = -w * 0.5 + 0.14 + (idx + 1) * seat_span - 0.008
-        add_box(f"{name}_SeatCushion_{idx+1}", cx0, cx1, -d * 0.5 + 0.17, d * 0.5 + 0.01, seat_h - 0.09, seat_h, mats["charcoal_sofa_cushion"], col, parent=root)
-        add_box(f"{name}_BackCushion_{idx+1}", cx0, cx1, -d * 0.5 + 0.14, -d * 0.5 + 0.26, seat_h, back_h - 0.02, mats["charcoal_sofa_cushion"], col, parent=root)
-    add_box(name + "_Back", -w * 0.5, w * 0.5, -d * 0.5, -d * 0.5 + 0.15, 0.05, back_h, mats["charcoal_sofa"], col, parent=root)
-    add_box(name + "_ArmL", -w * 0.5, -w * 0.5 + 0.14, -d * 0.5, d * 0.5, 0.05, arm_h, mats["charcoal_sofa"], col, parent=root)
-    add_box(name + "_ArmR", w * 0.5 - 0.14, w * 0.5, -d * 0.5, d * 0.5, 0.05, arm_h, mats["charcoal_sofa"], col, parent=root)
+        add_box(f"{name}_SeatCushion_{idx+1}", cx0, cx1, -d * 0.5 + 0.17, d * 0.5 + 0.01, seat_h - 0.09, seat_h, mats["charcoal_sofa_cushion"], col, parent=root, bevel=0.022)
+        add_box(f"{name}_BackCushion_{idx+1}", cx0, cx1, -d * 0.5 + 0.14, -d * 0.5 + 0.26, seat_h, back_h - 0.02, mats["charcoal_sofa_cushion"], col, parent=root, bevel=0.022)
+    add_box(name + "_Back", -w * 0.5, w * 0.5, -d * 0.5, -d * 0.5 + 0.15, 0.05, back_h, mats["charcoal_sofa"], col, parent=root, bevel=0.015)
+    add_box(name + "_ArmL", -w * 0.5, -w * 0.5 + 0.14, -d * 0.5, d * 0.5, 0.05, arm_h, mats["charcoal_sofa"], col, parent=root, bevel=0.015)
+    add_box(name + "_ArmR", w * 0.5 - 0.14, w * 0.5, -d * 0.5, d * 0.5, 0.05, arm_h, mats["charcoal_sofa"], col, parent=root, bevel=0.015)
     return root
 
 
@@ -726,9 +929,10 @@ def build_coffee_table_asset(name, mats, col):
     w, d, h = 33.75 * INCH, 21.75 * INCH, 18.0 * INCH
     root = bpy.data.objects.new(name, None)
     col.objects.link(root)
-    add_box(name + "_Top", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, h - 0.03, h, mats["furn_white"], col, parent=root)
-    add_box(name + "_FrameL", -w * 0.5, -w * 0.5 + 0.03, -d * 0.5, d * 0.5, 0.0, h - 0.03, mats["metal_frame"], col, parent=root)
-    add_box(name + "_FrameR", w * 0.5 - 0.03, w * 0.5, -d * 0.5, d * 0.5, 0.0, h - 0.03, mats["metal_frame"], col, parent=root)
+    add_box(name + "_EdgeBand", -w * 0.5 - 0.006, w * 0.5 + 0.006, -d * 0.5 - 0.006, d * 0.5 + 0.006, h - 0.034, h - 0.004, mats["furn_trim"], col, parent=root, bevel=0.006)
+    add_box(name + "_Top", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, h - 0.03, h, mats["furn_white"], col, parent=root, bevel=0.008)
+    add_box(name + "_FrameL", -w * 0.5, -w * 0.5 + 0.03, -d * 0.5, d * 0.5, 0.0, h - 0.03, mats["metal_frame"], col, parent=root, bevel=0.004)
+    add_box(name + "_FrameR", w * 0.5 - 0.03, w * 0.5, -d * 0.5, d * 0.5, 0.0, h - 0.03, mats["metal_frame"], col, parent=root, bevel=0.004)
     return root
 
 
@@ -736,11 +940,12 @@ def build_media_stand_asset(name, mats, col):
     w, d, h = 59.5 * INCH, 17.75 * INCH, 20.5 * INCH
     root = bpy.data.objects.new(name, None)
     col.objects.link(root)
-    add_box(name + "_TopShelf", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, h - 0.03, h, mats["furn_white"], col, parent=root)
-    add_box(name + "_LowShelf", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, 0.14, 0.17, mats["metal_frame"], col, parent=root)
+    add_box(name + "_EdgeBand", -w * 0.5 - 0.006, w * 0.5 + 0.006, -d * 0.5 - 0.006, d * 0.5 + 0.006, h - 0.034, h - 0.004, mats["furn_trim"], col, parent=root, bevel=0.006)
+    add_box(name + "_TopShelf", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, h - 0.03, h, mats["furn_white"], col, parent=root, bevel=0.008)
+    add_box(name + "_LowShelf", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, 0.14, 0.17, mats["metal_frame"], col, parent=root, bevel=0.004)
     for lx in (-w * 0.46, w * 0.46):
         for ly in (-d * 0.42, d * 0.42):
-            add_cylinder(f"{name}_Post_{lx:.2f}_{ly:.2f}", lx, ly, 0.0, 0.02, h - 0.03, 12, mats["metal_frame"], col, parent=root)
+            add_cylinder(f"{name}_Post_{lx:.2f}_{ly:.2f}", lx, ly, 0.0, 0.02, h - 0.03, 14, mats["metal_frame"], col, parent=root)
     return root
 
 
@@ -748,10 +953,11 @@ def build_dining_table_asset(name, mats, col):
     w, d, h = 48.5 * INCH, 30.0 * INCH, 30.0 * INCH
     root = bpy.data.objects.new(name, None)
     col.objects.link(root)
-    add_box(name + "_Top", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, h - 0.035, h, mats["furn_white"], col, parent=root)
+    add_box(name + "_EdgeBand", -w * 0.5 - 0.006, w * 0.5 + 0.006, -d * 0.5 - 0.006, d * 0.5 + 0.006, h - 0.038, h - 0.005, mats["furn_trim"], col, parent=root, bevel=0.006)
+    add_box(name + "_Top", -w * 0.5, w * 0.5, -d * 0.5, d * 0.5, h - 0.035, h, mats["furn_white"], col, parent=root, bevel=0.008)
     for lx in (-w * 0.45, w * 0.45):
         for ly in (-d * 0.42, d * 0.42):
-            add_cylinder(f"{name}_Leg_{lx:.2f}_{ly:.2f}", lx, ly, 0.0, 0.022, h - 0.035, 12, mats["metal_frame"], col, parent=root)
+            add_cylinder(f"{name}_Leg_{lx:.2f}_{ly:.2f}", lx, ly, 0.0, 0.022, h - 0.035, 14, mats["metal_frame"], col, parent=root)
     return root
 
 
@@ -842,33 +1048,54 @@ def aim_camera_at(cam_obj, target):
 def setup_cameras_and_lighting(col):
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
-    scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "None"
-    scene.view_settings.exposure = -0.18
-    scene.view_settings.gamma = 0.96
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Punchy"
+    scene.view_settings.exposure = 0.32
+    scene.view_settings.gamma = 1.0
+
+    # EEVEE Next Raytracing + Fast GI + High-Sample TAA for zero pixelation & soft ambient contact depth
+    scene.eevee.taa_render_samples = 64
+    scene.eevee.use_raytracing = True
+    scene.eevee.use_fast_gi = True
+    scene.eevee.fast_gi_quality = 1.0
+    scene.eevee.fast_gi_ray_count = 4
+    scene.eevee.fast_gi_step_count = 12
+    scene.eevee.fast_gi_distance = 1.6
+    scene.eevee.use_shadows = True
+    scene.eevee.shadow_ray_count = 4
+    scene.eevee.shadow_step_count = 12
+    scene.eevee.shadow_resolution_scale = 1.0
 
     world = bpy.data.worlds.new("Sand1101_World")
     scene.world = world
     bg = world.node_tree.nodes.get("Background")
     if bg:
-        bg.inputs["Color"].default_value = (0.95, 0.94, 0.92, 1.0)
-        bg.inputs["Strength"].default_value = 0.85
+        bg.inputs["Color"].default_value = (0.94, 0.93, 0.92, 1.0)
+        bg.inputs["Strength"].default_value = 0.72
 
-    # 100% Shadowless Bright Studio Lighting (Top Sun + 4 Directional Area Fill Lights)
+    # Soft Overhead Studio Softbox (gentle ambient contact shadows, NO harsh wall shadows) + Perimeter Fill
     sun_data = bpy.data.lights.new("Sun_Main_Shadowless", type="SUN")
-    sun_data.energy = 1.45
+    sun_data.energy = 0.75
     sun_data.use_shadow = False
     sun_obj = bpy.data.objects.new("Sun_Main_Shadowless", sun_data)
     sun_obj.location = (4.7, 6.2, 16.0)
-    sun_obj.rotation_euler = (math.radians(6), math.radians(-4), 0.0)
+    sun_obj.rotation_euler = (math.radians(4), math.radians(-3), 0.0)
     col.objects.link(sun_obj)
 
+    top_data = bpy.data.lights.new("Area_Fill_Top_Softbox", type="AREA")
+    top_data.energy = 680.0
+    top_data.size = 18.0
+    top_data.use_shadow = True
+    top_obj = bpy.data.objects.new("Area_Fill_Top_Softbox", top_data)
+    top_obj.location = (4.7, 6.2, 12.5)
+    aim_camera_at(top_obj, (4.7, 6.2, 0.0))
+    col.objects.link(top_obj)
+
     fill_specs = [
-        ("Area_Fill_Top_Shadowless", (4.7, 6.2, 10.5), (4.7, 6.2, 0.0), 220.0, 16.0),
-        ("Area_Fill_South_Shadowless", (4.7, -3.5, 6.5), (4.7, 6.2, 0.8), 135.0, 12.0),
-        ("Area_Fill_North_Shadowless", (4.7, 16.0, 6.5), (4.7, 6.2, 0.8), 135.0, 12.0),
-        ("Area_Fill_East_Shadowless", (13.5, 6.2, 6.5), (4.7, 6.2, 0.8), 165.0, 12.0),
-        ("Area_Fill_West_Shadowless", (-4.5, 6.2, 6.5), (4.7, 6.2, 0.8), 95.0, 12.0),
+        ("Area_Fill_South_Shadowless", (4.7, -3.5, 6.5), (4.7, 6.2, 0.8), 150.0, 12.0),
+        ("Area_Fill_North_Shadowless", (4.7, 16.0, 6.5), (4.7, 6.2, 0.8), 150.0, 12.0),
+        ("Area_Fill_East_Shadowless", (13.5, 6.2, 6.5), (4.7, 6.2, 0.8), 175.0, 12.0),
+        ("Area_Fill_West_Shadowless", (-4.5, 6.2, 6.5), (4.7, 6.2, 0.8), 145.0, 12.0),
     ]
     for lname, loc, tgt, energy, size in fill_specs:
         ad = bpy.data.lights.new(lname, type="AREA")
@@ -880,12 +1107,13 @@ def setup_cameras_and_lighting(col):
         aim_camera_at(ao, tgt)
         col.objects.link(ao)
 
-    # Primary Ultra-Realistic Overhead 3D Perspective Camera (Single Overhead View w/ Subtle 3D Depth)
+    # Primary Ultra-HD Overhead 3D Perspective Camera (Single Overhead View w/ Subtle 3D Depth)
     cam_overhead3d_data = bpy.data.cameras.new("Cam_Overhead_3D_Realistic")
     cam_overhead3d_data.type = "PERSP"
+    cam_overhead3d_data.sensor_fit = "HORIZONTAL"
     cam_overhead3d_data.lens = 46.0
     cam_overhead3d = bpy.data.objects.new("Cam_Overhead_3D_Realistic", cam_overhead3d_data)
-    cam_overhead3d.location = (4.65, 6.23, 18.8)
+    cam_overhead3d.location = (4.65, 6.23, 18.2)
     cam_overhead3d.rotation_euler = (0.0, 0.0, 0.0)
     col.objects.link(cam_overhead3d)
 
@@ -958,7 +1186,7 @@ def write_clean_2d_dxf(dxf_path):
     bpy.context.view_layer.update()
 
     for obj in bpy.data.objects:
-        if obj.type != "MESH" or obj.name.endswith("_Cap") or "_Arc" in obj.name or obj.name.startswith("Floor_"):
+        if obj.type != "MESH" or obj.name.endswith("_Cap") or "_Arc" in obj.name or obj.name.startswith(("Floor_", "Studio_Backdrop")):
             continue
         mat = obj.matrix_world
         xs = [(mat @ v.co).x for v in obj.data.vertices]
@@ -1016,16 +1244,16 @@ def render_png_and_jpg(cam_obj, frame, res_x, res_y, base_path_no_ext):
 
 
 def write_rich_color_spec_txt(spec_path):
-    text = """SAND 1101 — ULTRA-REALISTIC RICH COLOR 3D FLOOR PLAN & ENTRYWAY SPECIFICATION
+    text = """SAND 1101 — ULTRA-HD FINAL PRODUCT REFERENCE 3D FLOOR PLAN SPECIFICATION
 ===========================================================================
-1. Beds: Rich dark blue SCAD mattress surfaces restored in all four bedrooms (Rooms C, D, E, F) with clean white frames and zero bedding or pillows.
-2. Kitchen: Zero blue/teal circular objects on or over the countertop; clean salt-and-pepper granite, double stainless steel sink, white 24" dishwasher, white cabinetry, 30" 4-burner electric stove/oven, and 30" over-range microwave + upper cabinet.
-3. Suite Entrance (1-101): Proper protruding East entry hallway (x = 7.796m .. 9.396m, y = 7.6485m .. 8.820m) leading straight into the apartment along the kitchen counter walkway; Bathrooms A & B sit cleanly North (y >= 8.820m) and do NOT block the entry approach.
-4. Style & Render Standard (Room 1101 & All Future Suites):
-   - One overhead view with a realistic 3D appearance (Cam_Overhead_3D_Realistic, PERSP 46mm).
-   - Bright, clean, 100% shadowless multi-angle studio lighting (no wall or furniture cast shadows).
-   - Rich true color saturation exported as both 96%-quality RGB .JPG and lossless .PNG plus separate .blend files (Sand_1101_UltraRealistic_RichColor.blend, Sand_1101_Colored_Textured.blend, Sand_1101_Master.blend).
-   - Accurate room proportions, gray-oak LVP planks, dark blue mattresses, coral red chairs, charcoal sofa (no bedding, laptops, TVs, or unnecessary text labels).
+1. Beds: Deep naval dark-blue beveled SCAD mattress surfaces restored in all four bedrooms (Rooms C, D, E, F) with crisp white/trim frames and zero bedding or pillows.
+2. Kitchen: Zero blue/teal circular objects on or over the countertop; clean salt-and-pepper granite, double stainless steel sink with 3D faucet arm, white 24" dishwasher, white cabinetry, 30" 4-burner electric stove/oven, and 30" over-range microwave + upper cabinet.
+3. Suite Entrance (1-101): Proper protruding East entry hallway (x = 7.796m .. 9.396m, y = 7.6485m .. 8.820m) leading straight into the apartment along the kitchen counter walkway; Bathrooms A & B sit cleanly North (y >= 8.820m) with recessed porcelain sinks, sculpted walk-in showers, and sculpted toilets.
+4. Style & Render Standard (Room 1101 & All Future Victory Village Suites):
+   - Ultra-HD 2800x3360 primary overhead 3D view (Cam_Overhead_3D_Realistic, PERSP 46mm, sensor_fit=HORIZONTAL) with 64-sample TAA.
+   - Blender 5.3.0 EEVEE Next Raytracing + Fast GI (quality=1.0) + soft 18m overhead studio softbox + perimeter fill lights (soft ambient grounding without harsh wall cast shadows).
+   - AgX + AgX - Punchy color management for rich walnut-oak wide planks, stone-taupe bath floors, crisp white cutaway wall top caps, cream interior walls, beveled 3D furniture, no 2D door-swing floor arcs, and UnsharpMask clarity.
+   - Exported as 96%-quality 4:4:4 JFIF .JPG and lossless .PNG plus .blend files (Sand_1101_UltraRealistic_RichColor.blend, Sand_1101_Colored_Textured.blend, Sand_1101_Master.blend, Sand_1101_Masterv2.blend).
 """
     with open(spec_path, "w", encoding="utf-8") as f:
         f.write(text)
@@ -1065,16 +1293,16 @@ def main():
         shutil.copy2(p_poly_src, p_poly_dst)
 
     render_jobs = [
-        ("1101", cams["overhead_3d"], 2, 2000, 2400),
-        ("Sand_1101_UltraRealistic_Overhead_3D", cams["overhead_3d"], 2, 2000, 2400),
-        ("Sand_1101_Ortho_2D", cams["ortho"], 2, 1600, 1920),
-        ("Sand_1101_TopDown_Before", cams["overhead_3d"], 1, 1600, 1920),
-        ("Sand_1101_Dollhouse_3D", cams["dollhouse"], 2, 1800, 1350),
-        ("Sand_1101_Closeup_BathA_Kitchen_Fix", cams["closeup_fix"], 2, 1600, 1100),
-        ("Sand_1101_Eye_Living_Kitchen", cams["Cam_Eye_Living_Kitchen"], 2, 1280, 960),
-        ("Sand_1101_Eye_Kitchen_Stove_Microwave", cams["Cam_Eye_Kitchen_Stove_View"], 2, 1280, 960),
-        ("Sand_1101_Eye_Entry_1101", cams["Cam_Eye_Entry_1101"], 2, 1280, 960),
-        ("Sand_1101_Eye_Room_F", cams["Cam_Eye_Room_F"], 2, 1280, 960),
+        ("1101", cams["overhead_3d"], 2, 2800, 3360),
+        ("Sand_1101_UltraRealistic_Overhead_3D", cams["overhead_3d"], 2, 2800, 3360),
+        ("Sand_1101_Ortho_2D", cams["ortho"], 2, 2000, 2400),
+        ("Sand_1101_TopDown_Before", cams["overhead_3d"], 1, 2000, 2400),
+        ("Sand_1101_Dollhouse_3D", cams["dollhouse"], 2, 2200, 1650),
+        ("Sand_1101_Closeup_BathA_Kitchen_Fix", cams["closeup_fix"], 2, 2200, 1650),
+        ("Sand_1101_Eye_Living_Kitchen", cams["Cam_Eye_Living_Kitchen"], 2, 1600, 1200),
+        ("Sand_1101_Eye_Kitchen_Stove_Microwave", cams["Cam_Eye_Kitchen_Stove_View"], 2, 1600, 1200),
+        ("Sand_1101_Eye_Entry_1101", cams["Cam_Eye_Entry_1101"], 2, 1600, 1200),
+        ("Sand_1101_Eye_Room_F", cams["Cam_Eye_Room_F"], 2, 1600, 1200),
     ]
 
     exported_files = []
@@ -1082,9 +1310,16 @@ def main():
         p_png, p_jpg = render_png_and_jpg(cam, frame, rx, ry, os.path.join(REPO_RENDERS, base_name))
         exported_files.extend([base_name + ".png", base_name + ".jpg"])
 
-    # Save 1st .blend: Master Architectural Model
-    scene.camera = cams["ortho"]
+    # Reset active camera, Ultra-HD resolution, and lossless PNG settings before saving .blend files
+    scene.camera = cams["overhead_3d"]
     scene.frame_set(2)
+    scene.render.resolution_x = 2800
+    scene.render.resolution_y = 3360
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+
+    # Save 1st .blend: Master Architectural Model
     blend_master_out = os.path.join(ICLOUD_OUT, "Sand_1101_Master.blend")
     blend_master_root = os.path.join(ICLOUD_ROOT, "Sand_1101_Master.blend")
     set_viewport_shading_mode("SOLID")
@@ -1092,8 +1327,6 @@ def main():
     shutil.copy2(blend_master_out, blend_master_root)
 
     # Save 2nd .blend: Fully Colored & Textured Model (Overhead 3D Perspective Default)
-    scene.camera = cams["overhead_3d"]
-    scene.frame_set(2)
     set_viewport_shading_mode("MATERIAL")
     blend_colored_out = os.path.join(ICLOUD_OUT, "Sand_1101_Colored_Textured.blend")
     blend_colored_root = os.path.join(ICLOUD_ROOT, "Sand_1101_Colored_Textured.blend")

@@ -177,12 +177,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {previewMode === 'blender_ortho' && hasVerified1101Renders && (
           <div className="w-full max-w-[680px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/1101.jpg?v=4"
-              alt="Sand 1101 Ultra-Realistic Rich Color Overhead 3D Floor Plan"
-              className="w-full max-w-[540px] h-auto rounded-lg border border-[#cfc9be]"
+              src="/renders/sand-1101/1101.jpg?v=5"
+              alt="Sand 1101 Ultra-HD Rich Color Overhead 3D Floor Plan"
+              className="w-full max-w-[560px] h-auto rounded-lg border border-[#cfc9be]"
             />
             <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Ultra-Realistic Rich Color Overhead 3D Floor Plan — Shadowless Bright Lighting, Dark Blue Bare Mattresses, Clear Countertop, &amp; Proper East Entry Hallway Before Bath B
+              Ultra-HD (2800×3360) AgX Punchy + EEVEE Next Raytraced GI/AO — Wide-Plank Walnut-Oak Flooring, White Cutaway Wall Caps, Naval-Blue Bare Mattresses, &amp; Proper East Entry Hallway
             </p>
           </div>
         )}
@@ -190,12 +190,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {previewMode === 'blender_closeup_fix' && hasVerified1101Renders && (
           <div className="w-full max-w-[740px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/Sand_1101_Closeup_BathA_Kitchen_Fix.jpg?v=4"
+              src="/renders/sand-1101/Sand_1101_Closeup_BathA_Kitchen_Fix.jpg?v=5"
               alt="Sand 1101 Corrected Entryway Hallway, Bathroom A/B and Single-Row Kitchen"
               className="w-full h-auto rounded-lg border border-[#cfc9be]"
             />
             <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Verified Correction: East Entry Hallway (1-101) Leads Straight Past the Stove/Kitchen Peninsula &amp; Before Bath B + Clean Bath A Wet Room
+              Verified Correction: East Entry Hallway (1-101) Leads Straight Past the Stove/Kitchen Peninsula &amp; Before Bath B + Recessed Bathroom A/B Sinks &amp; Showers
             </p>
           </div>
         )}
@@ -203,12 +203,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {previewMode === 'blender_dollhouse' && hasVerified1101Renders && (
           <div className="w-full max-w-[680px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/Sand_1101_Dollhouse_3D.jpg?v=4"
+              src="/renders/sand-1101/Sand_1101_Dollhouse_3D.jpg?v=5"
               alt="Sand 1101 Blender 3D Dollhouse Cutaway"
               className="w-full h-auto rounded-lg border border-[#cfc9be]"
             />
             <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Blender 5.3.0 Rich Color 3D Cutaway Dollhouse Perspective — Dark Blue Mattresses, Proper Entry Hallway, &amp; Clean Bath A/B
+              Blender 5.3.0 AgX Punchy 3D Cutaway Dollhouse Perspective — Naval-Blue Mattresses, Proper Entry Hallway, &amp; Recessed Bath A/B
             </p>
           </div>
         )}
@@ -217,7 +217,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           <div className="w-full max-w-[820px] grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="flex flex-col items-center">
               <img
-                src="/renders/sand-1101/Sand_1101_Eye_Entry_1101.jpg?v=4"
+                src="/renders/sand-1101/Sand_1101_Eye_Entry_1101.jpg?v=5"
                 alt="Sand 1101 Eye-Level Front Entry Hallway 1-101 View"
                 className="w-full h-auto rounded-lg border border-[#cfc9be]"
               />
@@ -227,7 +227,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
             </div>
             <div className="flex flex-col items-center">
               <img
-                src="/renders/sand-1101/Sand_1101_Eye_Kitchen_Stove_Microwave.jpg?v=4"
+                src="/renders/sand-1101/Sand_1101_Eye_Kitchen_Stove_Microwave.jpg?v=5"
                 alt="Sand 1101 Eye-Level Single-Row Kitchen with Stove and Microwave"
                 className="w-full h-auto rounded-lg border border-[#cfc9be]"
               />
@@ -237,7 +237,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
             </div>
             <div className="flex flex-col items-center">
               <img
-                src="/renders/sand-1101/Sand_1101_Eye_Living_Kitchen.jpg?v=4"
+                src="/renders/sand-1101/Sand_1101_Eye_Living_Kitchen.jpg?v=5"
                 alt="Sand 1101 Eye-Level Living Room"
                 className="w-full h-auto rounded-lg border border-[#cfc9be]"
               />
@@ -247,12 +247,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
             </div>
             <div className="flex flex-col items-center">
               <img
-                src="/renders/sand-1101/Sand_1101_Eye_Room_F.jpg?v=4"
+                src="/renders/sand-1101/Sand_1101_Eye_Room_F.jpg?v=5"
                 alt="Sand 1101 Eye-Level Bedroom F"
                 className="w-full h-auto rounded-lg border border-[#cfc9be]"
               />
               <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
-                Room F Standard: Full Bed + Bare Dark-Blue Mattress, Desk + Coral Chair
+                Room F Standard: Full Bed + Bare Naval-Blue Mattress, Beveled Desk + Coral Chair
               </span>
             </div>
           </div>
@@ -274,12 +274,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {previewMode === 'comparison_sheet' && hasVerified1101Renders && (
           <div className="w-full max-w-[820px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/Sand_1101_Comparison_Sheet.jpg?v=4"
+              src="/renders/sand-1101/Sand_1101_Comparison_Sheet.jpg?v=5"
               alt="Sand 1101 4-Panel Comparison Sheet"
               className="w-full h-auto rounded-lg border border-[#cfc9be]"
             />
             <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Cross-Check Verification: Polycam Scan vs Frame 1 (Before) vs Overhead 3D Rich Color (After Clean) vs 3D Dollhouse
+              Cross-Check Verification: Polycam Scan vs Frame 1 (Before) vs Ultra-HD Overhead 3D (After Clean) vs 3D Dollhouse
             </p>
           </div>
         )}
@@ -861,28 +861,28 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           {hasVerified1101Renders ? (
             <div className="flex flex-wrap items-center gap-1.5">
               <a
-                href="/renders/sand-1101/1101.jpg?v=4"
+                href="/renders/sand-1101/1101.jpg?v=5"
                 download="1101.jpg"
                 className="px-2 py-0.5 rounded bg-[#18181b] text-[#f59e0b] hover:bg-[#27272a] font-semibold"
               >
-                ↓ 1101.jpg (Rich Color JPEG)
+                ↓ 1101.jpg (Ultra-HD JPEG)
               </a>
               <a
-                href="/renders/sand-1101/1101.png?v=4"
+                href="/renders/sand-1101/1101.png?v=5"
                 download="1101.png"
                 className="px-2 py-0.5 rounded bg-[#18181b] text-[#38bdf8] hover:bg-[#27272a]"
               >
-                ↓ 1101.png (Lossless PNG)
+                ↓ 1101.png (2800×3360 PNG)
               </a>
               <a
-                href="/renders/sand-1101/Sand_1101_Clean.glb?v=4"
+                href="/renders/sand-1101/Sand_1101_Clean.glb?v=5"
                 download="Sand_1101_Clean.glb"
                 className="px-2 py-0.5 rounded bg-[#18181b] text-[#ededed] hover:bg-[#27272a]"
               >
                 ↓ .GLB 3D
               </a>
               <a
-                href="/renders/sand-1101/Sand_1101_2D_Blueprint.dxf?v=4"
+                href="/renders/sand-1101/Sand_1101_2D_Blueprint.dxf?v=5"
                 download="Sand_1101_2D_Blueprint.dxf"
                 className="px-2 py-0.5 rounded bg-[#18181b] text-[#ededed] hover:bg-[#27272a]"
               >

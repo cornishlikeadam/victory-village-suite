@@ -552,7 +552,7 @@ export function getSuiteFurnitureManifest(room: RoomRecord): SuiteFurnitureManif
 }
 
 /**
- * 7. Per-Suite 3D Generation Prompt Builder (Placeholders for Unrendered Units)
+ * 7. Per-Suite 3D Generation Prompt Builder (Placeholders for Unrendered Units & Clean Style Guide)
  */
 export function buildSuite3DPrompt(room: RoomRecord): string {
   const manifest = getSuiteFurnitureManifest(room);
@@ -562,9 +562,10 @@ export function buildSuite3DPrompt(room: RoomRecord): string {
     .join(', ');
 
   return [
-    `Generate a clean shadowless 2D Overhead Orthographic Plan + 3D Cutaway Dollhouse Model for ${room.building.toUpperCase()} Room ${room.roomNumber} (${room.archetype}).`,
+    `Render a clean, ultra-realistic rich-color 3D floor plan image (.JPG + .PNG) and separate Blender (.blend) scene for ${room.building.toUpperCase()} Room ${room.roomNumber} (${room.archetype}).`,
     `Sub-rooms & dimensions: ${subList}. Total area ~${blenderSpecs.totalAreaSqFt} sq ft (${blenderSpecs.totalAreaSqM} m²), ceiling ${room.ceilingHeightFt}'${room.ceilingHeightIn}".`,
-    `SCADhome Standard Furniture (${manifest.totalMovablePieces} movable pieces total): ${manifest.bedTypeSummary}, ${manifest.quickSummaryCounts.dressers} dressers, ${manifest.quickSummaryCounts.desks} white desks (48"×24"), ${manifest.quickSummaryCounts.chairs} chairs, ${room.hasCouch ? '1 charcoal sofa + coffee table + rolling media stand (NO TV)' : 'NO sofa (compact layout)'}.`,
-    `Orientation: ${room.isMirroredHorizontally ? 'Horizontally Mirrored Floorplate' : 'Standard Orientation'} | Bath variant: ${room.bathType}. Strip all student clothes, personal clutter, bedding pillows, and pendant light dots over counters. Render bare blue mattresses cleanly on gray-oak LVP flooring.`,
+    `Furniture included (${manifest.totalMovablePieces} movable pieces): ${manifest.bedTypeSummary} (restore dark-blue bare mattresses cleanly), ${manifest.quickSummaryCounts.dressers} dressers, ${manifest.quickSummaryCounts.desks} white desks (48"×24"), ${manifest.quickSummaryCounts.chairs} chairs, ${room.hasCouch ? '1 charcoal sofa + coffee table + rolling media stand' : 'NO sofa (compact layout)'}.`,
+    `Style & Layout Rules: (1) One overhead view with a realistic 3D appearance. (2) Keep lighting bright and clean; avoid all wall/furniture shadows. (3) Clear kitchen countertop (granite, sink, stove, cabinetry ONLY — zero blue/teal circular objects). (4) Proper entry hallway leading straight into the unit alongside the kitchen counter walkway, with bathrooms never visually blocking the entrance approach. (5) Match actual gray-oak LVP flooring and rich saturated finishes — NO bedding, laptops, TVs, unnecessary labels, or decorative clutter.`,
+    `Orientation: ${room.isMirroredHorizontally ? 'Horizontally Mirrored Floorplate' : 'Standard Orientation'} | Bath variant: ${room.bathType}.`,
   ].join('\n');
 }

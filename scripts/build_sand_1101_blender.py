@@ -63,6 +63,7 @@ X_SPINE_W = X_WEST_IN + BED_ROOM_W                      # 3.884
 X_SPINE_E = X_SPINE_W + WALL_INT_T                      # 4.011
 X_EAST_IN = X_SPINE_E + RIGHT_WING_W                    # 7.796
 X_EAST_OUTER = X_EAST_IN + WALL_EXT_T                   # 7.946
+X_HALL_END = X_EAST_OUTER + 1.45                        # 9.396 (Proper protruding 1-101 East Entry Hallway)
 
 # Stacked Left Wing Bedrooms (South -> North: C, D, E, F)
 Y_SOUTH_OUTER = 0.0
@@ -78,14 +79,14 @@ YF_0 = YE_1 + WALL_INT_T                                # 9.369
 YF_1 = YF_0 + BED_ROOM_L                                # 12.315
 Y_NORTH_OUTER = YF_1 + WALL_EXT_T                       # 12.465
 
-# Right Wing Kitchen + Front Entry Walkway (1-101) + Bathrooms A & B
+# Right Wing Kitchen + Proper East Entry Hallway (1-101) + Bathrooms A & B
 Y_FRIDGE_WING = 4.950
 Y_KITCHEN_FRONT = 6.950
 CTR_DEPTH = 27.5 * INCH                                 # 0.6985 m
 Y_KITCHEN_BACK = Y_KITCHEN_FRONT + CTR_DEPTH            # 7.6485 m
-Y_ENTRY_DOOR_S = Y_KITCHEN_BACK + WALL_INT_T + 0.030    # 7.8055 m (just North of Stove backing wall)
-Y_ENTRY_DOOR_N = Y_ENTRY_DOOR_S + DOOR_ENTRY_W          # 8.7199 m (just South of Bathrooms wall)
-Y_BATH_SOUTH = 8.800
+Y_ENTRY_S = Y_KITCHEN_BACK                              # 7.6485 m (Aligned with Kitchen Counter Walkway)
+Y_ENTRY_N = 8.820                                       # 8.820 m (South wall of Bathrooms A & B)
+Y_BATH_SOUTH = Y_ENTRY_N                                # 8.820 m
 Y_BATH_WET_DIV = 10.500
 
 # Bathroom A (85" W) + Dividing Wall (5") + Bathroom B (59" W) = 149" Right Wing!
@@ -155,9 +156,9 @@ def make_wood_lvp_mat(name="Mat_GrayOak_LVP"):
     brick.inputs["Scale"].default_value = 3.5
     brick.inputs["Mortar Size"].default_value = 0.014
     brick.inputs["Mortar Smooth"].default_value = 0.1
-    brick.inputs["Color1"].default_value = (0.33, 0.29, 0.245, 1.0)
-    brick.inputs["Color2"].default_value = (0.26, 0.225, 0.19, 1.0)
-    brick.inputs["Mortar"].default_value = (0.16, 0.14, 0.12, 1.0)
+    brick.inputs["Color1"].default_value = (0.38, 0.31, 0.25, 1.0)
+    brick.inputs["Color2"].default_value = (0.29, 0.23, 0.185, 1.0)
+    brick.inputs["Mortar"].default_value = (0.14, 0.11, 0.09, 1.0)
 
     links.new(tex_coord.outputs["Object"], mapping.inputs["Vector"])
     links.new(mapping.outputs["Vector"], brick.inputs["Vector"])
@@ -248,31 +249,32 @@ def make_marble_vein_mat(name="Mat_Cultured_Marble"):
 
 def create_materials():
     return {
-        "wall_body": make_mat("Mat_Wall_Eggshell", (0.93, 0.91, 0.87, 1.0), roughness=0.86),
-        "wall_cap": make_mat("Mat_Wall_Cap_Charcoal", (0.12, 0.14, 0.18, 1.0), roughness=0.92),
+        "wall_body": make_mat("Mat_Wall_Eggshell", (0.94, 0.92, 0.88, 1.0), roughness=0.84),
+        "wall_cap": make_mat("Mat_Wall_Cap_Charcoal", (0.13, 0.15, 0.19, 1.0), roughness=0.90),
         "floor_wood": make_wood_lvp_mat(),
         "floor_bath_wood": make_wood_lvp_mat("Mat_Bath_GrayOak_LVP"),  # Verified: Sand 1101 uses LVP in Baths!
         "subway_tile": make_subway_tile_mat(),
-        "window_glass": make_mat("Mat_Window_Glass", (0.48, 0.75, 0.91, 1.0), roughness=0.18),
-        "window_frame": make_mat("Mat_Window_Frame", (0.84, 0.85, 0.86, 1.0), roughness=0.45),
-        "door_leaf": make_mat("Mat_Door_White", (0.97, 0.97, 0.96, 1.0), roughness=0.48),
-        "swing_arc": make_mat("Mat_Door_Swing_Arc", (0.86, 0.86, 0.86, 1.0), roughness=0.8),
-        "furn_white": make_mat("Mat_Furniture_White", (0.96, 0.96, 0.95, 1.0), roughness=0.44),
-        "cabinet_seam": make_mat("Mat_Cabinet_Seam", (0.72, 0.73, 0.75, 1.0), roughness=0.5),
-        "metal_frame": make_mat("Mat_White_Metal", (0.78, 0.80, 0.83, 1.0), roughness=0.35, metallic=0.25),
-        "navy_mattress": make_mat("Mat_Navy_Mattress", (0.12, 0.36, 0.78, 1.0), roughness=0.75),
-        "charcoal_sofa": make_mat("Mat_Charcoal_Sofa", (0.09, 0.10, 0.12, 1.0), roughness=0.9),
-        "coral_chair": make_mat("Mat_Coral_Chair", (0.80, 0.16, 0.08, 1.0), roughness=0.42),
+        "window_glass": make_mat("Mat_Window_Glass", (0.44, 0.76, 0.94, 1.0), roughness=0.14),
+        "window_frame": make_mat("Mat_Window_Frame", (0.86, 0.87, 0.88, 1.0), roughness=0.40),
+        "door_leaf": make_mat("Mat_Door_White", (0.97, 0.97, 0.96, 1.0), roughness=0.44),
+        "swing_arc": make_mat("Mat_Door_Swing_Arc", (0.88, 0.88, 0.88, 1.0), roughness=0.78),
+        "furn_white": make_mat("Mat_Furniture_White", (0.97, 0.97, 0.96, 1.0), roughness=0.40),
+        "cabinet_seam": make_mat("Mat_Cabinet_Seam", (0.70, 0.72, 0.75, 1.0), roughness=0.46),
+        "metal_frame": make_mat("Mat_White_Metal", (0.80, 0.82, 0.85, 1.0), roughness=0.32, metallic=0.25),
+        "navy_mattress": make_mat("Mat_Navy_Mattress", (0.055, 0.165, 0.44, 1.0), roughness=0.65),
+        "mattress_piping": make_mat("Mat_Navy_Mattress_Trim", (0.035, 0.11, 0.32, 1.0), roughness=0.58),
+        "charcoal_sofa": make_mat("Mat_Charcoal_Sofa", (0.11, 0.125, 0.15, 1.0), roughness=0.84),
+        "charcoal_sofa_cushion": make_mat("Mat_Charcoal_Sofa_Cushion", (0.15, 0.165, 0.195, 1.0), roughness=0.82),
+        "coral_chair": make_mat("Mat_Coral_Chair", (0.86, 0.17, 0.08, 1.0), roughness=0.36),
         "granite": make_granite_mat(),
-        "stainless": make_mat("Mat_Brushed_Stainless", (0.68, 0.71, 0.75, 1.0), roughness=0.24, metallic=0.85),
-        "stove_dark": make_mat("Mat_Appliance_BlackGlass", (0.06, 0.06, 0.08, 1.0), roughness=0.18, metallic=0.2),
-        "appliance_white": make_mat("Mat_Appliance_White", (0.93, 0.94, 0.95, 1.0), roughness=0.26),
+        "stainless": make_mat("Mat_Brushed_Stainless", (0.72, 0.75, 0.79, 1.0), roughness=0.20, metallic=0.86),
+        "stove_dark": make_mat("Mat_Appliance_BlackGlass", (0.05, 0.05, 0.07, 1.0), roughness=0.14, metallic=0.2),
+        "appliance_white": make_mat("Mat_Appliance_White", (0.95, 0.96, 0.97, 1.0), roughness=0.22),
         "marble_vanity": make_marble_vein_mat(),
-        "porcelain": make_mat("Mat_Porcelain_White", (0.98, 0.98, 0.99, 1.0), roughness=0.16),
-        "shower_acrylic": make_mat("Mat_Shower_Fiberglass", (0.92, 0.92, 0.90, 1.0), roughness=0.28),
+        "porcelain": make_mat("Mat_Porcelain_White", (0.98, 0.98, 0.99, 1.0), roughness=0.14),
+        "shower_acrylic": make_mat("Mat_Shower_Fiberglass", (0.94, 0.94, 0.92, 1.0), roughness=0.24),
         "mirror_glass": make_mat("Mat_Mirror_Chrome", (0.78, 0.83, 0.87, 1.0), roughness=0.06, metallic=0.92),
-        "pendant_green": make_mat("Mat_Green_Pendant", (0.09, 0.46, 0.39, 1.0), roughness=0.35),
-        "wire_shelf": make_mat("Mat_Wire_Shelf", (0.85, 0.86, 0.88, 1.0), roughness=0.45, metallic=0.2),
+        "wire_shelf": make_mat("Mat_Wire_Shelf", (0.85, 0.86, 0.88, 1.0), roughness=0.42, metallic=0.2),
     }
 
 
@@ -406,10 +408,10 @@ def add_door_assembly(name, hinge_x, hinge_y, open_dir_x, open_dir_y, leaf_len, 
 # Architectural Shell (Corrected Bathroom A, Bathroom B & Kitchen Backing)
 # ---------------------------------------------------------------------------
 def build_architecture_shell(mats, col):
-    # Floors (Same photo-verified gray-oak LVP plank throughout Left Wing, Common, Walkway & Bathrooms)
+    # Floors (Same photo-verified gray-oak LVP plank throughout Left Wing, Common, Entry Hallway & Bathrooms)
     add_box("Floor_LeftWing_Wood", X_WEST_IN, X_SPINE_W, Y_SOUTH_IN, YF_1, -0.08, 0.0, mats["floor_wood"], col)
     add_box("Floor_Common_Kitchen_Wood", X_SPINE_E, X_EAST_IN, Y_SOUTH_IN, Y_BATH_SOUTH, -0.08, 0.0, mats["floor_wood"], col)
-    add_box("Floor_Entry_Threshold_Wood", X_EAST_IN, X_EAST_OUTER, Y_ENTRY_DOOR_S, Y_ENTRY_DOOR_N, -0.08, 0.0, mats["floor_wood"], col)
+    add_box("Floor_Hall_Entry_Wood", X_EAST_IN, X_HALL_END - WALL_EXT_T, Y_ENTRY_S, Y_ENTRY_N, -0.08, 0.0, mats["floor_wood"], col)
     add_box("Floor_Bath_A_Wood", X_SPINE_E, X_BATH_DIV, Y_BATH_SOUTH, YF_1, -0.08, 0.0, mats["floor_bath_wood"], col)
     add_box("Floor_Bath_B_Wood", X_BATH_B_W, X_EAST_IN, Y_BATH_SOUTH, YF_1, -0.08, 0.0, mats["floor_bath_wood"], col)
 
@@ -437,11 +439,18 @@ def build_architecture_shell(mats, col):
         cur_y = wy1
     add_wall_segment("Wall_West_Top", X_WEST_OUTER, X_WEST_IN, cur_y, Y_NORTH_OUTER, mats, col)
 
-    # East Exterior Wall with Direct 1-101 Suite Front Entry Doorway (aligned with Kitchen-to-Bathroom Walkway!)
-    add_wall_segment("Wall_East_Main_Lower", X_EAST_IN, X_EAST_OUTER, Y_SOUTH_OUTER, Y_ENTRY_DOOR_S, mats, col)
-    add_wall_segment("Wall_East_BathB_Upper", X_EAST_IN, X_EAST_OUTER, Y_ENTRY_DOOR_N, Y_NORTH_OUTER, mats, col)
-    # 1-101 Front Entry Door swings inward (West) along the South Kitchen/Stove backing wall
-    add_door_assembly("Door_Front_Entry", X_EAST_IN, Y_ENTRY_DOOR_S, 0, 1, DOOR_ENTRY_W, 80, mats, col)
+    # East Exterior Wall split cleanly around the 1-101 East Entry Hallway (Bathroom B stays North of Entry!)
+    add_wall_segment("Wall_East_Main_Lower", X_EAST_IN, X_EAST_OUTER, Y_SOUTH_OUTER, Y_ENTRY_S, mats, col)
+    add_wall_segment("Wall_East_BathB_Upper", X_EAST_IN, X_EAST_OUTER, Y_ENTRY_N, Y_NORTH_OUTER, mats, col)
+
+    # Proper Protruding East Entry Hallway (x = 7.796 .. 9.396, y = 7.6485 .. 8.820)
+    add_wall_segment("Wall_Entry_South", X_EAST_IN, X_HALL_END, Y_ENTRY_S - WALL_EXT_T, Y_ENTRY_S, mats, col)
+    add_wall_segment("Wall_Entry_North", X_EAST_IN, X_HALL_END, Y_ENTRY_N, Y_ENTRY_N + WALL_EXT_T, mats, col)
+    ed0 = Y_ENTRY_S + 0.13
+    ed1 = ed0 + DOOR_ENTRY_W
+    add_wall_segment("Wall_Entry_End_S", X_HALL_END - WALL_EXT_T, X_HALL_END, Y_ENTRY_S, ed0, mats, col)
+    add_wall_segment("Wall_Entry_End_N", X_HALL_END - WALL_EXT_T, X_HALL_END, ed1, Y_ENTRY_N, mats, col)
+    add_door_assembly("Door_Front_Entry", X_HALL_END - WALL_EXT_T, ed0, 0, 1, DOOR_ENTRY_W, 75, mats, col)
 
     # Bedroom Dividers
     add_wall_segment("Wall_Div_C_D", X_WEST_IN, X_SPINE_W, YC_1, YD_0, mats, col)
@@ -487,10 +496,10 @@ def build_architecture_shell(mats, col):
     # South corridor wall separating Entry Walkway (South) from Bathrooms A & B (North):
     # - Open cased entrance into Bathroom A: x = 4.011 .. 5.050 (opposite open Kitchen walkthrough & Room F spine)
     # - Solid vanity-backing + AC grille wall: x = 5.050 .. 6.480 (bridges Bath A vanity, divider wall, and Bath B casing stub)
-    # - Open cased entrance into Bathroom B: x = 6.480 .. 7.350 (34" clear opening right before Bath B vanity)
-    # - Short East entryway pier: x = 7.350 .. 7.796 (17.6" pier inside 1-101 door before Bathroom B!)
-    add_wall_segment("Wall_Bath_South_MidPier", 5.050, 6.480, Y_BATH_SOUTH, Y_BATH_SOUTH + WALL_INT_T, mats, col)
-    add_wall_segment("Wall_BathB_Entry_EastPier", 7.350, X_EAST_IN, Y_BATH_SOUTH, Y_BATH_SOUTH + WALL_INT_T, mats, col)
+    # - Open cased entrance into Bathroom B: x = 6.460 .. 7.650 (34"+ clear opening before Bath B vanity)
+    # - Short East entryway pier: x = 7.650 .. 7.796 (connects cleanly to North Entry Hallway wall)
+    add_wall_segment("Wall_Bath_South_MidPier", 5.050, 6.460, Y_BATH_SOUTH, Y_BATH_SOUTH + WALL_INT_T, mats, col)
+    add_wall_segment("Wall_BathB_Entry_EastPier", 7.650, X_EAST_IN, Y_BATH_SOUTH, Y_BATH_SOUTH + WALL_INT_T, mats, col)
 
     # Bathroom A:
     # - Open front vanity vestibule right across from Room F's door (NO Wall_BathA_West_Upper!)
@@ -656,7 +665,9 @@ def build_bed_asset(name, mats, col):
     add_box(name + "_Platform", -w * 0.5, w * 0.5, -l * 0.5, l * 0.5, 0.08, deck_h, mats["furn_white"], col, parent=root)
     add_box(name + "_Headboard", -w * 0.5, w * 0.5, -l * 0.5, -l * 0.5 + 0.07, 0.0, hb_h, mats["furn_white"], col, parent=root)
     add_box(name + "_Footboard", -w * 0.5, w * 0.5, l * 0.5 - 0.05, l * 0.5, 0.0, deck_h + 0.08, mats["furn_white"], col, parent=root)
-    add_box(name + "_NavyMattress", -w * 0.46, w * 0.46, -l * 0.5 + 0.08, l * 0.5 - 0.06, deck_h, deck_h + mat_h, mats["navy_mattress"], col, parent=root)
+    # Bare Dark-Blue SCAD Mattress (no bedding/pillows) + crisp seam trim
+    add_box(name + "_NavyMattress", -w * 0.46, w * 0.46, -l * 0.5 + 0.08, l * 0.5 - 0.06, deck_h, deck_h + mat_h - 0.015, mats["navy_mattress"], col, parent=root)
+    add_box(name + "_NavyMattressPiping", -w * 0.455, w * 0.455, -l * 0.5 + 0.085, l * 0.5 - 0.065, deck_h + mat_h - 0.015, deck_h + mat_h, mats["mattress_piping"], col, parent=root)
     return root
 
 
@@ -697,8 +708,15 @@ def build_sofa_asset(name, mats, col):
     arm_h, seat_h, back_h = 23.5 * INCH, 17.5 * INCH, 29.0 * INCH
     root = bpy.data.objects.new(name, None)
     col.objects.link(root)
-    add_box(name + "_Base", -w * 0.5 + 0.14, w * 0.5 - 0.14, -d * 0.5 + 0.14, d * 0.5, 0.05, seat_h, mats["charcoal_sofa"], col, parent=root)
-    add_box(name + "_Back", -w * 0.5, w * 0.5, -d * 0.5, -d * 0.5 + 0.18, 0.05, back_h, mats["charcoal_sofa"], col, parent=root)
+    add_box(name + "_Base", -w * 0.5 + 0.14, w * 0.5 - 0.14, -d * 0.5 + 0.14, d * 0.5, 0.05, seat_h - 0.09, mats["charcoal_sofa"], col, parent=root)
+    # 3 distinct seat & back cushion modules for ultra-realistic overhead 3D appearance (no loose throw pillows)
+    seat_span = (w - 0.28) / 3.0
+    for idx in range(3):
+        cx0 = -w * 0.5 + 0.14 + idx * seat_span + 0.008
+        cx1 = -w * 0.5 + 0.14 + (idx + 1) * seat_span - 0.008
+        add_box(f"{name}_SeatCushion_{idx+1}", cx0, cx1, -d * 0.5 + 0.17, d * 0.5 + 0.01, seat_h - 0.09, seat_h, mats["charcoal_sofa_cushion"], col, parent=root)
+        add_box(f"{name}_BackCushion_{idx+1}", cx0, cx1, -d * 0.5 + 0.14, -d * 0.5 + 0.26, seat_h, back_h - 0.02, mats["charcoal_sofa_cushion"], col, parent=root)
+    add_box(name + "_Back", -w * 0.5, w * 0.5, -d * 0.5, -d * 0.5 + 0.15, 0.05, back_h, mats["charcoal_sofa"], col, parent=root)
     add_box(name + "_ArmL", -w * 0.5, -w * 0.5 + 0.14, -d * 0.5, d * 0.5, 0.05, arm_h, mats["charcoal_sofa"], col, parent=root)
     add_box(name + "_ArmR", w * 0.5 - 0.14, w * 0.5, -d * 0.5, d * 0.5, 0.05, arm_h, mats["charcoal_sofa"], col, parent=root)
     return root
@@ -826,65 +844,91 @@ def setup_cameras_and_lighting(col):
     scene.render.engine = "BLENDER_EEVEE"
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
-    scene.view_settings.exposure = -0.35
+    scene.view_settings.exposure = -0.18
+    scene.view_settings.gamma = 0.96
 
     world = bpy.data.worlds.new("Sand1101_World")
     scene.world = world
     bg = world.node_tree.nodes.get("Background")
     if bg:
-        bg.inputs["Color"].default_value = (0.88, 0.86, 0.82, 1.0)
-        bg.inputs["Strength"].default_value = 0.72
+        bg.inputs["Color"].default_value = (0.95, 0.94, 0.92, 1.0)
+        bg.inputs["Strength"].default_value = 0.85
 
+    # 100% Shadowless Bright Studio Lighting (Top Sun + 4 Directional Area Fill Lights)
     sun_data = bpy.data.lights.new("Sun_Main_Shadowless", type="SUN")
-    sun_data.energy = 1.65
+    sun_data.energy = 1.45
     sun_data.use_shadow = False
     sun_obj = bpy.data.objects.new("Sun_Main_Shadowless", sun_data)
-    sun_obj.location = (5.0, 6.0, 15.0)
-    sun_obj.rotation_euler = (math.radians(10), math.radians(-6), 0.0)
+    sun_obj.location = (4.7, 6.2, 16.0)
+    sun_obj.rotation_euler = (math.radians(6), math.radians(-4), 0.0)
     col.objects.link(sun_obj)
 
-    area_data = bpy.data.lights.new("Area_Fill_Shadowless", type="AREA")
-    area_data.energy = 260.0
-    area_data.size = 14.0
-    area_data.use_shadow = False
-    area_obj = bpy.data.objects.new("Area_Fill_Shadowless", area_data)
-    area_obj.location = (4.8, 6.2, 8.5)
-    col.objects.link(area_obj)
+    fill_specs = [
+        ("Area_Fill_Top_Shadowless", (4.7, 6.2, 10.5), (4.7, 6.2, 0.0), 220.0, 16.0),
+        ("Area_Fill_South_Shadowless", (4.7, -3.5, 6.5), (4.7, 6.2, 0.8), 135.0, 12.0),
+        ("Area_Fill_North_Shadowless", (4.7, 16.0, 6.5), (4.7, 6.2, 0.8), 135.0, 12.0),
+        ("Area_Fill_East_Shadowless", (13.5, 6.2, 6.5), (4.7, 6.2, 0.8), 165.0, 12.0),
+        ("Area_Fill_West_Shadowless", (-4.5, 6.2, 6.5), (4.7, 6.2, 0.8), 95.0, 12.0),
+    ]
+    for lname, loc, tgt, energy, size in fill_specs:
+        ad = bpy.data.lights.new(lname, type="AREA")
+        ad.energy = energy
+        ad.size = size
+        ad.use_shadow = False
+        ao = bpy.data.objects.new(lname, ad)
+        ao.location = loc
+        aim_camera_at(ao, tgt)
+        col.objects.link(ao)
 
+    # Primary Ultra-Realistic Overhead 3D Perspective Camera (Single Overhead View w/ Subtle 3D Depth)
+    cam_overhead3d_data = bpy.data.cameras.new("Cam_Overhead_3D_Realistic")
+    cam_overhead3d_data.type = "PERSP"
+    cam_overhead3d_data.lens = 46.0
+    cam_overhead3d = bpy.data.objects.new("Cam_Overhead_3D_Realistic", cam_overhead3d_data)
+    cam_overhead3d.location = (4.65, 6.23, 18.8)
+    cam_overhead3d.rotation_euler = (0.0, 0.0, 0.0)
+    col.objects.link(cam_overhead3d)
+
+    # Secondary Pure Orthographic 2D CAD Camera
     cam_ortho_data = bpy.data.cameras.new("Cam_Ortho_TopDown")
     cam_ortho_data.type = "ORTHO"
-    cam_ortho_data.ortho_scale = 13.4
+    cam_ortho_data.ortho_scale = 14.2
     cam_ortho = bpy.data.objects.new("Cam_Ortho_TopDown", cam_ortho_data)
-    cam_ortho.location = (3.973, 6.23, 12.0)
+    cam_ortho.location = (4.70, 6.23, 12.0)
     cam_ortho.rotation_euler = (0.0, 0.0, 0.0)
     col.objects.link(cam_ortho)
 
     cam_doll_data = bpy.data.cameras.new("Cam_Dollhouse_3D")
     cam_doll_data.lens = 34.0
     cam_doll = bpy.data.objects.new("Cam_Dollhouse_3D", cam_doll_data)
-    cam_doll.location = (12.2, -5.0, 10.6)
-    aim_camera_at(cam_doll, (4.0, 6.2, 0.65))
+    cam_doll.location = (13.6, -5.2, 11.2)
+    aim_camera_at(cam_doll, (4.7, 6.2, 0.65))
     col.objects.link(cam_doll)
 
-    # Dedicated Closeup Camera on Entryway 1-101 + Bathroom A/B + Single-Row Kitchen
+    # Dedicated Closeup Camera on Protruding Entry Hallway (1-101) + Bathroom A/B + Single-Row Kitchen
     cam_fix_data = bpy.data.cameras.new("Cam_Closeup_BathA_Kitchen")
     cam_fix_data.lens = 28.0
     cam_fix = bpy.data.objects.new("Cam_Closeup_BathA_Kitchen", cam_fix_data)
-    cam_fix.location = (8.90, 4.10, 5.40)
-    aim_camera_at(cam_fix, (5.85, 8.95, 0.70))
+    cam_fix.location = (10.60, 4.10, 6.20)
+    aim_camera_at(cam_fix, (6.45, 8.85, 0.70))
     col.objects.link(cam_fix)
 
     eye_specs = [
         ("Cam_Eye_Living_Kitchen", (4.55, 4.95, 1.62), (6.15, 0.90, 0.55), 24.0),
         ("Cam_Eye_Kitchen_Stove_View", (4.60, 4.45, 1.52), (6.60, 7.35, 1.25), 24.0),
-        ("Cam_Eye_Entry_1101", (7.68, 8.48, 1.48), (4.01, 8.10, 0.95), 18.0),
+        ("Cam_Eye_Entry_1101", (8.32, 8.32, 1.52), (4.40, 7.65, 1.00), 20.0),
         ("Cam_Eye_Room_C", (3.55, 2.55, 1.58), (1.40, 1.35, 0.55), 24.0),
         ("Cam_Eye_Room_D", (3.55, 3.65, 1.58), (1.40, 4.90, 0.55), 24.0),
         ("Cam_Eye_Room_E", (3.55, 6.72, 1.58), (1.40, 7.95, 0.55), 24.0),
         ("Cam_Eye_Room_F", (2.95, 9.85, 1.48), (1.15, 11.15, 0.50), 22.0),
         ("Cam_Eye_Bath_A", (4.55, 8.35, 1.55), (5.20, 11.10, 0.75), 22.0),
     ]
-    cams = {"ortho": cam_ortho, "dollhouse": cam_doll, "closeup_fix": cam_fix}
+    cams = {
+        "overhead_3d": cam_overhead3d,
+        "ortho": cam_ortho,
+        "dollhouse": cam_doll,
+        "closeup_fix": cam_fix,
+    }
     for cname, loc, tgt, lens in eye_specs:
         cd = bpy.data.cameras.new(cname)
         cd.lens = lens
@@ -894,7 +938,7 @@ def setup_cameras_and_lighting(col):
         col.objects.link(co)
         cams[cname] = co
 
-    scene.camera = cam_ortho
+    scene.camera = cam_overhead3d
     return cams
 
 
@@ -941,23 +985,50 @@ def write_clean_2d_dxf(dxf_path):
     add_text(5.4, 7.2, "SINGLE-ROW KITCHEN (SINK+STOVE+MICROWAVE)")
     add_text(4.8, 11.2, "BATH A")
     add_text(6.6, 11.2, "BATH B")
-    add_text(6.2, 8.15, "ENTRY WALKWAY (1-101)")
+    add_text(8.05, 8.20, "ENTRY HALLWAY (1-101)")
 
     lines.extend(["0", "ENDSEC", "0", "EOF"])
     with open(dxf_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
 
-def render_to_file(cam_obj, frame, res_x, res_y, filepath):
+def render_png_and_jpg(cam_obj, frame, res_x, res_y, base_path_no_ext):
     scene = bpy.context.scene
     scene.camera = cam_obj
     scene.frame_set(frame)
     scene.render.resolution_x = res_x
     scene.render.resolution_y = res_y
     scene.render.resolution_percentage = 100
+
+    png_path = base_path_no_ext + ".png"
     scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = filepath
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.filepath = png_path
     bpy.ops.render.render(write_still=True)
+
+    jpg_path = base_path_no_ext + ".jpg"
+    scene.render.image_settings.file_format = "JPEG"
+    scene.render.image_settings.quality = 96
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.filepath = jpg_path
+    bpy.ops.render.render(write_still=True)
+    return png_path, jpg_path
+
+
+def write_rich_color_spec_txt(spec_path):
+    text = """SAND 1101 — ULTRA-REALISTIC RICH COLOR 3D FLOOR PLAN & ENTRYWAY SPECIFICATION
+===========================================================================
+1. Beds: Rich dark blue SCAD mattress surfaces restored in all four bedrooms (Rooms C, D, E, F) with clean white frames and zero bedding or pillows.
+2. Kitchen: Zero blue/teal circular objects on or over the countertop; clean salt-and-pepper granite, double stainless steel sink, white 24" dishwasher, white cabinetry, 30" 4-burner electric stove/oven, and 30" over-range microwave + upper cabinet.
+3. Suite Entrance (1-101): Proper protruding East entry hallway (x = 7.796m .. 9.396m, y = 7.6485m .. 8.820m) leading straight into the apartment along the kitchen counter walkway; Bathrooms A & B sit cleanly North (y >= 8.820m) and do NOT block the entry approach.
+4. Style & Render Standard (Room 1101 & All Future Suites):
+   - One overhead view with a realistic 3D appearance (Cam_Overhead_3D_Realistic, PERSP 46mm).
+   - Bright, clean, 100% shadowless multi-angle studio lighting (no wall or furniture cast shadows).
+   - Rich true color saturation exported as both 96%-quality RGB .JPG and lossless .PNG plus separate .blend files (Sand_1101_UltraRealistic_RichColor.blend, Sand_1101_Colored_Textured.blend, Sand_1101_Master.blend).
+   - Accurate room proportions, gray-oak LVP planks, dark blue mattresses, coral red chairs, charcoal sofa (no bedding, laptops, TVs, or unnecessary text labels).
+"""
+    with open(spec_path, "w", encoding="utf-8") as f:
+        f.write(text)
 
 
 def set_viewport_shading_mode(shading_type="MATERIAL"):
@@ -988,45 +1059,60 @@ def main():
     build_movable_furniture(mats, col_furn)
     cams = setup_cameras_and_lighting(col_cam)
 
-    p_after = os.path.join(REPO_RENDERS, "1101.png")
-    p_before = os.path.join(REPO_RENDERS, "Sand_1101_TopDown_Before.png")
-    p_doll = os.path.join(REPO_RENDERS, "Sand_1101_Dollhouse_3D.png")
-    p_fix = os.path.join(REPO_RENDERS, "Sand_1101_Closeup_BathA_Kitchen_Fix.png")
-    p_eye_liv = os.path.join(REPO_RENDERS, "Sand_1101_Eye_Living_Kitchen.png")
-    p_eye_stove = os.path.join(REPO_RENDERS, "Sand_1101_Eye_Kitchen_Stove_Microwave.png")
-    p_eye_entry = os.path.join(REPO_RENDERS, "Sand_1101_Eye_Entry_1101.png")
-    p_eye_f = os.path.join(REPO_RENDERS, "Sand_1101_Eye_Room_F.png")
     p_poly_dst = os.path.join(REPO_RENDERS, "polycam-blueprint.png")
     p_poly_src = os.path.join(ICLOUD_ROOT, "11_21_2026.png")
-
     if os.path.exists(p_poly_src):
         shutil.copy2(p_poly_src, p_poly_dst)
 
-    render_to_file(cams["ortho"], 2, 1600, 1920, p_after)
-    render_to_file(cams["ortho"], 1, 1600, 1920, p_before)
-    render_to_file(cams["dollhouse"], 2, 1800, 1350, p_doll)
-    render_to_file(cams["closeup_fix"], 2, 1600, 1100, p_fix)
-    render_to_file(cams["Cam_Eye_Living_Kitchen"], 2, 1280, 960, p_eye_liv)
-    render_to_file(cams["Cam_Eye_Kitchen_Stove_View"], 2, 1280, 960, p_eye_stove)
-    render_to_file(cams["Cam_Eye_Entry_1101"], 2, 1280, 960, p_eye_entry)
-    render_to_file(cams["Cam_Eye_Room_F"], 2, 1280, 960, p_eye_f)
+    render_jobs = [
+        ("1101", cams["overhead_3d"], 2, 2000, 2400),
+        ("Sand_1101_UltraRealistic_Overhead_3D", cams["overhead_3d"], 2, 2000, 2400),
+        ("Sand_1101_Ortho_2D", cams["ortho"], 2, 1600, 1920),
+        ("Sand_1101_TopDown_Before", cams["overhead_3d"], 1, 1600, 1920),
+        ("Sand_1101_Dollhouse_3D", cams["dollhouse"], 2, 1800, 1350),
+        ("Sand_1101_Closeup_BathA_Kitchen_Fix", cams["closeup_fix"], 2, 1600, 1100),
+        ("Sand_1101_Eye_Living_Kitchen", cams["Cam_Eye_Living_Kitchen"], 2, 1280, 960),
+        ("Sand_1101_Eye_Kitchen_Stove_Microwave", cams["Cam_Eye_Kitchen_Stove_View"], 2, 1280, 960),
+        ("Sand_1101_Eye_Entry_1101", cams["Cam_Eye_Entry_1101"], 2, 1280, 960),
+        ("Sand_1101_Eye_Room_F", cams["Cam_Eye_Room_F"], 2, 1280, 960),
+    ]
 
-    scene.camera = cams["ortho"]
-    scene.frame_set(2)
+    exported_files = []
+    for base_name, cam, frame, rx, ry in render_jobs:
+        p_png, p_jpg = render_png_and_jpg(cam, frame, rx, ry, os.path.join(REPO_RENDERS, base_name))
+        exported_files.extend([base_name + ".png", base_name + ".jpg"])
 
     # Save 1st .blend: Master Architectural Model
+    scene.camera = cams["ortho"]
+    scene.frame_set(2)
     blend_master_out = os.path.join(ICLOUD_OUT, "Sand_1101_Master.blend")
     blend_master_root = os.path.join(ICLOUD_ROOT, "Sand_1101_Master.blend")
     set_viewport_shading_mode("SOLID")
     bpy.ops.wm.save_as_mainfile(filepath=blend_master_out)
     shutil.copy2(blend_master_out, blend_master_root)
 
-    # Save 2nd .blend: Fully Colored & Textured Model (opens directly in Material Preview with colors!)
+    # Save 2nd .blend: Fully Colored & Textured Model (Overhead 3D Perspective Default)
+    scene.camera = cams["overhead_3d"]
+    scene.frame_set(2)
+    set_viewport_shading_mode("MATERIAL")
     blend_colored_out = os.path.join(ICLOUD_OUT, "Sand_1101_Colored_Textured.blend")
     blend_colored_root = os.path.join(ICLOUD_ROOT, "Sand_1101_Colored_Textured.blend")
-    set_viewport_shading_mode("MATERIAL")
     bpy.ops.wm.save_as_mainfile(filepath=blend_colored_out)
     shutil.copy2(blend_colored_out, blend_colored_root)
+
+    # Save 3rd .blend: Ultra-Realistic Rich Color Overhead 3D Dedicated Scene + Masterv2 sync
+    blend_rich_out = os.path.join(ICLOUD_OUT, "Sand_1101_UltraRealistic_RichColor.blend")
+    blend_rich_root = os.path.join(ICLOUD_ROOT, "Sand_1101_UltraRealistic_RichColor.blend")
+    blend_v2_out = os.path.join(ICLOUD_OUT, "Sand_1101_Masterv2.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=blend_rich_out)
+    shutil.copy2(blend_rich_out, blend_rich_root)
+    shutil.copy2(blend_rich_out, blend_v2_out)
+
+    # Write Generation Spec text note
+    spec_out = os.path.join(ICLOUD_OUT, "Sand_1101_RichColor_3D_Generation_Spec.txt")
+    spec_root = os.path.join(ICLOUD_ROOT, "Sand_1101_RichColor_3D_Generation_Spec.txt")
+    write_rich_color_spec_txt(spec_out)
+    shutil.copy2(spec_out, spec_root)
 
     # Export .glb, .obj, .dxf
     glb_icloud = os.path.join(ICLOUD_OUT, "Sand_1101_Clean.glb")
@@ -1041,23 +1127,19 @@ def main():
 
     shutil.copy2(glb_icloud, glb_repo)
     shutil.copy2(dxf_icloud, dxf_repo)
-    shutil.copy2(p_after, os.path.join(ICLOUD_ROOT, "1101.png"))
-    for fname in (
-        "1101.png",
-        "Sand_1101_TopDown_Before.png",
-        "Sand_1101_Dollhouse_3D.png",
-        "Sand_1101_Closeup_BathA_Kitchen_Fix.png",
-        "Sand_1101_Eye_Living_Kitchen.png",
-        "Sand_1101_Eye_Kitchen_Stove_Microwave.png",
-        "Sand_1101_Eye_Entry_1101.png",
-        "Sand_1101_Eye_Room_F.png",
-    ):
+    shutil.copy2(os.path.join(REPO_RENDERS, "1101.png"), os.path.join(ICLOUD_ROOT, "1101.png"))
+    shutil.copy2(os.path.join(REPO_RENDERS, "1101.jpg"), os.path.join(ICLOUD_ROOT, "1101.jpg"))
+    shutil.copy2(
+        os.path.join(REPO_RENDERS, "Sand_1101_UltraRealistic_Overhead_3D.jpg"),
+        os.path.join(ICLOUD_ROOT, "Sand_1101_UltraRealistic_Overhead_3D.jpg"),
+    )
+    for fname in exported_files:
         src = os.path.join(REPO_RENDERS, fname)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(ICLOUD_OUT, fname))
             shutil.copy2(src, os.path.join(BRAIN_OUT, fname))
 
-    print("SAND_1101_BATHA_KITCHEN_AND_COLORED_COMPLETE")
+    print("SAND_1101_ULTRAREALISTIC_RICHCOLOR_COMPLETE")
 
 
 if __name__ == "__main__":

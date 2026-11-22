@@ -123,7 +123,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           { id: 'interactive_before', label: '2D Plan (Before — As-Scanned)' },
           ...(hasVerified1101Renders
             ? [
-                { id: 'blender_ortho', label: 'Blender 2D Render (1101.png)' },
+                { id: 'blender_ortho', label: 'Overhead 3D Realistic Floor Plan (1101.jpg / .png)' },
                 { id: 'blender_closeup_fix', label: '3D Entry + Bath A/B + Kitchen Fix' },
                 { id: 'blender_dollhouse', label: 'Blender 3D Dollhouse' },
                 { id: 'blender_eye', label: 'Eye-Level 3D Views' },
@@ -177,12 +177,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {previewMode === 'blender_ortho' && hasVerified1101Renders && (
           <div className="w-full max-w-[680px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/1101.png?v=3"
-              alt="Sand 1101 Blender 5.3 Top-Down Orthographic Floor Plan"
+              src="/renders/sand-1101/1101.jpg?v=4"
+              alt="Sand 1101 Ultra-Realistic Rich Color Overhead 3D Floor Plan"
               className="w-full max-w-[540px] h-auto rounded-lg border border-[#cfc9be]"
             />
             <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Blender 5.3.0 Shadowless Overhead Render — Vivid SCAD Blue Beds, Single-Row Kitchen (No Counter Dots), &amp; Unobstructed 1-101 East Entryway Before Bath B
+              Ultra-Realistic Rich Color Overhead 3D Floor Plan — Shadowless Bright Lighting, Dark Blue Bare Mattresses, Clear Countertop, &amp; Proper East Entry Hallway Before Bath B
             </p>
           </div>
         )}
@@ -190,12 +190,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {previewMode === 'blender_closeup_fix' && hasVerified1101Renders && (
           <div className="w-full max-w-[740px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/Sand_1101_Closeup_BathA_Kitchen_Fix.png?v=3"
-              alt="Sand 1101 Corrected Entryway, Bathroom A and Single-Row Kitchen"
+              src="/renders/sand-1101/Sand_1101_Closeup_BathA_Kitchen_Fix.jpg?v=4"
+              alt="Sand 1101 Corrected Entryway Hallway, Bathroom A/B and Single-Row Kitchen"
               className="w-full h-auto rounded-lg border border-[#cfc9be]"
             />
             <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Verified Correction: Front Door 1-101 Enters Directly Behind the Stove/Kitchen Peninsula &amp; Before Bath B + Clean Single-Room Bath A Wet Room
+              Verified Correction: East Entry Hallway (1-101) Leads Straight Past the Stove/Kitchen Peninsula &amp; Before Bath B + Clean Bath A Wet Room
             </p>
           </div>
         )}
@@ -203,12 +203,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {previewMode === 'blender_dollhouse' && hasVerified1101Renders && (
           <div className="w-full max-w-[680px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/Sand_1101_Dollhouse_3D.png?v=3"
+              src="/renders/sand-1101/Sand_1101_Dollhouse_3D.jpg?v=4"
               alt="Sand 1101 Blender 3D Dollhouse Cutaway"
               className="w-full h-auto rounded-lg border border-[#cfc9be]"
             />
             <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Blender 5.3.0 3D Cutaway Dollhouse Perspective — Blue Mattresses, Unobstructed Entry Walkway Behind Stove, &amp; Clean Bath A/B
+              Blender 5.3.0 Rich Color 3D Cutaway Dollhouse Perspective — Dark Blue Mattresses, Proper Entry Hallway, &amp; Clean Bath A/B
             </p>
           </div>
         )}
@@ -217,42 +217,42 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           <div className="w-full max-w-[820px] grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="flex flex-col items-center">
               <img
-                src="/renders/sand-1101/Sand_1101_Eye_Entry_1101.png?v=3"
-                alt="Sand 1101 Eye-Level Front Entry Door 1-101 View"
+                src="/renders/sand-1101/Sand_1101_Eye_Entry_1101.jpg?v=4"
+                alt="Sand 1101 Eye-Level Front Entry Hallway 1-101 View"
                 className="w-full h-auto rounded-lg border border-[#cfc9be]"
               />
               <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
-                Front Door 1-101 Entry View: Stove/Granite Peninsula (Left) &amp; Bath B Pier/Entrance (Right)
+                Front Entry Hallway (1-101) Approach: Stove/Granite Peninsula (Left) &amp; Bath B Cased Entry (Right)
               </span>
             </div>
             <div className="flex flex-col items-center">
               <img
-                src="/renders/sand-1101/Sand_1101_Eye_Kitchen_Stove_Microwave.png?v=3"
+                src="/renders/sand-1101/Sand_1101_Eye_Kitchen_Stove_Microwave.jpg?v=4"
                 alt="Sand 1101 Eye-Level Single-Row Kitchen with Stove and Microwave"
                 className="w-full h-auto rounded-lg border border-[#cfc9be]"
               />
               <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
-                Single-Row Kitchen: Dishwasher → Sink → Stove + Over-Range Microwave (No Pendant Lights)
+                Single-Row Kitchen: Dishwasher → Sink → Stove + Over-Range Microwave (Clear Countertop)
               </span>
             </div>
             <div className="flex flex-col items-center">
               <img
-                src="/renders/sand-1101/Sand_1101_Eye_Living_Kitchen.png?v=3"
+                src="/renders/sand-1101/Sand_1101_Eye_Living_Kitchen.jpg?v=4"
                 alt="Sand 1101 Eye-Level Living Room"
                 className="w-full h-auto rounded-lg border border-[#cfc9be]"
               />
               <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
-                Common Living Room: Charcoal Sofa, Coffee Table, Media Cart (NO TV)
+                Common Living Room: Charcoal Cushioned Sofa, Coffee Table, Media Cart (NO TV)
               </span>
             </div>
             <div className="flex flex-col items-center">
               <img
-                src="/renders/sand-1101/Sand_1101_Eye_Room_F.png?v=3"
+                src="/renders/sand-1101/Sand_1101_Eye_Room_F.jpg?v=4"
                 alt="Sand 1101 Eye-Level Bedroom F"
                 className="w-full h-auto rounded-lg border border-[#cfc9be]"
               />
               <span className="mt-1.5 text-[11px] font-mono text-[#525252]">
-                Room F Standard: Full Bed + Bare Blue Mattress, Desk + Red Chair
+                Room F Standard: Full Bed + Bare Dark-Blue Mattress, Desk + Coral Chair
               </span>
             </div>
           </div>
@@ -274,12 +274,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {previewMode === 'comparison_sheet' && hasVerified1101Renders && (
           <div className="w-full max-w-[820px] flex flex-col items-center">
             <img
-              src="/renders/sand-1101/Sand_1101_Comparison_Sheet.png?v=3"
+              src="/renders/sand-1101/Sand_1101_Comparison_Sheet.jpg?v=4"
               alt="Sand 1101 4-Panel Comparison Sheet"
               className="w-full h-auto rounded-lg border border-[#cfc9be]"
             />
             <p className="mt-2 text-[11px] font-mono text-[#525252]">
-              Cross-Check Verification: Polycam Scan vs Frame 1 (Before) vs Frame 2 (After Clean) vs 3D Dollhouse
+              Cross-Check Verification: Polycam Scan vs Frame 1 (Before) vs Overhead 3D Rich Color (After Clean) vs 3D Dollhouse
             </p>
           </div>
         )}
@@ -432,16 +432,20 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {(previewMode === 'interactive_after' || previewMode === 'interactive_before') && (
           <div className="w-full max-w-[680px]">
             {isInline4BR ? (
-              /* TRUE INLINE 4-BEDROOM SAND 1101 BLUEPRINT — Entry 1-101 Behind Stove/Counter Before Bath B + Blue Mattresses + NO Pendant Dots */
+              /* TRUE INLINE 4-BEDROOM SAND 1101 BLUEPRINT — Proper Protruding 1-101 East Entry Hallway Behind Stove/Counter Before Bath B + Rich Dark-Blue Mattresses + Clear Counter */
               <svg
-                viewBox="0 0 540 720"
+                viewBox="0 0 600 720"
                 className="w-full h-auto max-h-[640px] select-none"
                 style={{
                   transform: isMirrored ? 'scaleX(-1)' : undefined,
                 }}
               >
-                {/* Floorplate Base (Gray-Oak LVP — flush East wall, NO protruded tunnel!) */}
+                {/* Floorplate Base (Gray-Oak LVP) */}
                 <rect x="40" y="30" width="440" height="660" fill="#7d7265" stroke="#2c3038" strokeWidth="8" />
+                {/* Proper Protruding East Entry Hallway (x=476..574, y=228..296, Aligned with Kitchen Walkway, South of Bath B!) */}
+                <rect x="476" y="228" width="98" height="68" fill="#7d7265" stroke="#2c3038" strokeWidth="8" />
+                {/* Seamless LVP floor opening from East Hallway into Apartment */}
+                <rect x="470" y="232" width="14" height="58" fill="#7d7265" />
 
                 {/* Subtle Wood Plank Texture Lines */}
                 {Array.from({ length: 28 }).map((_, idx) => (
@@ -518,13 +522,13 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <text x="423" y="178" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">BATH B</text>
                 </g>
 
-                {/* DIRECT 1-101 FRONT ENTRY DOOR ON EAST WALL ALIGNED BEHIND STOVE / PENINSULA & BEFORE BATH B */}
+                {/* PROPER EAST ENTRY HALLWAY (1-101 DOOR AT EAST END SWINGING INWARD ALONG KITCHEN WALKWAY) */}
                 <g>
-                  <rect x="475" y="236" width="10" height="48" fill="#7d7265" />
-                  <line x1="477" y1="284" x2="432" y2="274" stroke="#f8fafc" strokeWidth="3.5" />
-                  <path d="M 477 236 A 46 46 0 0 0 432 274" fill="none" stroke="#cbd5e1" strokeWidth="1.2" strokeDasharray="3 2" />
-                  <rect x="402" y="248" width="68" height="17" rx="3" fill="#18181b" fillOpacity="0.82" />
-                  <text x="436" y="260" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#38bdf8" fontWeight="700">
+                  <rect x="570" y="236" width="9" height="48" fill="#7d7265" />
+                  <line x1="572" y1="286" x2="528" y2="274" stroke="#f8fafc" strokeWidth="3.5" />
+                  <path d="M 572 238 A 46 46 0 0 0 528 274" fill="none" stroke="#cbd5e1" strokeWidth="1.2" strokeDasharray="3 2" />
+                  <rect x="488" y="248" width="76" height="17" rx="3" fill="#18181b" fillOpacity="0.82" />
+                  <text x="526" y="260" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#38bdf8" fontWeight="700">
                     ENTRY {room.roomNumber}
                   </text>
                 </g>
@@ -575,9 +579,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                         strokeDasharray="3 2"
                       />
 
-                      {/* Full/Double Bed Frame (54.5" x 80") + VIVID SCAD BLUE Mattress */}
+                      {/* Full/Double Bed Frame (54.5" x 80") + Rich DARK-BLUE Bare Mattress */}
                       <rect x={bedX} y={bedY} width="98" height="68" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
-                      <rect x={bedX + 6} y={bedY + 4} width="88" height="60" rx="2" fill="#2563eb" />
+                      <rect x={bedX + 6} y={bedY + 4} width="88" height="60" rx="2" fill="#1e3a8a" stroke="#172554" strokeWidth="1" />
 
                       {isBefore && br.code !== 'F' ? (
                         <rect x="172" y={bedY + 6} width="26" height="24" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.4" />
@@ -857,21 +861,28 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           {hasVerified1101Renders ? (
             <div className="flex flex-wrap items-center gap-1.5">
               <a
-                href="/renders/sand-1101/1101.png?v=3"
-                download="1101.png"
-                className="px-2 py-0.5 rounded bg-[#18181b] text-[#f59e0b] hover:bg-[#27272a]"
+                href="/renders/sand-1101/1101.jpg?v=4"
+                download="1101.jpg"
+                className="px-2 py-0.5 rounded bg-[#18181b] text-[#f59e0b] hover:bg-[#27272a] font-semibold"
               >
-                ↓ 1101.png
+                ↓ 1101.jpg (Rich Color JPEG)
               </a>
               <a
-                href="/renders/sand-1101/Sand_1101_Clean.glb?v=3"
+                href="/renders/sand-1101/1101.png?v=4"
+                download="1101.png"
+                className="px-2 py-0.5 rounded bg-[#18181b] text-[#38bdf8] hover:bg-[#27272a]"
+              >
+                ↓ 1101.png (Lossless PNG)
+              </a>
+              <a
+                href="/renders/sand-1101/Sand_1101_Clean.glb?v=4"
                 download="Sand_1101_Clean.glb"
                 className="px-2 py-0.5 rounded bg-[#18181b] text-[#ededed] hover:bg-[#27272a]"
               >
                 ↓ .GLB 3D
               </a>
               <a
-                href="/renders/sand-1101/Sand_1101_2D_Blueprint.dxf?v=3"
+                href="/renders/sand-1101/Sand_1101_2D_Blueprint.dxf?v=4"
                 download="Sand_1101_2D_Blueprint.dxf"
                 className="px-2 py-0.5 rounded bg-[#18181b] text-[#ededed] hover:bg-[#27272a]"
               >

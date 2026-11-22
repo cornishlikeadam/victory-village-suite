@@ -36,7 +36,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
       widthIn: 5,
     };
 
-  const bedrooms = room.subRooms.filter((s) => ['C', 'D', 'E', 'F'].includes(s.code) || s.id.startsWith('bed'));
+  const bedrooms = room.subRooms.filter((s) => ['A', 'B', 'C', 'D', 'E', 'F', '-1', 'BED-1'].includes(s.code) || s.id.startsWith('bed'));
   const bathrooms = room.subRooms.filter((s) => s.code?.startsWith('BATH') || s.id.startsWith('bath'));
 
   const livingMetrics = computeSubRoomMetrics(living);

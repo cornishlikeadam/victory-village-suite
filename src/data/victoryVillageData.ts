@@ -5,55 +5,55 @@ export const BUILDINGS: Record<'sand' | 'sail' | 'surf', BuildingMetadata> = {
     id: 'sand',
     name: 'Sand at Victory Village',
     address: '1 W. Victory Drive, Savannah, GA',
-    style: 'Apartment-Style (1BR, 2BR, 4BR Private Bedrooms)',
+    style: 'Apartment-Style (1BR Singles, 2BRs [A, B], & 4BRs [C, D, E, F])',
     floors: 4,
-    roomNumberingFormat: '1101–1116 (Fl 1), 1201–1216 (Fl 2), 1301–1316 (Fl 3), 1401–1416 (Fl 4)',
-    bedroomLettersRule: '1-Bedroom = Room C | 2-Bedroom = Rooms C, D | 4-Bedroom = Rooms C, D, E, F',
-    totalUnitsEstimate: 64,
-    totalBedsEstimate: 196,
+    roomNumberingFormat: 'Floor 1: 1101–1133 (24 units, 73 beds) | Floors 2–4: 1201–1237, 1301–1337, 1401–1437 (30 units / 88 beds per floor)',
+    bedroomLettersRule: '1BR = -1 (1 bed) | 2BR = A-1, B-1 (2 beds) | 4BR = C-1, D-1, E-1, F-1 (4 beds)',
+    totalUnitsEstimate: 114,
+    totalBedsEstimate: 337,
     bedType: 'Full / Double Bed (54.5" W × 80" L × 46.5" Headboard H; 22" Underbed)',
-    kitchenType: 'Full Kitchen (30" Stove, 27"×28.5"×62" Fridge, 27.5" Granite Counter, 48.5"×30" Dining Table)',
-    floorStackRule: 'Floor 1 (1101–1116) has unique ground-floor variations; Floors 2–4 (1201–1416) stack vertically.',
+    kitchenType: 'Full Kitchen (30" Stove, Over-Range Microwave, 27"×28.5"×62" Fridge, 27.5" Granite Counter, 48.5"×30" Dining Table)',
+    floorStackRule: 'Zoom Docs Verified: Floors 2–4 (12xx, 13xx, 14xx) share an identical 30-unit / 88-bed stack. Floor 1 (11xx) has 24 units (1102, 1112, 1113, 1116, 1117 are 1BRs on Fl 1 vs 2BRs on Fl 2–4).',
     architectContractor: 'Clayco (Design-Builder) / LJC (Architect)',
     scadUrl: 'https://www.scad.edu/life/buildings-and-facilities/sand-victory-village',
     summary:
-      'Sand is the apartment-style hall in Victory Village (Building 1000 series: 1101–1416). Bedrooms inside each apartment are lettered starting at C: 1-bedroom units have Room C; 2-bedroom units have Rooms C & D; 4-bedroom units have Rooms C, D, E & F. Verified in Unit 1101: White furniture finish, gray LVP wood flooring, charcoal fabric sofa (75"×32.5"), and red perforated chairs.',
+      'Sand at Victory Village (114 apartments, 337 beds across Floors 1–4): 17 1BRs (-1), 34 2BRs (A-1, B-1), and 63 4BRs (C-1, D-1, E-1, F-1). Verified in 1101: White wood furniture finish, gray-oak LVP flooring (carried through bathrooms), charcoal fabric sofa (75"×32.5"), and red perforated chairs.',
   },
   sail: {
     id: 'sail',
     name: 'Sail at Victory Village',
     address: '201 W. Victory Drive, Savannah, GA',
-    style: 'Suite-Style (4-Person Suites, 2-Person Suites, Single Studios)',
+    style: 'Suite-Style (1BR Singles, 1BR Doubles, & 2BR Double Suites)',
     floors: 4,
-    roomNumberingFormat: '2101–2118 (Fl 1), 2201–2218 (Fl 2), 2301–2318 (Fl 3), 2401–2418 (Fl 4)',
-    bedroomLettersRule: 'Suites use Bedroom A & Bedroom B (or C/D per door plate); Single Studios are integrated',
-    totalUnitsEstimate: 72,
-    totalBedsEstimate: 220,
-    bedType: 'Twin XL Bed (36" × 80") — Bare Blue Mattress',
-    kitchenType: 'Suite Living Area (No full stove; Single Studios include wet-bar cabinet with sink)',
-    floorStackRule: 'Floor 1 (2101–2118) includes lobby/lounge offsets; Floors 2–4 (2201–2418) stack identically.',
+    roomNumberingFormat: 'Floors 1–4: 2103–2133 (Fl 1: 25 suites) & 2201–2433 (Fl 2–4: 30 suites/floor)',
+    bedroomLettersRule: '1BR Single = -1 | 1BR Double = -1, -2 (2 Twin XL) | 2BR Double Suite = A-1, A-2 & B-1, B-2 (4 Twin XL)',
+    totalUnitsEstimate: 115,
+    totalBedsEstimate: 410,
+    bedType: 'Twin XL Bed (36" × 80") — Bare Navy-Blue Mattress',
+    kitchenType: 'Suite Living Area + Kitchenette/Sink (No full range in suites; wet-bar cabinet with sink & fridge)',
+    floorStackRule: 'Suite mirror of Surf across Floors 1–4 (21xx–24xx): 1BR Singles (-1), 1BR Doubles (-1/-2), and 2BR Double Suites (A & B). Zoom Docs share pending.',
     architectContractor: 'Clayco (Design-Builder) / LJC (Architect)',
     scadUrl: 'https://www.scad.edu/life/buildings-and-facilities/sail-victory-village',
     summary:
-      'Sail is a multi-story suite-style residence hall (2000 series). 4-person suites pair two double-occupancy bedrooms around a central living room with soft seating and a wall-mounted TV shelf, plus two bathrooms. Single studios house one student with a couch, sink cabinet, and private bathroom.',
+      'Sail at Victory Village (~115 suites, ~410 beds across Floors 1–4, 2100–2400 series). Mirrors Surf suite architecture: 2BR Double Suites (2 double bedrooms A & B with 2 Twin XL beds each + shared living room + 2 baths), 1BR Double Suites, and 1BR Single Studios.',
   },
   surf: {
     id: 'surf',
     name: 'Surf at Victory Village',
     address: '301 W. Victory Drive, Savannah, GA',
-    style: 'Suite-Style (4-Person Suites, 2-Person Suites, Single Studios)',
-    floors: 5,
-    roomNumberingFormat: '3101–3118 (Fl 1) through 3501–3518 (Fl 5)',
-    bedroomLettersRule: 'Matches Sail Suite bedroom tabs (Double Bedrooms + Living + Baths)',
-    totalUnitsEstimate: 90,
-    totalBedsEstimate: 440,
-    bedType: 'Twin XL Bed (36" × 80") — Bare Blue Mattress',
-    kitchenType: 'Suite Living Area (Shared living room; Single Studios include wet-bar sink cabinet)',
-    floorStackRule: 'Shares 95% of furniture & suite archetypes with Sail. Floor 5 has a historic-district zoning setback.',
+    style: 'Suite-Style (1BR Singles, 1BR Doubles, & 2BR Double Suites)',
+    floors: 4,
+    roomNumberingFormat: 'Floor 1: 3103–3133 (25 suites, 83 beds) | Floors 2–4: 3201–3233, 3301–3333, 3401–3433 (30 suites / 109 beds per floor)',
+    bedroomLettersRule: '1BR Single = -1 (1 bed) | 1BR Double = -1, -2 (2 Twin XL) | 2BR Double Suite = A-1, A-2 & B-1, B-2 (4 Twin XL across Rooms A & B)',
+    totalUnitsEstimate: 115,
+    totalBedsEstimate: 410,
+    bedType: 'Twin XL Bed (36" × 80") — Bare Navy-Blue Mattress',
+    kitchenType: 'Suite Living Area + Sink/Fridge Wet Bar',
+    floorStackRule: 'Zoom Docs Verified: Floors 2–4 (32xx, 33xx, 34xx) share an identical 30-suite / 109-bed stack. Floor 1 (31xx) has 25 suites (3103, 3104, 3119 are 1BR Doubles on Fl 1 vs 2BR Double Suites on Fl 2–4).',
     architectContractor: 'Clayco (Design-Builder) / LJC (Architect)',
     scadUrl: 'https://www.scad.edu/life/buildings-and-facilities/surf-victory-village',
     summary:
-      'Surf is the largest hall in Victory Village (~440 residents, 3000 series) and wraps the residential block alongside Sail. Because Surf and Sail share identical finishes, furniture manufacturers, and suite geometry, every 3D asset built for Sail plugs directly into Surf.',
+      'Surf at Victory Village (115 suites, 410 beds across Floors 1–4): 12 1BR Singles (-1), 7 1BR Doubles (-1, -2), and 96 2BR Double Suites (Rooms A & B with 2 beds each: A-1, A-2, B-1, B-2). Populated directly from your Zoom Docs closing inspection tables.',
   },
 };
 
@@ -314,11 +314,11 @@ export const ARCHETYPE_CATALOG: Record<
   SAND_2BR_STD: {
     code: 'SAND_2BR_STD',
     building: 'sand',
-    title: 'Sand 2-Bedroom / 1-Bath Apartment (Rooms C & D)',
+    title: 'Sand 2-Bedroom / 1-Bath Apartment (Rooms A & B — A-1, B-1)',
     occupancyBeds: 2,
     bathrooms: 1,
     hasCouchDefault: true,
-    plainEnglishRule: 'Full kitchen + living room in center, 2 private bedrooms lettered Room C & Room D, 1 shared bathroom.',
+    plainEnglishRule: 'Full kitchen + living room in center, 2 private bedrooms lettered Room A (A-1) & Room B (B-1) in Zoom Docs, 1 shared bathroom.',
     defaultSubRooms: [
       {
         id: 'living',
@@ -336,9 +336,9 @@ export const ARCHETYPE_CATALOG: Record<
         pillarBumpOutIn: 0,
       },
       {
-        id: 'bed-c',
-        code: 'C',
-        label: 'Bedroom C (Private)',
+        id: 'bed-a',
+        code: 'A',
+        label: 'Room A / A-1 (Private Bedroom)',
         lengthFt: 12,
         lengthIn: 3,
         widthFt: 9,
@@ -354,9 +354,9 @@ export const ARCHETYPE_CATALOG: Record<
         pillarBumpOutIn: 0,
       },
       {
-        id: 'bed-d',
-        code: 'D',
-        label: 'Bedroom D (Private)',
+        id: 'bed-b',
+        code: 'B',
+        label: 'Room B / B-1 (Private Bedroom)',
         lengthFt: 12,
         lengthIn: 3,
         widthFt: 9,
@@ -374,7 +374,7 @@ export const ARCHETYPE_CATALOG: Record<
       {
         id: 'bath-1',
         code: 'BATH-1',
-        label: 'Shared Bathroom (C & D)',
+        label: 'Shared Bathroom (A & B)',
         lengthFt: 7,
         lengthIn: 4,
         widthFt: 5,
@@ -387,11 +387,11 @@ export const ARCHETYPE_CATALOG: Record<
   SAND_1BR_STD: {
     code: 'SAND_1BR_STD',
     building: 'sand',
-    title: 'Sand 1-Bedroom Standard Apartment (Room C — With Couch)',
+    title: 'Sand 1-Bedroom Apartment (Single -1 — With Couch)',
     occupancyBeds: 1,
     bathrooms: 1,
     hasCouchDefault: true,
-    plainEnglishRule: 'Full living room + kitchen with sofa, 1 private bedroom lettered Room C (Double bed), 1 full bathroom.',
+    plainEnglishRule: 'Full living room + kitchen with sofa, 1 private bedroom (-1 Single, Double bed), 1 full bathroom.',
     defaultSubRooms: [
       {
         id: 'living',
@@ -409,9 +409,9 @@ export const ARCHETYPE_CATALOG: Record<
         pillarBumpOutIn: 0,
       },
       {
-        id: 'bed-c',
-        code: 'C',
-        label: 'Bedroom C (Private)',
+        id: 'bed-single',
+        code: '-1',
+        label: 'Bedroom (-1 Single / 1BR)',
         lengthFt: 12,
         lengthIn: 3,
         widthFt: 9,
@@ -440,12 +440,12 @@ export const ARCHETYPE_CATALOG: Record<
   SAND_1BR_TIGHT: {
     code: 'SAND_1BR_TIGHT',
     building: 'sand',
-    title: 'Sand 1-Bedroom Compact Apartment (Room C — NO Couch Alert)',
+    title: 'Sand 1-Bedroom Ground/Compact Apartment (Single -1 — NO Couch Alert)',
     occupancyBeds: 1,
     bathrooms: 1,
     hasCouchDefault: false,
     plainEnglishRule:
-      'Flagged in meeting! Tighter kitchen/entry footprint with NO living room couch — only Room C bed, desk, dresser, and kitchen.',
+      'Ground-floor compact 1BR (-1) with tighter kitchen/entry footprint and NO living room couch — only bed, desk, dresser, and kitchen.',
     defaultSubRooms: [
       {
         id: 'living',
@@ -460,9 +460,9 @@ export const ARCHETYPE_CATALOG: Record<
         pillarBumpOutIn: 14,
       },
       {
-        id: 'bed-c',
-        code: 'C',
-        label: 'Bedroom C (Private)',
+        id: 'bed-single',
+        code: '-1',
+        label: 'Bedroom (-1 Single / 1BR)',
         lengthFt: 11,
         lengthIn: 6,
         widthFt: 9,
@@ -491,11 +491,11 @@ export const ARCHETYPE_CATALOG: Record<
   SAIL_4P_SUITE: {
     code: 'SAIL_4P_SUITE',
     building: 'sail',
-    title: 'Sail 4-Person Double-Bedroom Suite (2 Double Rooms + 2 Baths)',
+    title: 'Sail 2BR Double Suite (4 Beds: A-1, A-2, B-1, B-2 + 2 Baths)',
     occupancyBeds: 4,
     bathrooms: 2,
     hasCouchDefault: true,
-    plainEnglishRule: '2 double-occupancy bedrooms (2 Twin XL beds each) + shared central living room + 2 full bathrooms.',
+    plainEnglishRule: '2 double-occupancy bedrooms (Room A [A-1, A-2] & Room B [B-1, B-2], 2 Twin XL beds each) + shared central living room + 2 full bathrooms.',
     defaultSubRooms: [
       {
         id: 'living',
@@ -511,9 +511,9 @@ export const ARCHETYPE_CATALOG: Record<
         doorSwing: 'in_right',
       },
       {
-        id: 'bed-c',
-        code: 'C',
-        label: 'Double Bedroom C/A (2 Twin XL Beds)',
+        id: 'bed-a',
+        code: 'A',
+        label: 'Double Bedroom A (Beds A-1 & A-2 — 2 Twin XL)',
         lengthFt: 15,
         lengthIn: 6,
         widthFt: 11,
@@ -525,9 +525,9 @@ export const ARCHETYPE_CATALOG: Record<
         doorSwing: 'in_left',
       },
       {
-        id: 'bed-d',
-        code: 'D',
-        label: 'Double Bedroom D/B (2 Twin XL Beds)',
+        id: 'bed-b',
+        code: 'B',
+        label: 'Double Bedroom B (Beds B-1 & B-2 — 2 Twin XL)',
         lengthFt: 15,
         lengthIn: 6,
         widthFt: 11,
@@ -541,7 +541,7 @@ export const ARCHETYPE_CATALOG: Record<
       {
         id: 'bath-1',
         code: 'BATH-1',
-        label: 'Suite Bathroom 1',
+        label: 'Suite Bathroom A',
         lengthFt: 8,
         lengthIn: 0,
         widthFt: 5,
@@ -550,7 +550,7 @@ export const ARCHETYPE_CATALOG: Record<
       {
         id: 'bath-2',
         code: 'BATH-2',
-        label: 'Suite Bathroom 2',
+        label: 'Suite Bathroom B',
         lengthFt: 8,
         lengthIn: 0,
         widthFt: 5,
@@ -561,11 +561,11 @@ export const ARCHETYPE_CATALOG: Record<
   SAIL_2P_SUITE: {
     code: 'SAIL_2P_SUITE',
     building: 'sail',
-    title: 'Sail 2-Person Suite (1 Double Bedroom + Living + 1 Bath)',
+    title: 'Sail 1BR Double Suite (2 Beds: -1, -2 + Living + 1 Bath)',
     occupancyBeds: 2,
     bathrooms: 1,
     hasCouchDefault: true,
-    plainEnglishRule: '1 double-occupancy bedroom (2 Twin XL beds) sharing a living room and 1 bathroom.',
+    plainEnglishRule: '1 double-occupancy bedroom (Beds -1 & -2, 2 Twin XL beds) sharing a living room and 1 bathroom.',
     defaultSubRooms: [
       {
         id: 'living',
@@ -577,9 +577,9 @@ export const ARCHETYPE_CATALOG: Record<
         widthIn: 0,
       },
       {
-        id: 'bed-c',
-        code: 'C',
-        label: 'Double Bedroom C (2 Twin XL Beds)',
+        id: 'bed-dbl',
+        code: '-1',
+        label: 'Double Bedroom (Beds -1 & -2 — 2 Twin XL)',
         lengthFt: 15,
         lengthIn: 4,
         widthFt: 11,
@@ -602,16 +602,16 @@ export const ARCHETYPE_CATALOG: Record<
   SAIL_STUDIO: {
     code: 'SAIL_STUDIO',
     building: 'sail',
-    title: 'Sail Single Studio (1 Person Private Studio + Sink Cabinet)',
+    title: 'Sail 1BR Single Studio (1 Bed: -1 + Wet-Bar Cabinet + Bath)',
     occupancyBeds: 1,
     bathrooms: 1,
     hasCouchDefault: true,
-    plainEnglishRule: 'Single student studio with integrated living area, couch, wet-bar cabinet with sink, and private bathroom.',
+    plainEnglishRule: 'Single student studio (-1) with integrated living area, couch, wet-bar cabinet with sink, and private bathroom.',
     defaultSubRooms: [
       {
         id: 'living',
         code: 'STUDIO',
-        label: 'Integrated Studio Bedroom & Wet-Bar Living',
+        label: '1BR Single Studio (-1) & Wet-Bar Living',
         lengthFt: 17,
         lengthIn: 6,
         widthFt: 12,
@@ -634,11 +634,11 @@ export const ARCHETYPE_CATALOG: Record<
   SURF_4P_SUITE: {
     code: 'SURF_4P_SUITE',
     building: 'surf',
-    title: 'Surf 4-Person Double-Bedroom Suite (Matches Sail 4P)',
+    title: 'Surf 2BR Double Suite (4 Beds: A-1, A-2, B-1, B-2 — Zoom Docs Verified)',
     occupancyBeds: 4,
     bathrooms: 2,
     hasCouchDefault: true,
-    plainEnglishRule: 'Identical furniture & layout ratio to Sail 4-Person Suite. Verify mirror orientation per room.',
+    plainEnglishRule: '2 double-occupancy bedrooms (Room A [A-1, A-2] & Room B [B-1, B-2], 2 Twin XL beds each) + shared living space + 2 baths.',
     defaultSubRooms: [
       {
         id: 'living',
@@ -650,9 +650,9 @@ export const ARCHETYPE_CATALOG: Record<
         widthIn: 0,
       },
       {
-        id: 'bed-c',
-        code: 'C',
-        label: 'Double Bedroom C (2 Twin XL Beds)',
+        id: 'bed-a',
+        code: 'A',
+        label: 'Double Bedroom A (Beds A-1 & A-2 — 2 Twin XL)',
         lengthFt: 15,
         lengthIn: 6,
         widthFt: 11,
@@ -660,9 +660,9 @@ export const ARCHETYPE_CATALOG: Record<
         closetWall: 'back',
       },
       {
-        id: 'bed-d',
-        code: 'D',
-        label: 'Double Bedroom D (2 Twin XL Beds)',
+        id: 'bed-b',
+        code: 'B',
+        label: 'Double Bedroom B (Beds B-1 & B-2 — 2 Twin XL)',
         lengthFt: 15,
         lengthIn: 6,
         widthFt: 11,
@@ -672,7 +672,7 @@ export const ARCHETYPE_CATALOG: Record<
       {
         id: 'bath-1',
         code: 'BATH-1',
-        label: 'Suite Bathroom 1',
+        label: 'Suite Bathroom A',
         lengthFt: 8,
         lengthIn: 0,
         widthFt: 5,
@@ -681,7 +681,7 @@ export const ARCHETYPE_CATALOG: Record<
       {
         id: 'bath-2',
         code: 'BATH-2',
-        label: 'Suite Bathroom 2',
+        label: 'Suite Bathroom B',
         lengthFt: 8,
         lengthIn: 0,
         widthFt: 5,
@@ -692,11 +692,11 @@ export const ARCHETYPE_CATALOG: Record<
   SURF_2P_SUITE: {
     code: 'SURF_2P_SUITE',
     building: 'surf',
-    title: 'Surf 2-Person Suite (Matches Sail 2P)',
+    title: 'Surf 1BR Double Suite (2 Beds: -1, -2 — Zoom Docs Verified)',
     occupancyBeds: 2,
     bathrooms: 1,
     hasCouchDefault: true,
-    plainEnglishRule: '1 double-occupancy bedroom (2 Twin XL beds) + living area + 1 bathroom.',
+    plainEnglishRule: '1 double-occupancy bedroom (Beds -1 & -2, 2 Twin XL beds) + living area + 1 bathroom.',
     defaultSubRooms: [
       {
         id: 'living',
@@ -708,9 +708,9 @@ export const ARCHETYPE_CATALOG: Record<
         widthIn: 0,
       },
       {
-        id: 'bed-c',
-        code: 'C',
-        label: 'Double Bedroom C (2 Twin XL Beds)',
+        id: 'bed-dbl',
+        code: '-1',
+        label: 'Double Bedroom (Beds -1 & -2 — 2 Twin XL)',
         lengthFt: 15,
         lengthIn: 4,
         widthFt: 11,
@@ -730,16 +730,16 @@ export const ARCHETYPE_CATALOG: Record<
   SURF_STUDIO: {
     code: 'SURF_STUDIO',
     building: 'surf',
-    title: 'Surf Single Studio (With Sink Cabinet & Couch)',
+    title: 'Surf 1BR Single Studio (1 Bed: -1 — Zoom Docs Verified)',
     occupancyBeds: 1,
     bathrooms: 1,
     hasCouchDefault: true,
-    plainEnglishRule: 'Single studio with couch, sink cabinet, bed, desk, wardrobe, and private bath.',
+    plainEnglishRule: 'Single student studio (-1) with couch, sink cabinet, 1 Twin XL bed, desk, wardrobe, and private bath.',
     defaultSubRooms: [
       {
         id: 'living',
         code: 'STUDIO',
-        label: 'Integrated Studio Space',
+        label: '1BR Single Studio (-1) & Living',
         lengthFt: 17,
         lengthIn: 6,
         widthFt: 12,
@@ -965,53 +965,176 @@ export const MASTER_FURNITURE_CATALOG: FurnitureSpec[] = [
   },
 ];
 
-// Generate realistic pre-populated Victory Village rooms across Sand (1101-1416), Sail (2101-2418), and Surf (3101-3518)
+// Verified non-personal Zoom Docs closing inspection & facility notes (zero personal names/IDs/emails)
+const ZOOM_DOCS_NON_PERSONAL_NOTES: Record<string, string> = {
+  'sand-1105': 'Bedroom door locked upon closing check (11/20)',
+  'sand-1106': 'Winter Break Stay thru 12/19 (Beds D-1, E-1) — skip/coordinate',
+  'sand-1107': 'Winter Break Stay thru 12/19 (Beds A-1, B-1) — skip/coordinate',
+  'sand-1111': 'Winter Break Stay thru 12/19 (Bed A-1 staying)',
+  'sand-1130': 'Bed E-1 Not Returning | Bedroom D door locked upon arrival',
+  'sand-1131': 'Bed C-1 Not Returning',
+  'sand-1201': 'Bed D-1 Not Returning | Cloned from Sand 1101 stack',
+  'sand-1204': 'Sink leak reported (WO SAV-W048394) | Bed C-1 Not Returning',
+  'sand-1211': 'Bed A-1 Not Returning / blinds need adjustment | Bed B-1 wall adhesive mark',
+  'sand-1214': '1BR Single (-1) | Stove top note from inspection',
+  'sand-1219': 'Bed B-1 Not Returning',
+  'sand-1227': 'Bathroom E/F cabinet door broken',
+  'sand-1233': 'All 4 beds Not Returning | Bed E-1 wall paint damage',
+  'sand-1237': 'Dishwasher leaking reported during closing check',
+  'sand-1303': 'Winter Break Stay thru 11/25 (Beds C-1..F-1)',
+  'sand-1304': 'Winter Break Stay thru 11/25 (Beds C-1, D-1, E-1)',
+  'sand-1305': 'Winter Break Stay thru 11/25 (Beds C-1..F-1)',
+  'sand-1321': 'Note: Room E/F swapped in portal profile on closing form',
+  'sand-1323': '1BR Single (-1) Not Returning',
+  'sand-1326': 'Winter Break Stay thru 11/25 (Beds C-1..F-1)',
+  'sand-1330': 'Bed C-1 Not Returning | Wall paint peeled & bath sink cabinet ajar/broken',
+  'sand-1333': 'Winter Break Stay thru 12/19 (Beds C-1, D-1, E-1)',
+  'sand-1337': 'Winter Break Stay thru 12/19 (Bed B-1)',
+  'sand-1403': 'Bed E-1 Not Returning',
+  'sand-1407': 'Bedroom B curtain pull string tied',
+  'sand-1413': 'Winter Break Stay thru 12/19 (Beds A-1, B-1)',
+  'sand-1433': 'Dishwasher broken reported in E/F notes',
+  'surf-3108': 'RCR Before Winter noted on Bed B-2',
+  'surf-3117': 'Bed B-2 Not Returning',
+  'surf-3125': 'Bedroom Furniture Damage noted on Bed B-1',
+  'surf-3131': 'RCR Before Winter noted on Bed A-1',
+  'surf-3201': 'Winter Break Stay thru 01/02 (Bed A-1 approved stay)',
+  'surf-3204': 'Winter Break Stay thru 11/25 (Bed A-1)',
+  'surf-3212': 'Bathroom A paint stains on wall & back of door chipped',
+  'surf-3229': 'Winter Break Stay thru 01/02 (Bed B-2)',
+  'surf-3231': 'Bed A-2 Not Returning',
+  'surf-3303': 'Beds A-1 & B-2 Lacoste Winter Hold',
+  'surf-3306': '1BR Single (-1) Not Returning',
+  'surf-3307': 'Bed A-1 Not Returning',
+  'surf-3326': 'Approved late stay magnet noted on Bed A-2',
+  'surf-3327': 'Common space light not working',
+  'surf-3414': '1BR Single (-1) Lacoste Paid Hold',
+  'surf-3419': 'Living room light not working (Common)',
+  'surf-3426': 'RCR Before Winter noted on Bed A-2',
+  'surf-3431': 'Approved late stay magnet noted on Bed B-2 | Bed A-1 paint stain',
+};
+
+const WINTER_BREAK_OCCUPIED_IDS = new Set([
+  'sand-1106',
+  'sand-1107',
+  'sand-1111',
+  'sand-1303',
+  'sand-1304',
+  'sand-1305',
+  'sand-1326',
+  'sand-1333',
+  'sand-1337',
+  'sand-1413',
+  'surf-3201',
+  'surf-3204',
+  'surf-3229',
+  'surf-3326',
+  'surf-3431',
+]);
+
+// Exact Verified Victory Village Roster from Zoom Docs: Sand (114 units, 337 beds), Surf (115 units, 410 beds), Sail (115 units, 410 beds)
 export function generateInitialRooms(): RoomRecord[] {
   const rooms: RoomRecord[] = [];
+  const nowIso = new Date().toISOString();
 
-  // 1. SAND (Building 1: Floors 1 to 4 -> 1101..1116, 1201..1216, 1301..1316, 1401..1416)
+  // 1. SAND BUILDING (Floors 1–4: 114 Apartments, 337 Beds)
+  const sandFloor1Suffixes: Array<{ suffix: string; type: '1BR' | '2BR' | '4BR'; uniqueFl1?: boolean }> = [
+    { suffix: '01', type: '4BR' },
+    { suffix: '02', type: '1BR', uniqueFl1: true }, // 1BR on Fl 1, 2BR on Fl 2-4
+    { suffix: '03', type: '4BR' },
+    { suffix: '04', type: '4BR' },
+    { suffix: '05', type: '4BR' },
+    { suffix: '06', type: '4BR' },
+    { suffix: '07', type: '2BR' },
+    { suffix: '09', type: '4BR' },
+    { suffix: '11', type: '2BR' },
+    { suffix: '12', type: '1BR', uniqueFl1: true }, // 1BR on Fl 1, 2BR on Fl 2-4
+    { suffix: '13', type: '1BR', uniqueFl1: true }, // 1BR on Fl 1, 2BR on Fl 2-4
+    { suffix: '16', type: '1BR', uniqueFl1: true }, // 1BR on Fl 1, 2BR on Fl 2-4
+    { suffix: '17', type: '1BR', uniqueFl1: true }, // 1BR on Fl 1, 2BR on Fl 2-4
+    { suffix: '19', type: '2BR' },
+    { suffix: '21', type: '4BR' },
+    { suffix: '25', type: '2BR' },
+    { suffix: '26', type: '4BR' },
+    { suffix: '27', type: '4BR' },
+    { suffix: '28', type: '4BR' },
+    { suffix: '29', type: '4BR' },
+    { suffix: '30', type: '4BR' },
+    { suffix: '31', type: '4BR' },
+    { suffix: '32', type: '4BR' },
+    { suffix: '33', type: '4BR' },
+  ];
+
+  const sandUpperFloorSuffixes: Array<{ suffix: string; type: '1BR' | '2BR' | '4BR' }> = [
+    { suffix: '01', type: '4BR' },
+    { suffix: '02', type: '2BR' },
+    { suffix: '03', type: '4BR' },
+    { suffix: '04', type: '4BR' },
+    { suffix: '05', type: '4BR' },
+    { suffix: '06', type: '4BR' },
+    { suffix: '07', type: '2BR' },
+    { suffix: '09', type: '4BR' },
+    { suffix: '11', type: '2BR' },
+    { suffix: '12', type: '2BR' },
+    { suffix: '13', type: '2BR' },
+    { suffix: '14', type: '1BR' },
+    { suffix: '15', type: '1BR' },
+    { suffix: '16', type: '2BR' },
+    { suffix: '17', type: '2BR' },
+    { suffix: '19', type: '2BR' },
+    { suffix: '21', type: '4BR' },
+    { suffix: '23', type: '1BR' },
+    { suffix: '25', type: '2BR' },
+    { suffix: '26', type: '4BR' },
+    { suffix: '27', type: '4BR' },
+    { suffix: '28', type: '4BR' },
+    { suffix: '29', type: '4BR' },
+    { suffix: '30', type: '4BR' },
+    { suffix: '31', type: '4BR' },
+    { suffix: '32', type: '4BR' },
+    { suffix: '33', type: '4BR' },
+    { suffix: '34', type: '4BR' },
+    { suffix: '35', type: '1BR' },
+    { suffix: '37', type: '2BR' },
+  ];
+
   for (let floor = 1; floor <= 4; floor++) {
-    for (let unit = 1; unit <= 16; unit++) {
-      const suffix = unit.toString().padStart(2, '0');
+    const floorList = floor === 1 ? sandFloor1Suffixes : sandUpperFloorSuffixes;
+    for (const item of floorList) {
+      const suffix = item.suffix;
       const roomNumber = `1${floor}${suffix}`;
-      let archetype: UnitArchetypeCode = 'SAND_4BR_CORNER';
-      let hasCouch = true;
-      let isFirstFloorUnique = false;
+      const id = `sand-${roomNumber}`;
+      const unitNum = parseInt(suffix, 10);
 
-      if (unit === 1 || unit === 16) {
-        archetype = 'SAND_4BR_CORNER';
-      } else if (unit === 2 || unit === 5) {
-        archetype = floor === 1 && unit === 2 ? 'SAND_1BR_TIGHT' : 'SAND_1BR_STD';
+      let archetype: UnitArchetypeCode = 'SAND_4BR_INLINE';
+      let hasCouch = true;
+      const isFirstFloorUnique = floor === 1 && 'uniqueFl1' in item && Boolean(item.uniqueFl1);
+
+      if (item.type === '1BR') {
+        archetype = floor === 1 && suffix === '02' ? 'SAND_1BR_TIGHT' : 'SAND_1BR_STD';
         hasCouch = archetype !== 'SAND_1BR_TIGHT';
-        if (floor === 1 && unit === 2) isFirstFloorUnique = true;
-      } else if (unit === 3 || unit === 4 || unit === 11 || unit === 12) {
+      } else if (item.type === '2BR') {
         archetype = 'SAND_2BR_STD';
-      } else if (floor === 1 && (unit === 6 || unit === 9)) {
-        archetype = 'UNIQUE_1ST_FLOOR_ADA';
-        isFirstFloorUnique = true;
-      } else if (unit >= 7 && unit <= 10) {
-        archetype = 'SAND_4BR_INLINE';
       } else {
-        archetype = 'SAND_4BR_CORNER';
+        archetype = suffix === '01' || suffix === '33' || suffix === '34' ? 'SAND_4BR_CORNER' : 'SAND_4BR_INLINE';
       }
 
       let status: RoomRecord['status'] = 'unvisited';
-      let occupantNote = '';
-      if (floor === 1 && unit === 1) {
+      let occupantNote = ZOOM_DOCS_NON_PERSONAL_NOTES[id] || '';
+      if (floor === 1 && suffix === '01') {
         status = 'rendered_uploaded';
         occupantNote =
-          'BLENDER 2D/3D FLOOR PLAN BUILT & VERIFIED: Polycam (11_21_2026.png/mp4/zip) + 159 photos cross-checked! True Inline 4BR layout (C, D, E, F on West Wing; Living/Dining/Peninsula Kitchen & Baths A/B on East Wing). Outputs: 1101.png, Sand_1101_Master.blend, .glb, .obj, .dxf.';
-      } else if (floor === 1 && (unit === 3 || unit === 7 || unit === 11)) {
+          'BLENDER 2D/3D FLOOR PLAN BUILT & VERIFIED: Polycam (11_21_2026.png/mp4/zip) + 159 photos cross-checked! True Inline 4BR layout (C-1..F-1 on West Wing; Single-Row Kitchen with Over-Range Microwave & Baths A/B on East Wing). Outputs: 1101.png, Sand_1101_Master.blend, Sand_1101_Colored_Textured.blend.';
+      } else if (WINTER_BREAK_OCCUPIED_IDS.has(id)) {
         status = 'occupied_skip';
-        occupantNote = 'B-SHARP / Winter Athlete occupied — skip for now, check upper floor 12' + suffix;
-      } else if (floor > 1 && unit === 1) {
+      } else if (floor > 1 && suffix === '01') {
         status = 'cloned_archetype';
-        occupantNote = 'Cloned from verified Sand 1101 measurements (X01 stack)';
+        occupantNote = occupantNote ? `${occupantNote} | Cloned from verified Sand 1101 (X01 stack)` : 'Cloned from verified Sand 1101 (X01 stack)';
       }
 
       const template = ARCHETYPE_CATALOG[archetype];
       rooms.push({
-        id: `sand-${roomNumber}`,
+        id,
         building: 'sand',
         floor,
         roomNumber,
@@ -1019,108 +1142,133 @@ export function generateInitialRooms(): RoomRecord[] {
         status,
         archetype,
         isFirstFloorUnique,
-        isMirroredHorizontally: unit % 2 === 0,
+        isMirroredHorizontally: unitNum % 2 === 0,
         hasCouch,
-        bathType: archetype === 'UNIQUE_1ST_FLOOR_ADA' ? 'ada_roll_in' : 'shower_stall',
+        bathType: 'shower_stall',
         ceilingHeightFt: floor === 1 ? 9 : 8,
         ceilingHeightIn: 0,
         wallThicknessIn: 5,
         polycamLongWallFt: Number((template.defaultSubRooms[0].lengthFt + template.defaultSubRooms[0].lengthIn / 12).toFixed(2)),
         polycamScanned: status === 'rendered_uploaded',
         photosUploadedOneDrive: status === 'rendered_uploaded',
-        fireMapVerified: floor === 1 && unit === 1,
+        fireMapVerified: floor === 1 && suffix === '01',
         occupantNote,
         subRooms: JSON.parse(JSON.stringify(template.defaultSubRooms)),
-        updatedAt: new Date().toISOString(),
+        updatedAt: nowIso,
       });
     }
   }
 
-  // 2. SAIL (Building 2: Floors 1 to 4 -> 2101..2418)
-  for (let floor = 1; floor <= 4; floor++) {
-    for (let unit = 1; unit <= 18; unit++) {
-      const suffix = unit.toString().padStart(2, '0');
-      const roomNumber = `2${floor}${suffix}`;
-      let archetype: UnitArchetypeCode = 'SAIL_4P_SUITE';
-      let isFirstFloorUnique = false;
+  // 2. SAIL & SURF SHARED SUITE ROSTER (Floors 1–4: 115 Suites, 410 Beds per building)
+  const suiteFloor1Suffixes: Array<{ suffix: string; type: 'SINGLE' | 'DOUBLE_1BR' | 'DOUBLE_2BR'; uniqueFl1?: boolean }> = [
+    { suffix: '03', type: 'DOUBLE_1BR', uniqueFl1: true }, // 1BR Double on Fl 1, 2BR Double Suite on Fl 2-4
+    { suffix: '04', type: 'DOUBLE_1BR', uniqueFl1: true }, // 1BR Double on Fl 1, 2BR Double Suite on Fl 2-4
+    { suffix: '05', type: 'DOUBLE_2BR' },
+    { suffix: '06', type: 'SINGLE' },
+    { suffix: '07', type: 'DOUBLE_2BR' },
+    { suffix: '08', type: 'DOUBLE_2BR' },
+    { suffix: '09', type: 'DOUBLE_2BR' },
+    { suffix: '10', type: 'DOUBLE_2BR' },
+    { suffix: '11', type: 'DOUBLE_2BR' },
+    { suffix: '12', type: 'DOUBLE_2BR' },
+    { suffix: '13', type: 'DOUBLE_2BR' },
+    { suffix: '14', type: 'SINGLE' },
+    { suffix: '15', type: 'DOUBLE_1BR' },
+    { suffix: '17', type: 'DOUBLE_2BR' },
+    { suffix: '18', type: 'DOUBLE_2BR' },
+    { suffix: '19', type: 'DOUBLE_1BR', uniqueFl1: true }, // 1BR Double on Fl 1, 2BR Double Suite on Fl 2-4
+    { suffix: '23', type: 'DOUBLE_2BR' },
+    { suffix: '24', type: 'SINGLE' },
+    { suffix: '25', type: 'DOUBLE_2BR' },
+    { suffix: '26', type: 'DOUBLE_2BR' },
+    { suffix: '27', type: 'DOUBLE_2BR' },
+    { suffix: '28', type: 'DOUBLE_2BR' },
+    { suffix: '30', type: 'DOUBLE_2BR' },
+    { suffix: '31', type: 'DOUBLE_2BR' },
+    { suffix: '33', type: 'DOUBLE_2BR' },
+  ];
 
-      if (unit === 2 || unit === 15) {
-        archetype = 'SAIL_STUDIO';
-      } else if (unit === 4 || unit === 9 || unit === 14) {
-        archetype = 'SAIL_2P_SUITE';
-      } else if (floor === 1 && unit === 6) {
-        archetype = 'UNIQUE_1ST_FLOOR_ADA';
-        isFirstFloorUnique = true;
+  const suiteUpperFloorSuffixes: Array<{ suffix: string; type: 'SINGLE' | 'DOUBLE_1BR' | 'DOUBLE_2BR' }> = [
+    { suffix: '01', type: 'DOUBLE_2BR' },
+    { suffix: '02', type: 'DOUBLE_2BR' },
+    { suffix: '03', type: 'DOUBLE_2BR' },
+    { suffix: '04', type: 'DOUBLE_2BR' },
+    { suffix: '05', type: 'DOUBLE_2BR' },
+    { suffix: '06', type: 'SINGLE' },
+    { suffix: '07', type: 'DOUBLE_2BR' },
+    { suffix: '08', type: 'DOUBLE_2BR' },
+    { suffix: '09', type: 'DOUBLE_2BR' },
+    { suffix: '10', type: 'DOUBLE_2BR' },
+    { suffix: '11', type: 'DOUBLE_2BR' },
+    { suffix: '12', type: 'DOUBLE_2BR' },
+    { suffix: '13', type: 'DOUBLE_2BR' },
+    { suffix: '14', type: 'SINGLE' },
+    { suffix: '15', type: 'DOUBLE_1BR' },
+    { suffix: '17', type: 'DOUBLE_2BR' },
+    { suffix: '18', type: 'DOUBLE_2BR' },
+    { suffix: '19', type: 'DOUBLE_2BR' },
+    { suffix: '20', type: 'DOUBLE_2BR' },
+    { suffix: '21', type: 'DOUBLE_2BR' },
+    { suffix: '23', type: 'DOUBLE_2BR' },
+    { suffix: '24', type: 'SINGLE' },
+    { suffix: '25', type: 'DOUBLE_2BR' },
+    { suffix: '26', type: 'DOUBLE_2BR' },
+    { suffix: '27', type: 'DOUBLE_2BR' },
+    { suffix: '28', type: 'DOUBLE_2BR' },
+    { suffix: '29', type: 'DOUBLE_2BR' },
+    { suffix: '30', type: 'DOUBLE_2BR' },
+    { suffix: '31', type: 'DOUBLE_2BR' },
+    { suffix: '33', type: 'DOUBLE_2BR' },
+  ];
+
+  for (const building of ['sail', 'surf'] as const) {
+    const bldgDigit = building === 'sail' ? '2' : '3';
+    for (let floor = 1; floor <= 4; floor++) {
+      const floorList = floor === 1 ? suiteFloor1Suffixes : suiteUpperFloorSuffixes;
+      for (const item of floorList) {
+        const suffix = item.suffix;
+        const roomNumber = `${bldgDigit}${floor}${suffix}`;
+        const id = `${building}-${roomNumber}`;
+        const unitNum = parseInt(suffix, 10);
+        const isFirstFloorUnique = floor === 1 && 'uniqueFl1' in item && Boolean(item.uniqueFl1);
+
+        let archetype: UnitArchetypeCode;
+        if (item.type === 'SINGLE') {
+          archetype = building === 'sail' ? 'SAIL_STUDIO' : 'SURF_STUDIO';
+        } else if (item.type === 'DOUBLE_1BR') {
+          archetype = building === 'sail' ? 'SAIL_2P_SUITE' : 'SURF_2P_SUITE';
+        } else {
+          archetype = building === 'sail' ? 'SAIL_4P_SUITE' : 'SURF_4P_SUITE';
+        }
+
+        const status: RoomRecord['status'] = WINTER_BREAK_OCCUPIED_IDS.has(id) ? 'occupied_skip' : 'unvisited';
+        const occupantNote = ZOOM_DOCS_NON_PERSONAL_NOTES[id] || '';
+        const template = ARCHETYPE_CATALOG[archetype];
+
+        rooms.push({
+          id,
+          building,
+          floor,
+          roomNumber,
+          stackSuffix: suffix,
+          status,
+          archetype,
+          isFirstFloorUnique,
+          isMirroredHorizontally: unitNum % 2 === 0,
+          hasCouch: true,
+          bathType: 'shower_stall',
+          ceilingHeightFt: 8,
+          ceilingHeightIn: 8,
+          wallThicknessIn: 5,
+          polycamLongWallFt: Number((template.defaultSubRooms[0].lengthFt + template.defaultSubRooms[0].lengthIn / 12).toFixed(2)),
+          polycamScanned: false,
+          photosUploadedOneDrive: false,
+          fireMapVerified: false,
+          occupantNote,
+          subRooms: JSON.parse(JSON.stringify(template.defaultSubRooms)),
+          updatedAt: nowIso,
+        });
       }
-
-      const template = ARCHETYPE_CATALOG[archetype];
-      rooms.push({
-        id: `sail-${roomNumber}`,
-        building: 'sail',
-        floor,
-        roomNumber,
-        stackSuffix: suffix,
-        status: 'unvisited',
-        archetype,
-        isFirstFloorUnique,
-        isMirroredHorizontally: unit % 2 === 0,
-        hasCouch: true,
-        bathType: archetype === 'UNIQUE_1ST_FLOOR_ADA' ? 'ada_roll_in' : 'shower_stall',
-        ceilingHeightFt: 8,
-        ceilingHeightIn: 8,
-        wallThicknessIn: 5,
-        polycamLongWallFt: template.defaultSubRooms[0].lengthFt + template.defaultSubRooms[0].lengthIn / 12,
-        polycamScanned: false,
-        photosUploadedOneDrive: false,
-        fireMapVerified: false,
-        occupantNote: '',
-        subRooms: JSON.parse(JSON.stringify(template.defaultSubRooms)),
-        updatedAt: new Date().toISOString(),
-      });
-    }
-  }
-
-  // 3. SURF (Building 3: Floors 1 to 5 -> 3101..3518)
-  for (let floor = 1; floor <= 5; floor++) {
-    for (let unit = 1; unit <= 18; unit++) {
-      const suffix = unit.toString().padStart(2, '0');
-      const roomNumber = `3${floor}${suffix}`;
-      let archetype: UnitArchetypeCode = 'SURF_4P_SUITE';
-      let isFirstFloorUnique = false;
-
-      if (unit === 2 || unit === 15 || (floor === 5 && unit >= 16)) {
-        archetype = 'SURF_STUDIO';
-      } else if (unit === 4 || unit === 9 || unit === 14) {
-        archetype = 'SURF_2P_SUITE';
-      } else if (floor === 1 && unit === 6) {
-        archetype = 'UNIQUE_1ST_FLOOR_ADA';
-        isFirstFloorUnique = true;
-      }
-
-      const template = ARCHETYPE_CATALOG[archetype];
-      rooms.push({
-        id: `surf-${roomNumber}`,
-        building: 'surf',
-        floor,
-        roomNumber,
-        stackSuffix: suffix,
-        status: 'unvisited',
-        archetype,
-        isFirstFloorUnique,
-        isMirroredHorizontally: unit % 2 === 0,
-        hasCouch: true,
-        bathType: archetype === 'UNIQUE_1ST_FLOOR_ADA' ? 'ada_roll_in' : 'shower_stall',
-        ceilingHeightFt: 8,
-        ceilingHeightIn: 8,
-        wallThicknessIn: 5,
-        polycamLongWallFt: template.defaultSubRooms[0].lengthFt + template.defaultSubRooms[0].lengthIn / 12,
-        polycamScanned: false,
-        photosUploadedOneDrive: false,
-        fireMapVerified: false,
-        occupantNote: '',
-        subRooms: JSON.parse(JSON.stringify(template.defaultSubRooms)),
-        updatedAt: new Date().toISOString(),
-      });
     }
   }
 

@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { put, list } from '@vercel/blob';
+import { put, list, del } from '@vercel/blob';
 import { metric } from '@vercel/functions';
 
-const STATE_BLOB_PATH = 'victory-village/global-state.json';
+const STATE_BLOB_PREFIX = 'victory-village/global-state';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const startedAt = performance.now();
@@ -13,8 +13,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     if (req.method === 'GET') {
-      const { blobs } = await list({ prefix: 'victory-village/' });
-      const existing = blobs.find((b) => b.pathname === STATE_BLOB_PATH) || blobs[0];
+      const { blobs } = await list({ prefix: STATE_BLOB_PREFIX });
+      const sorted = [...blobs].sort(
+        (a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime()
+      );
+      const existing = sorted[0];
 
       if (!existing) {
         metric('state.sync', 1, { method: 'GET', outcome: 'empty' });
@@ -42,14 +45,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (req.method === 'POST') {
       const payload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+      const { blobs } = await list({ prefix: STATE_BLOB_PREFIX });
 
-      const blob = await put(STATE_BLOB_PATH, JSON.stringify(payload), {
+      const freshKey = `${STATE_BLOB_PREFIX}-${Date.now()}.json`;
+      const blob = await put(freshKey, JSON.stringify(payload), {
         access: 'public',
         addRandomSuffix: false,
-        allowOverwrite: true,
         contentType: 'application/json',
         cacheControlMaxAge: 0,
       });
+
+      const oldUrls = blobs.map((b) => b.url).filter((u) => u !== blob.url);
+      if (oldUrls.length > 0) {
+        await del(oldUrls).catch(() => undefined);
+      }
 
       metric('state.sync', 1, { method: 'POST', outcome: 'success' });
       return res.status(200).json({

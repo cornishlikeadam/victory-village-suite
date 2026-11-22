@@ -46,7 +46,7 @@ import {
 } from './utils/spatialCalculators';
 import { OverheadBlueprintPreview } from './components/OverheadBlueprintPreview';
 
-const STORAGE_KEY = 'scad_victory_village_rooms_v3';
+const STORAGE_KEY = 'scad_victory_village_rooms_v4_zoomdocs';
 const HOURS_STORAGE_KEY = 'scad_victory_village_hours_v3';
 
 const STATUS_META: Record<
@@ -145,7 +145,7 @@ export function App() {
           return;
         }
         const payload = await res.json();
-        if (!cancelled && payload.exists && payload.data?.rooms?.length) {
+        if (!cancelled && payload.exists && payload.data?.version === 4 && payload.data?.rooms?.length) {
           setRooms(payload.data.rooms);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.data.rooms));
           if (payload.data.hoursState) {
@@ -179,7 +179,7 @@ export function App() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            version: 2,
+            version: 4,
             updatedAt: new Date().toISOString(),
             rooms: nextRooms,
             hoursState: nextHours,
@@ -291,7 +291,7 @@ export function App() {
     const existingLetters = selectedRoom.subRooms.map((s) => s.code);
     let nextCode = codePreset || 'G';
     if (!codePreset) {
-      for (const candidate of ['C', 'D', 'E', 'F', 'BATH-1', 'BATH-2', 'CLOSET']) {
+      for (const candidate of ['A', 'B', 'C', 'D', 'E', 'F', '-1', 'BATH-1', 'BATH-2', 'CLOSET']) {
         if (!existingLetters.includes(candidate)) {
           nextCode = candidate;
           break;
@@ -300,7 +300,7 @@ export function App() {
     }
     const newLabel =
       labelPreset ||
-      (['C', 'D', 'E', 'F'].includes(nextCode) ? `Bedroom ${nextCode} (Private)` : `Space ${nextCode}`);
+      (['A', 'B', 'C', 'D', 'E', 'F', '-1'].includes(nextCode) ? `Bedroom ${nextCode}` : `Space ${nextCode}`);
 
     updateRoom(selectedRoom.id, (prev) => ({
       ...prev,
@@ -605,7 +605,7 @@ export function App() {
                 All Tabs ({selectedRoom.subRooms.length})
               </button>
               {selectedRoom.subRooms.map((sr) => {
-                const isRoomLetter = ['C', 'D', 'E', 'F'].includes(sr.code);
+                const isRoomLetter = ['A', 'B', 'C', 'D', 'E', 'F', '-1'].includes(sr.code);
                 return (
                   <button
                     key={sr.id}
@@ -704,25 +704,26 @@ export function App() {
               </p>
             </div>
 
-            {/* Sand Room Lettering Rule Banner (C, D, E, F) */}
+            {/* Zoom Docs Verified Building Room System Banner */}
             <div className="p-4 rounded-[12px] bg-[#19191b] border hairline-border space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-[12px] font-mono text-[#f59e0b] flex items-center gap-1.5">
                   <Info className="w-3.5 h-3.5" />
-                  <span>SAND BEDROOM TAB SYSTEM: ROOMS GO C, D, E, F</span>
+                  <span>ZOOM DOCS VERIFIED ROOM ROSTER • SAND (114) / SURF (115) / SAIL (115)</span>
                 </span>
                 <span className="text-[11px] font-mono text-[#4cc38a]">Cloud Sync Active</span>
               </div>
               <p className="text-[13px] leading-[20px] text-[#ededed]">
-                At Sand (`1101`–`1416`), bedroom doors are lettered starting at <strong>C</strong>: a{' '}
-                <strong>1-Bedroom</strong> has tab <code className="font-mono text-[#f59e0b]">Room C</code>; a{' '}
-                <strong>2-Bedroom</strong> has tabs <code className="font-mono text-[#f59e0b]">Room C</code> &{' '}
-                <code className="font-mono text-[#f59e0b]">Room D</code>; and a <strong>4-Bedroom</strong> (like{' '}
-                <code className="font-mono text-[#f59e0b]">1101</code>) has tabs{' '}
-                <code className="font-mono text-[#f59e0b]">Room C</code>,{' '}
-                <code className="font-mono text-[#f59e0b]">Room D</code>,{' '}
-                <code className="font-mono text-[#f59e0b]">Room E</code>, and{' '}
-                <code className="font-mono text-[#f59e0b]">Room F</code>, plus Common Living/Kitchen and Bathroom tabs.
+                At <strong>Sand</strong> (`114 units, 337 beds`): <strong>1BRs</strong> use{' '}
+                <code className="font-mono text-[#f59e0b]">-1</code>, <strong>2BRs</strong> use{' '}
+                <code className="font-mono text-[#f59e0b]">A-1, B-1</code>, and <strong>4BRs</strong> use{' '}
+                <code className="font-mono text-[#f59e0b]">C-1, D-1, E-1, F-1</code>. At{' '}
+                <strong>Surf &amp; Sail</strong> (`115 suites, 410 beds` each): <strong>1BR Singles</strong> use{' '}
+                <code className="font-mono text-[#f59e0b]">-1</code>, <strong>1BR Doubles</strong> use{' '}
+                <code className="font-mono text-[#f59e0b]">-1, -2</code>, and{' '}
+                <strong>2BR Double Suites</strong> have 2 Twin XL beds each in{' '}
+                <code className="font-mono text-[#f59e0b]">Room A (A-1/A-2)</code> &amp;{' '}
+                <code className="font-mono text-[#f59e0b]">Room B (B-1/B-2)</code>.
               </p>
             </div>
           </div>
@@ -879,8 +880,22 @@ export function App() {
                         const isSelected = room.id === selectedRoom.id;
                         const st = STATUS_META[room.status];
                         const bedroomTabs = room.subRooms
-                          .filter((s) => ['C', 'D', 'E', 'F'].includes(s.code))
+                          .filter((s) => ['A', 'B', 'C', 'D', 'E', 'F', '-1'].includes(s.code))
                           .map((s) => s.code);
+                        const shortArchetype =
+                          room.archetype === 'SAND_4BR_CORNER' || room.archetype === 'SAND_4BR_INLINE'
+                            ? '4BR (C-F)'
+                            : room.archetype === 'SAND_2BR_STD'
+                            ? '2BR (A,B)'
+                            : room.archetype === 'SAND_1BR_STD' || room.archetype === 'SAND_1BR_TIGHT'
+                            ? '1BR (-1)'
+                            : room.archetype === 'SURF_4P_SUITE' || room.archetype === 'SAIL_4P_SUITE'
+                            ? '2BR Dbl (4 beds)'
+                            : room.archetype === 'SURF_2P_SUITE' || room.archetype === 'SAIL_2P_SUITE'
+                            ? '1BR Dbl (2 beds)'
+                            : room.archetype === 'SURF_STUDIO' || room.archetype === 'SAIL_STUDIO'
+                            ? '1BR Sgl (-1)'
+                            : ARCHETYPE_CATALOG[room.archetype]?.title.split(' ')[0] || 'Unit';
                         return (
                           <button
                             key={room.id}
@@ -905,12 +920,12 @@ export function App() {
 
                             <div className="space-y-1">
                               <div className="text-[11px] font-mono text-[#f59e0b]">
-                                {bedroomTabs.length > 0 ? `Tabs: ${bedroomTabs.join(', ')}` : 'Studio'}
+                                {shortArchetype} {bedroomTabs.length > 0 ? `• ${bedroomTabs.join(',')}` : ''}
                               </div>
                               <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#85858b]">
                                 {!room.hasCouch && <span className="text-[#f59e0b]">No Couch</span>}
                                 {room.isMirroredHorizontally && <span>Flip-X</span>}
-                                {room.isFirstFloorUnique && <span className="text-[#fbbf24]">Unique</span>}
+                                {room.isFirstFloorUnique && <span className="text-[#fbbf24]">Fl 1 Unique</span>}
                               </div>
                             </div>
                           </button>
@@ -957,7 +972,7 @@ export function App() {
                   <div className="flex flex-wrap gap-1.5">
                     {selectedRoom.subRooms.map((sr) => {
                       const m = computeSubRoomMetrics(sr);
-                      const isBedroom = ['C', 'D', 'E', 'F'].includes(sr.code);
+                      const isBedroom = ['A', 'B', 'C', 'D', 'E', 'F', '-1'].includes(sr.code);
                       return (
                         <button
                           key={sr.id}
@@ -1160,7 +1175,7 @@ export function App() {
                     Show All ({selectedRoom.subRooms.length})
                   </button>
                   {selectedRoom.subRooms.map((sr) => {
-                    const isBed = ['C', 'D', 'E', 'F'].includes(sr.code);
+                    const isBed = ['A', 'B', 'C', 'D', 'E', 'F', '-1'].includes(sr.code);
                     const active = activeSubRoomCode === sr.code;
                     return (
                       <button

@@ -524,7 +524,203 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
 
         {(previewMode === 'interactive_after' || previewMode === 'interactive_before') && (
           <div className="w-full max-w-[680px]">
-            {isInline4BR ? (
+            {hasVerified1102Renders ? (
+              /* TRUE FIELD-VERIFIED SAND 1102 1BR CORNER FLOOR PLAN (20'1" W × 25'9" L — Exact Match to 1102.jpg, Sand_1102_TopDown_Before.jpg, & Polycam Scan) */
+              <svg
+                viewBox="0 0 560 700"
+                className="w-full h-auto max-h-[640px] select-none"
+              >
+                {/* Exterior Shell & Wide-Plank Walnut-Oak Floorplate */}
+                <rect x="35" y="36" width="490" height="628" fill="#8b6b4a" stroke="#2c3038" strokeWidth="10" />
+                {/* Vertical N-S Wood Plank Lines */}
+                {Array.from({ length: 24 }).map((_, idx) => (
+                  <line
+                    key={idx}
+                    x1={52 + idx * 19}
+                    y1="41"
+                    x2={52 + idx * 19}
+                    y2="659"
+                    stroke="#6f5236"
+                    strokeWidth="0.9"
+                    opacity="0.45"
+                  />
+                ))}
+
+                {/* NW Structural Corner Pillar Bump-Out (24" × 24") */}
+                <rect x="40" y="41" width="52" height="52" fill="#d8d2c7" stroke="#2c3038" strokeWidth="5" />
+
+                {/* Central N-S Spine Wall separating NW Living Den from NE Bedroom -1 */}
+                <line x1="283" y1="36" x2="283" y2="344" stroke="#2c3038" strokeWidth="8" />
+                {/* Mid E-W Partition Wall between NW Living / Bath & NE Bedroom / Dining */}
+                <line x1="35" y1="344" x2="200" y2="344" stroke="#2c3038" strokeWidth="8" />
+                <line x1="278" y1="344" x2="300" y2="344" stroke="#2c3038" strokeWidth="8" />
+                <line x1="372" y1="344" x2="525" y2="344" stroke="#2c3038" strokeWidth="8" />
+
+                {/* SW TWO-ZONE BATHROOM (BATH-1: Double Vanity Vestibule + Wet Room w/ Toilet & 60"×32" Bathtub) */}
+                <g opacity={zoneOpacity('BATH-1')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('BATH-1')}>
+                  {/* Warm Stone-Taupe Bathroom Floor */}
+                  <rect x="40" y="348" width="138" height="311" fill="#bfb6a6" />
+                  {Array.from({ length: 7 }).map((_, idx) => (
+                    <line key={`bh-${idx}`} x1="40" y1={388 + idx * 42} x2="178" y2={388 + idx * 42} stroke="#a69c8b" strokeWidth="0.9" opacity="0.6" />
+                  ))}
+                  {Array.from({ length: 3 }).map((_, idx) => (
+                    <line key={`bv-${idx}`} x1={76 + idx * 36} y1="348" x2={76 + idx * 36} y2="659" stroke="#a69c8b" strokeWidth="0.9" opacity="0.6" />
+                  ))}
+                  {/* Bath East Divider Wall (open cased vestibule y=352..456, enclosed wet room y=456..659) */}
+                  <line x1="178" y1="344" x2="178" y2="394" stroke="#2c3038" strokeWidth="8" />
+                  <line x1="178" y1="454" x2="178" y2="664" stroke="#2c3038" strokeWidth="8" />
+                  {/* Linen / Wet-Room West Divider Stub Wall */}
+                  <line x1="35" y1="468" x2="112" y2="468" stroke="#2c3038" strokeWidth="8" />
+                  {/* Wet Room Inward-Swinging Door */}
+                  <line x1="174" y1="468" x2="124" y2="522" stroke="#f8fafc" strokeWidth="4" />
+                  <path d="M 114 468 A 60 60 0 0 0 124 522" fill="none" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 2" />
+
+                  {/* 59" Cultured-Marble Double-Sink Vanity along North Wall */}
+                  <rect x="44" y="350" width="128" height="44" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.5" />
+                  <circle cx="80" cy="372" r="14" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
+                  <circle cx="80" cy="372" r="10" fill="#cbd5e1" />
+                  <circle cx="138" cy="372" r="14" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
+                  <circle cx="138" cy="372" r="10" fill="#cbd5e1" />
+
+                  {/* Porcelain Toilet on West Wall of Wet Room */}
+                  <rect x="44" y="494" width="16" height="34" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
+                  <ellipse cx="76" cy="511" rx="15" ry="12" fill="#ffffff" stroke="#85858b" strokeWidth="1.5" />
+                  <ellipse cx="78" cy="511" rx="9" ry="7" fill="#cbd5e1" />
+
+                  {/* Full-Width 60"×32" Alcove Bathtub / Shower Combo along South Wall */}
+                  <rect x="42" y="576" width="132" height="80" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2" />
+                  <rect x="52" y="586" width="112" height="60" rx="6" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.4" />
+                  <circle cx="150" cy="616" r="4" fill="#64748b" />
+
+                  <rect x="64" y="424" width="84" height="18" rx="3" fill="#18181b" fillOpacity="0.84" />
+                  <text x="106" y="436" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                    BATH-1 (TUB)
+                  </text>
+                </g>
+
+                {/* NW LIVING & STUDY DEN (COMMON) */}
+                <g opacity={zoneOpacity('COMMON')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('COMMON')}>
+                  {/* North Living Window */}
+                  <rect x="148" y="31" width="76" height="10" fill="#bae6fd" stroke="#475569" strokeWidth="1.5" />
+
+                  {/* SW Study Desk Alcove Nib Wall + White Desk (48"×24") + Coral Chair */}
+                  <line x1="178" y1="264" x2="178" y2="344" stroke="#2c3038" strokeWidth="8" />
+                  <rect x="86" y="294" width="78" height="42" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.6" />
+                  <g transform={isBefore ? 'rotate(-10 125 278)' : undefined}>
+                    <rect x="108" y="264" width="34" height="26" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.2" />
+                  </g>
+
+                  {/* 52" 2-Seat Charcoal Loveseat against East Spine Wall */}
+                  <g transform={isBefore ? 'translate(0, -10)' : undefined}>
+                    <rect x="224" y="114" width="52" height="104" rx="4" fill="#334155" stroke="#1e293b" strokeWidth="1.8" />
+                    <rect x="226" y="122" width="36" height="42" rx="2" fill="#475569" stroke="#1e293b" strokeWidth="1" />
+                    <rect x="226" y="168" width="36" height="42" rx="2" fill="#475569" stroke="#1e293b" strokeWidth="1" />
+                  </g>
+
+                  {/* Clean Standard (!isBefore): Coffee Table & 2-Tier Media Stand in NW Living Den */}
+                  {!isBefore && (
+                    <>
+                      <rect x="160" y="132" width="42" height="68" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.6" />
+                      <rect x="46" y="106" width="36" height="118" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.6" />
+                    </>
+                  )}
+
+                  <rect x="86" y="232" width="136" height="18" rx="4" fill="#18181b" fillOpacity="0.84" />
+                  <text x="154" y="244" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                    LIVING &amp; STUDY DEN
+                  </text>
+                </g>
+
+                {/* NE CORNER BEDROOM -1 (Twin XL Bare Naval-Blue Mattress + Dual Windows + South Closet) */}
+                <g opacity={zoneOpacity('-1')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('-1')}>
+                  {/* Corner Dual Windows (North + East) */}
+                  <rect x="330" y="31" width="74" height="10" fill="#bae6fd" stroke="#475569" strokeWidth="1.5" />
+                  <rect x="520" y="108" width="10" height="106" fill="#bae6fd" stroke="#475569" strokeWidth="1.5" />
+
+                  {/* Twin XL Bed (38.5"×84.5" White Frame / 36"×80" Deep Naval-Blue Bare Mattress) */}
+                  <rect x="424" y="48" width="84" height="178" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2" />
+                  <rect x="430" y="54" width="72" height="164" rx="2" fill="#1e3a8a" stroke="#172554" strokeWidth="1.2" />
+
+                  {/* 2-Drawer White Nightstand / Underbed Dresser along North Wall */}
+                  <rect x="366" y="48" width="46" height="50" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.6" />
+
+                  {/* As-Scanned (isBefore): Resident moved Media Stand & Coffee Table inside Bedroom -1 */}
+                  {isBefore && (
+                    <>
+                      <rect x="292" y="106" width="36" height="118" rx="2" fill="#f8fafc" stroke="#f59e0b" strokeWidth="1.8" />
+                      <rect x="344" y="138" width="42" height="68" rx="3" fill="#f8fafc" stroke="#f59e0b" strokeWidth="1.8" />
+                    </>
+                  )}
+
+                  {/* South Open Wire-Shelf Closet Alcove */}
+                  <line x1="382" y1="274" x2="382" y2="344" stroke="#2c3038" strokeWidth="8" />
+                  <rect x="386" y="294" width="132" height="44" fill="#cbd5e1" fillOpacity="0.72" stroke="#64748b" strokeWidth="1.4" />
+                  <text x="452" y="320" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#1e293b" fontWeight="700">
+                    CLOSET
+                  </text>
+
+                  {/* Bedroom Inward-Swinging Door */}
+                  <line x1="296" y1="340" x2="344" y2="282" stroke="#f8fafc" strokeWidth="4" />
+                  <path d="M 366 340 A 70 70 0 0 0 344 282" fill="none" stroke="#e2e8f0" strokeWidth="1.2" strokeDasharray="3 2" />
+
+                  <rect x="314" y="242" width="114" height="18" rx="4" fill="#18181b" fillOpacity="0.84" />
+                  <text x="371" y="254" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                    BEDROOM -1 (TXL)
+                  </text>
+                </g>
+
+                {/* SE DINING FOYER, RECESSED ENTRY 1102, & SOUTH SINGLE-ROW KITCHEN (COMMON) */}
+                <g opacity={zoneOpacity('COMMON')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('COMMON')}>
+                  {/* Double-Wide East Dining Window */}
+                  <rect x="520" y="396" width="10" height="148" fill="#bae6fd" stroke="#475569" strokeWidth="1.5" />
+
+                  {/* 26" Square White Pedestal Bistro Table + 2 Coral Chairs */}
+                  {isBefore ? (
+                    <g>
+                      <rect x="394" y="408" width="52" height="52" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.6" />
+                      <rect x="404" y="376" width="32" height="28" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.2" />
+                      <rect x="448" y="418" width="28" height="32" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.2" />
+                    </g>
+                  ) : (
+                    <g>
+                      <rect x="392" y="410" width="52" height="52" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.6" />
+                      <rect x="402" y="378" width="32" height="28" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.2" />
+                      <rect x="402" y="466" width="32" height="28" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.2" />
+                    </g>
+                  )}
+
+                  {/* South Single-Row Kitchen (West -> East: Single Sink + Granite -> 24" DW -> 30" Stove/Micro -> 27" Fridge) */}
+                  <rect x="284" y="594" width="114" height="62" fill="#a8a29e" stroke="#475569" strokeWidth="1.6" />
+                  {/* Single-Basin Stainless Sink */}
+                  <rect x="294" y="604" width="48" height="38" rx="2" fill="#475569" stroke="#e2e8f0" strokeWidth="2" />
+                  <circle cx="318" cy="623" r="3.5" fill="#cbd5e1" />
+                  {/* 24" Dishwasher section line */}
+                  <line x1="350" y1="594" x2="350" y2="656" stroke="#64748b" strokeWidth="1" strokeDasharray="3 2" />
+                  {/* 30" 4-Burner White Stove + Over-Range Microwave */}
+                  <rect x="398" y="594" width="60" height="62" fill="#f8fafc" stroke="#64748b" strokeWidth="1.6" />
+                  <circle cx="414" cy="612" r="7" fill="#1e293b" />
+                  <circle cx="442" cy="612" r="7" fill="#1e293b" />
+                  <circle cx="414" cy="638" r="7" fill="#1e293b" />
+                  <circle cx="442" cy="638" r="7" fill="#1e293b" />
+                  {/* 27" White Top-Freezer Refrigerator in SE Corner */}
+                  <rect x="458" y="588" width="58" height="68" rx="2" fill="#f8fafc" stroke="#64748b" strokeWidth="1.8" />
+
+                  <rect x="296" y="566" width="194" height="18" rx="4" fill="#18181b" fillOpacity="0.84" />
+                  <text x="393" y="578" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                    SOUTH KITCHEN ROW (NO PENDANTS)
+                  </text>
+
+                  {/* Recessed South Front Entry Door (1102) */}
+                  <rect x="186" y="657" width="84" height="12" fill="#8b6b4a" />
+                  <line x1="270" y1="658" x2="236" y2="594" stroke="#f8fafc" strokeWidth="4" />
+                  <path d="M 192 658 A 76 76 0 0 1 236 594" fill="none" stroke="#e2e8f0" strokeWidth="1.2" strokeDasharray="3 2" />
+                  <rect x="192" y="632" width="76" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
+                  <text x="230" y="644" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#38bdf8" fontWeight="700">
+                    ENTRY 1102
+                  </text>
+                </g>
+              </svg>
+            ) : isInline4BR ? (
               /* TRUE INLINE 4-BEDROOM SAND 1101 BLUEPRINT — Proper Protruding 1-101 East Entry Hallway Behind Stove/Counter Before Bath B + Rich Dark-Blue Mattresses + Clear Counter */
               <svg
                 viewBox="0 0 600 720"

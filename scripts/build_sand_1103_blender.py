@@ -71,19 +71,19 @@ Y_SOUTH_OUTER = 0.000
 Y_SOUTH_IN = WALL_EXT_T                                 # 0.150
 
 # Left Wing Zones (South -> North):
-# 1. SW Bathroom A (Tight Wall-to-Wall Shower Wet Room y=0.150..1.670, x=0.150..2.250; Vertical East Vanity Corridor x=2.377..3.922)
+# 1. SW Bathroom A (Tight Wall-to-Wall Shower Wet Room y=0.150..1.670, x=0.150..2.250 — FLUSH with Kitchen back wall, ZERO void!)
 Y_BATHA_WET_N = 1.670                                   # Exact 5'0" (58" shower wall-to-wall, zero side gap!)
-Y_BATHA_N = 2.650                                       # Slightly lower so galley kitchen has more room
+Y_BATHA_N = Y_BATHA_WET_N                               # Shared plumbing wall between Bath A Wet Room & Kitchen Back Row!
 X_BATH_DIV = 2.250                                      # Tighter wet room (~6'11" E-W)
-# 2. 2-Wall Galley / Peninsula Kitchen (y = 2.777 .. 5.560) — longer back wall for cabinet + stove + fridge!
-Y_KITCH_BACK_S = Y_BATHA_N + WALL_INT_T                 # 2.777
-Y_KITCH_BACK_N = Y_KITCH_BACK_S + 0.72                  # 3.497
-Y_PENIN_S = 4.780
-Y_PENIN_N = Y_PENIN_S + 0.780                           # 5.560 (Granite bar overhang)
-# 3. Entry Door (1-103) + Long Living & Dining Room (y = 5.560 .. 11.400)
-Y_ENTRY_S = 5.820
-Y_ENTRY_N = Y_ENTRY_S + DOOR_ENTRY_W                    # 6.734
-Y_BATHB_S = 11.400
+# 2. 2-Wall Galley / Peninsula Kitchen (y = 1.797 .. 4.600) — flush against Bath A, longer stove/fridge back wall!
+Y_KITCH_BACK_S = Y_BATHA_N + WALL_INT_T                 # 1.797
+Y_KITCH_BACK_N = Y_KITCH_BACK_S + 0.72                  # 2.517
+Y_PENIN_S = 3.820
+Y_PENIN_N = Y_PENIN_S + 0.780                           # 4.600 (Granite bar overhang)
+# 3. Entry Door (1-103) + Long Living & Dining Room (y = 4.600 .. 11.983)
+Y_ENTRY_S = 5.050
+Y_ENTRY_N = Y_ENTRY_S + DOOR_ENTRY_W                    # 5.964
+Y_BATHB_S = 11.983
 # 4. NW Bathroom B (Tight Wall-to-Wall Shower Wet Room y=12.110..13.630, x=0.150..2.250; Vertical East Vanity Corridor)
 Y_BATHB_WET_S = 12.110                                  # Exact 5'0" (58" shower wall-to-wall, zero side gap!)
 Y_NORTH_IN = 13.630
@@ -442,9 +442,9 @@ def build_architecture_shell(mats, col):
     add_box("Floor_Left_Common_Wood", X_WEST_IN, X_SPINE_E, Y_SOUTH_IN, Y_NORTH_IN, -0.08, 0.0, mats["floor_wood"], col)
     add_box("Floor_Right_Bedrooms_Wood", X_SPINE_E, X_EAST_IN, YC_0, Y_NORTH_IN, -0.08, 0.0, mats["floor_wood"], col)
     add_box("Floor_Bath_A_Wet_Stone", X_WEST_IN, X_BATH_DIV + WALL_INT_T, Y_SOUTH_IN, Y_BATHA_WET_N + WALL_INT_T, -0.075, 0.002, mats["floor_bath_wood"], col)
-    add_box("Floor_Bath_A_Vanity_Stone", X_BATH_DIV, X_SPINE_W, Y_SOUTH_IN, Y_BATHA_N - 0.45, -0.075, 0.002, mats["floor_bath_wood"], col)
+    add_box("Floor_Bath_A_Vanity_Stone", X_BATH_DIV, X_SPINE_W, Y_SOUTH_IN, Y_BATHA_WET_N + 0.25, -0.075, 0.002, mats["floor_bath_wood"], col)
     add_box("Floor_Bath_B_Wet_Stone", X_WEST_IN, X_BATH_DIV + WALL_INT_T, Y_BATHB_WET_S - WALL_INT_T, Y_NORTH_IN, -0.075, 0.002, mats["floor_bath_wood"], col)
-    add_box("Floor_Bath_B_Vanity_Stone", X_BATH_DIV, X_SPINE_W, Y_BATHB_S + 0.45, Y_NORTH_IN, -0.075, 0.002, mats["floor_bath_wood"], col)
+    add_box("Floor_Bath_B_Vanity_Stone", X_BATH_DIV, X_SPINE_W, Y_BATHB_WET_S - 0.25, Y_NORTH_IN, -0.075, 0.002, mats["floor_bath_wood"], col)
 
     # Exterior Perimeter
     # South Exterior Wall (Bath A South + East setback under Bedroom C)
@@ -506,29 +506,26 @@ def build_architecture_shell(mats, col):
             spine_cur = d1
     add_wall_segment("Wall_Spine_Top", X_SPINE_W, X_SPINE_E, spine_cur, Y_NORTH_IN, mats, col)
 
-    # ---- SW BATHROOM A (WALL-TO-WALL 58" SHOWER WET ROOM + VERTICAL EAST VANITY CORRIDOR — IMG_5768, 5770, 5771) ----
-    # Kitchen back wall runs longer East (x = 0.15 .. 2.72) for cabinet + 30" stove/microwave + extra counter + 29" fridge!
-    add_wall_segment("Wall_Kitchen_Back_South", X_WEST_IN, 2.72, Y_BATHA_N, Y_KITCH_BACK_S, mats, col, h=WALL_H_KITCHEN)
-    # Tight Bath A Wet Room (x = 0.15 .. 2.25, y = 0.15 .. 1.67 — EXACT shower width, ZERO side gaps!)
-    add_wall_segment("Wall_BathA_Wet_N", X_WEST_IN, X_BATH_DIV + WALL_INT_T, Y_BATHA_WET_N, Y_BATHA_WET_N + WALL_INT_T, mats, col)
+    # ---- SW BATHROOM A (FLUSH SHARED WALL WITH KITCHEN — ZERO VOID BETWEEN KITCHEN & BATH A!) ----
+    # Shared wall separates Bath A Wet Room (South y=0.15..1.67) directly from Kitchen Back Wall (North y=1.797..2.517), running x=0.15..2.72
+    add_wall_segment("Wall_Kitchen_Back_South", X_WEST_IN, 2.72, Y_BATHA_WET_N, Y_KITCH_BACK_S, mats, col, h=WALL_H_KITCHEN)
+    # Tight Bath A Wet Room East Divider Wall + Door (x = 2.25, y = 0.15 .. 1.67)
     ba_dy0 = Y_SOUTH_IN + 0.42
     ba_dy1 = ba_dy0 + DOOR_STD_W
     add_wall_segment("Wall_BathA_Div_S", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, Y_SOUTH_IN, ba_dy0, mats, col)
     add_wall_segment("Wall_BathA_Div_N", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, ba_dy1, Y_BATHA_WET_N, mats, col)
     add_door_assembly("Door_Bath_A_Wet", X_BATH_DIV, ba_dy1, 0, -1, DOOR_STD_W, -38, mats, col)
     # Short step-stool nib wall on East side framing Bath A vertical vanity corridor
-    add_wall_segment("Wall_BathA_Vanity_NibN", X_SPINE_W - 0.62, X_SPINE_W, Y_BATHA_N - 0.48, Y_BATHA_N - 0.48 + WALL_INT_T, mats, col)
+    add_wall_segment("Wall_BathA_Vanity_NibN", X_SPINE_W - 0.62, X_SPINE_W, Y_BATHA_WET_N + 0.18, Y_BATHA_WET_N + 0.18 + WALL_INT_T, mats, col)
 
     # ---- NW BATHROOM B (EXACT N-S MIRROR — WALL-TO-WALL 58" SHOWER WET ROOM + VERTICAL EAST VANITY CORRIDOR) ----
-    # Tight Bath B Wet Room (x = 0.15 .. 2.25, y = 12.11 .. 13.63 — EXACT shower width, ZERO side gaps!)
     add_wall_segment("Wall_BathB_Wet_S", X_WEST_IN, X_BATH_DIV + WALL_INT_T, Y_BATHB_WET_S - WALL_INT_T, Y_BATHB_WET_S, mats, col)
     bb_dy1 = Y_NORTH_IN - 0.42
     bb_dy0 = bb_dy1 - DOOR_STD_W
     add_wall_segment("Wall_BathB_Div_S", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, Y_BATHB_WET_S, bb_dy0, mats, col)
     add_wall_segment("Wall_BathB_Div_N", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, bb_dy1, Y_NORTH_IN, mats, col)
     add_door_assembly("Door_Bath_B_Wet", X_BATH_DIV, bb_dy0, 0, 1, DOOR_STD_W, 38, mats, col)
-    # Short nib wall on East side framing Bath B vertical vanity corridor
-    add_wall_segment("Wall_BathB_Vanity_NibS", X_SPINE_W - 0.62, X_SPINE_W, Y_BATHB_S + 0.42, Y_BATHB_S + 0.42 + WALL_INT_T, mats, col)
+    add_wall_segment("Wall_BathB_Vanity_NibS", X_SPINE_W - 0.62, X_SPINE_W, Y_BATHB_WET_S - 0.30, Y_BATHB_WET_S - 0.30 + WALL_INT_T, mats, col)
 
 
 # ---------------------------------------------------------------------------
@@ -606,7 +603,7 @@ def build_fixtures(mats, col):
         add_box(f"{prefix}_FaucetSpout", fx - 0.11, fx + 0.015, cy - 0.014, cy + 0.014, van_h + 0.09, van_h + 0.115, mats["stainless"], col, bevel=0.004)
 
     # Bathroom A Double Vanity (IMG_5768 & 5770: runs NORTH-SOUTH along EAST wall X_SPINE_W, facing WEST opposite wet-room door!)
-    va_y0, va_y1 = Y_SOUTH_IN + 0.35, Y_SOUTH_IN + 0.35 + van_len
+    va_y0, va_y1 = Y_SOUTH_IN + 0.16, Y_SOUTH_IN + 0.16 + van_len
     add_box("BathA_Vanity_Base", X_SPINE_W - van_dep, X_SPINE_W, va_y0, va_y1, 0.0, van_h - 0.04, mats["furn_white"], col, bevel=0.006)
     add_box("BathA_Vanity_MarbleTop", X_SPINE_W - van_dep - 0.015, X_SPINE_W, va_y0 - 0.01, va_y1 + 0.01, van_h - 0.04, van_h, mats["marble_vanity"], col, bevel=0.008)
     add_box("BathA_Mirror", X_SPINE_W - 0.02, X_SPINE_W, va_y0 + 0.02, va_y1 - 0.02, van_h + 0.14, WALL_H_CUTAWAY - 0.05, mats["mirror_glass"], col)
@@ -627,7 +624,7 @@ def build_fixtures(mats, col):
     add_cylinder("BathA_Toilet_BowlInner", tx, Y_SOUTH_IN + 0.43, 0.37, 0.135, 0.040, 24, mats["basin_shadow"], col)
 
     # Bathroom B Double Vanity (IMG_5761: runs NORTH-SOUTH along EAST wall X_SPINE_W, facing WEST opposite wet-room door!)
-    vb_y1 = Y_NORTH_IN - 0.35
+    vb_y1 = Y_NORTH_IN - 0.16
     vb_y0 = vb_y1 - van_len
     add_box("BathB_Vanity_Base", X_SPINE_W - van_dep, X_SPINE_W, vb_y0, vb_y1, 0.0, van_h - 0.04, mats["furn_white"], col, bevel=0.006)
     add_box("BathB_Vanity_MarbleTop", X_SPINE_W - van_dep - 0.015, X_SPINE_W, vb_y0 - 0.01, vb_y1 + 0.01, van_h - 0.04, van_h, mats["marble_vanity"], col, bevel=0.008)

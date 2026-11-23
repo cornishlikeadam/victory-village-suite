@@ -76,7 +76,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1103',
         dir: '/renders/sand-1103',
-        v: 'v=4',
+        v: 'v=5',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1103.jpg / .png)',
         overheadAlt: 'Sand 1103 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -887,28 +887,27 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <line x1="108" y1="498" x2="108" y2="522" stroke="#64748b" strokeWidth="1" />
                   <rect x="138" y="520" width="38" height="8" fill="#f8fafc" stroke="#64748b" strokeWidth="1" />
 
-                  {/* South Galley Back Wall (Longer run: Cabinet West → 30" 4-Burner Stove/Micro → Counter → 29" White Fridge East) */}
-                  <rect x="55" y="566" width="42" height="38" fill="#6b7280" stroke="#374151" strokeWidth="1.4" />
-                  <rect x="98" y="566" width="48" height="38" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
-                  <circle cx="112" cy="578" r="5" fill="#1e293b" />
-                  <circle cx="132" cy="578" r="5" fill="#1e293b" />
-                  <circle cx="112" cy="593" r="5" fill="#1e293b" />
-                  <circle cx="132" cy="593" r="5" fill="#1e293b" />
-                  <rect x="147" y="566" width="18" height="38" fill="#6b7280" stroke="#374151" strokeWidth="1.3" />
-                  <rect x="168" y="562" width="46" height="42" rx="2" fill="#f8fafc" stroke="#64748b" strokeWidth="1.6" />
+                  {/* South Galley Back Wall — FLUSH against Bath A Wet Room North wall (ZERO void!) */}
+                  <rect x="55" y="618" width="42" height="38" fill="#6b7280" stroke="#374151" strokeWidth="1.4" />
+                  <rect x="98" y="618" width="48" height="38" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
+                  <circle cx="112" cy="630" r="5" fill="#1e293b" />
+                  <circle cx="132" cy="630" r="5" fill="#1e293b" />
+                  <circle cx="112" cy="645" r="5" fill="#1e293b" />
+                  <circle cx="132" cy="645" r="5" fill="#1e293b" />
+                  <rect x="147" y="618" width="18" height="38" fill="#6b7280" stroke="#374151" strokeWidth="1.3" />
+                  <rect x="168" y="614" width="46" height="42" rx="2" fill="#f8fafc" stroke="#64748b" strokeWidth="1.6" />
 
-                  <rect x="66" y="538" width="154" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
-                  <text x="143" y="550" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <rect x="66" y="574" width="154" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
+                  <text x="143" y="586" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
                     GALLEY KITCHEN + 2 STOOLS
                   </text>
                 </g>
 
-                {/* SW BATHROOM A (BATH-1: Tight Wall-to-Wall 58" Shower Wet Room + Vertical East-Wall Vanity Corridor) */}
+                {/* SW BATHROOM A (BATH-1: Flush Shared Wall with Kitchen + Tight Wall-to-Wall 58" Shower + Vertical East Vanity) */}
                 <g opacity={zoneOpacity('BATH-1')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('BATH-1')}>
                   <rect x="55" y="663" width="129" height="82" fill="#bfb6a6" />
-                  <rect x="184" y="628" width="90" height="117" fill="#bfb6a6" />
-                  <line x1="50" y1="608" x2="216" y2="608" stroke="#2c3038" strokeWidth="8" />
-                  <line x1="50" y1="662" x2="186" y2="662" stroke="#2c3038" strokeWidth="7" />
+                  <rect x="184" y="656" width="90" height="89" fill="#bfb6a6" />
+                  <line x1="50" y1="660" x2="216" y2="660" stroke="#2c3038" strokeWidth="8" />
                   {/* Vertical divider between tight West Wet Room and East Vanity Corridor */}
                   <line x1="184" y1="660" x2="184" y2="682" stroke="#2c3038" strokeWidth="7" />
                   <line x1="184" y1="726" x2="184" y2="750" stroke="#2c3038" strokeWidth="7" />

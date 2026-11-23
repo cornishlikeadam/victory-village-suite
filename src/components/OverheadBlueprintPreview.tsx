@@ -64,18 +64,19 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
   const isSand2BR = room.archetype === 'SAND_2BR_STD' || (!isInline4BR && isApartment && bedrooms.length === 2);
 
   const hasVerified1101Renders =
-    room.building === 'sand' &&
-    (room.roomNumber === '1101' || room.archetype === 'SAND_4BR_CORNER' || (room.stackSuffix === '01' && isInline4BR));
+    room.building === 'sand' && (room.roomNumber === '1101' || room.archetype === 'SAND_4BR_CORNER');
   const hasVerified1102Renders = room.building === 'sand' && room.roomNumber === '1102';
   const hasVerified1103Renders =
-    room.building === 'sand' && (room.roomNumber === '1103' || room.archetype === 'SAND_4BR_INLINE');
+    room.building === 'sand' &&
+    (room.roomNumber === '1103' ||
+      (room.archetype === 'SAND_4BR_INLINE' && ['03', '04', '05', '06'].includes(room.roomNumber.slice(-2))));
   const hasVerifiedRenders = hasVerified1101Renders || hasVerified1102Renders || hasVerified1103Renders;
 
   const renderPack = hasVerified1103Renders
     ? {
         code: '1103',
         dir: '/renders/sand-1103',
-        v: 'v=1',
+        v: 'v=2',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1103.jpg / .png)',
         overheadAlt: 'Sand 1103 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -811,24 +812,28 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                 {/* Central N-S Spine Wall separating Left Wing from 4 Stacked East Bedrooms (F, E, D, C) */}
                 <line x1="278" y1="30" x2="278" y2="750" stroke="#2c3038" strokeWidth="8" />
 
-                {/* NW BATHROOM B (BATH-2: Wet Room North + Double-Sink Vanity Vestibule South) */}
+                {/* NW BATHROOM B (BATH-2: Compact Side-Entry Wet Room North + Parallel Double-Sink Vanity Alcove South) */}
                 <g opacity={zoneOpacity('BATH-2')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('BATH-2')}>
-                  <rect x="55" y="35" width="219" height="123" fill="#bfb6a6" />
-                  <line x1="50" y1="158" x2="212" y2="158" stroke="#2c3038" strokeWidth="8" />
-                  <line x1="50" y1="98" x2="212" y2="98" stroke="#2c3038" strokeWidth="7" />
-                  {/* 58" Walk-In Shower (NW) */}
-                  <rect x="57" y="37" width="98" height="57" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
-                  <rect x="65" y="44" width="82" height="43" rx="3" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.2" />
-                  <circle cx="106" cy="65" r="3.5" fill="#64748b" />
-                  {/* Porcelain Toilet */}
-                  <rect x="172" y="39" width="26" height="14" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <ellipse cx="185" cy="66" rx="12" ry="14" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
-                  {/* 59" Double-Sink Cultured Marble Vanity (against South backing wall facing North) */}
-                  <rect x="62" y="122" width="132" height="32" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
-                  <circle cx="96" cy="138" r="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <circle cx="160" cy="138" r="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <rect x="196" y="122" width="66" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
-                  <text x="229" y="134" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <rect x="55" y="35" width="149" height="123" fill="#bfb6a6" />
+                  <line x1="50" y1="158" x2="208" y2="158" stroke="#2c3038" strokeWidth="8" />
+                  <line x1="50" y1="100" x2="208" y2="100" stroke="#2c3038" strokeWidth="7" />
+                  {/* East Wet-Room Side-Entry Wall + Door */}
+                  <line x1="204" y1="30" x2="204" y2="46" stroke="#2c3038" strokeWidth="7" />
+                  <line x1="204" y1="88" x2="204" y2="104" stroke="#2c3038" strokeWidth="7" />
+                  <line x1="204" y1="86" x2="174" y2="62" stroke="#f8fafc" strokeWidth="3.5" />
+                  {/* 58" Walk-In Shower spanning FULL West Back Wall */}
+                  <rect x="57" y="37" width="48" height="60" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                  <rect x="62" y="42" width="38" height="50" rx="3" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.2" />
+                  <circle cx="81" cy="67" r="3" fill="#64748b" />
+                  {/* Porcelain Toilet on North Wall right inside East doorway */}
+                  <rect x="138" y="38" width="24" height="13" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <ellipse cx="150" cy="63" rx="11" ry="13" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
+                  {/* 59" Double-Sink Cultured Marble Vanity (against North plumbing wall facing South) */}
+                  <rect x="58" y="104" width="118" height="28" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
+                  <circle cx="88" cy="118" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <circle cx="144" cy="118" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <rect x="208" y="122" width="64" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
+                  <text x="240" y="134" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
                     BATH-B
                   </text>
                 </g>
@@ -897,34 +902,38 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   </text>
                 </g>
 
-                {/* SW BATHROOM A (BATH-1: Double-Sink Vanity Vestibule North + Enclosed Wet Room South) */}
+                {/* SW BATHROOM A (BATH-1: Parallel Double-Sink Vanity Alcove North + Compact Side-Entry Wet Room South) */}
                 <g opacity={zoneOpacity('BATH-1')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('BATH-1')}>
-                  <rect x="55" y="612" width="219" height="133" fill="#bfb6a6" />
-                  <line x1="50" y1="608" x2="212" y2="608" stroke="#2c3038" strokeWidth="8" />
-                  <line x1="50" y1="674" x2="212" y2="674" stroke="#2c3038" strokeWidth="7" />
+                  <rect x="55" y="612" width="149" height="133" fill="#bfb6a6" />
+                  <line x1="50" y1="608" x2="208" y2="608" stroke="#2c3038" strokeWidth="8" />
+                  <line x1="50" y1="674" x2="208" y2="674" stroke="#2c3038" strokeWidth="7" />
+                  {/* East Wet-Room Side-Entry Wall + Door */}
+                  <line x1="204" y1="670" x2="204" y2="690" stroke="#2c3038" strokeWidth="7" />
+                  <line x1="204" y1="732" x2="204" y2="750" stroke="#2c3038" strokeWidth="7" />
+                  <line x1="204" y1="692" x2="174" y2="716" stroke="#f8fafc" strokeWidth="3.5" />
                   {/* 59" Double-Sink Cultured Marble Vanity (against North backing wall facing South) */}
-                  <rect x="62" y="612" width="132" height="32" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
-                  <circle cx="96" cy="628" r="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <circle cx="160" cy="628" r="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  {/* 58" Walk-In Shower (SW) */}
-                  <rect x="57" y="684" width="98" height="58" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
-                  <rect x="65" y="691" width="82" height="44" rx="3" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.2" />
-                  <circle cx="106" cy="713" r="3.5" fill="#64748b" />
-                  {/* Porcelain Toilet */}
-                  <rect x="172" y="726" width="26" height="14" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <ellipse cx="185" cy="712" rx="12" ry="14" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
-                  <rect x="196" y="636" width="66" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
-                  <text x="229" y="648" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <rect x="58" y="612" width="118" height="28" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
+                  <circle cx="88" cy="626" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <circle cx="144" cy="626" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  {/* 58" Walk-In Shower spanning FULL West Back Wall */}
+                  <rect x="57" y="680" width="48" height="63" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                  <rect x="62" y="685" width="38" height="53" rx="3" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.2" />
+                  <circle cx="81" cy="711" r="3" fill="#64748b" />
+                  {/* Porcelain Toilet on South Wall right inside East doorway */}
+                  <rect x="138" y="728" width="24" height="13" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <ellipse cx="150" cy="715" rx="11" ry="13" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
+                  <rect x="208" y="636" width="64" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
+                  <text x="240" y="648" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
                     BATH-A
                   </text>
                 </g>
 
-                {/* RIGHT WING: 4 STACKED EAST SINGLE-WINDOW BEDROOMS (F, E, D, C — North → South) */}
+                {/* RIGHT WING: 4 STACKED EAST SINGLE-WINDOW BEDROOMS (F, E, D, C — Alternating Closets & Beds!) */}
                 {[
-                  { code: 'F', y0: 30, y1: 210 },
-                  { code: 'E', y0: 210, y1: 390 },
-                  { code: 'D', y0: 390, y1: 570 },
-                  { code: 'C', y0: 570, y1: 750 },
+                  { code: 'F', y0: 30, y1: 210, mirrored: false },
+                  { code: 'E', y0: 210, y1: 390, mirrored: true },
+                  { code: 'D', y0: 390, y1: 570, mirrored: false },
+                  { code: 'C', y0: 570, y1: 750, mirrored: false },
                 ].map((bed, bIdx) => (
                   <g
                     key={bed.code}
@@ -936,20 +945,33 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                     {bIdx > 0 && <line x1="278" y1={bed.y0} x2="510" y2={bed.y0} stroke="#2c3038" strokeWidth="7" />}
                     {/* Single East Window (37.5"×58.5") */}
                     <rect x="505" y={bed.y0 + 62} width="10" height="56" fill="#bae6fd" stroke="#475569" strokeWidth="1.4" />
-                    {/* 68"×30" Open Wire-Shelf Closet Alcove along Spine Wall */}
-                    <rect x="282" y={bed.y0 + 12} width="38" height="82" fill="#cbd5e1" fillOpacity="0.45" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 2" />
-                    <line x1="278" y1={bed.y0 + 96} x2="322" y2={bed.y0 + 96} stroke="#2c3038" strokeWidth="6" />
-                    {/* Full/Double White Bed + Bare Deep Naval-Blue Mattress */}
-                    <rect x="378" y={bed.y0 + 14} width="122" height="82" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
-                    <rect x="384" y={bed.y0 + 20} width="110" height="70" rx="2" fill="#1e3a8a" stroke="#172554" strokeWidth="1.2" />
-                    {/* 48"×24" White Desk + Coral Chair */}
-                    <rect x="424" y={bed.y0 + 114} width="76" height="38" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
-                    <g transform={isBefore ? `rotate(${bIdx % 2 === 0 ? -12 : 14} 404 ${bed.y0 + 132})` : undefined}>
-                      <rect x="390" y={bed.y0 + 118} width="26" height="28" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.1" />
-                    </g>
+                    {/* 68"×30" Open Wire-Shelf Closet Alcove along Spine Wall (F/D/C South; E Mirrored North!) */}
+                    {bed.mirrored ? (
+                      <>
+                        <rect x="282" y={bed.y0 + 10} width="38" height="82" fill="#cbd5e1" fillOpacity="0.45" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 2" />
+                        <line x1="278" y1={bed.y0 + 94} x2="322" y2={bed.y0 + 94} stroke="#2c3038" strokeWidth="6" />
+                        {/* Bed North (headboard East) */}
+                        <rect x="378" y={bed.y0 + 14} width="122" height="82" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                        <rect x="384" y={bed.y0 + 20} width="110" height="70" rx="2" fill="#1e3a8a" stroke="#172554" strokeWidth="1.2" />
+                        {/* Desk South */}
+                        <rect x="404" y={bed.y0 + 126} width="76" height="38" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
+                        <rect x="428" y={bed.y0 + 100} width="26" height="24" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.1" />
+                      </>
+                    ) : (
+                      <>
+                        <rect x="282" y={bed.y1 - 92} width="38" height="82" fill="#cbd5e1" fillOpacity="0.45" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 2" />
+                        <line x1="278" y1={bed.y1 - 94} x2="322" y2={bed.y1 - 94} stroke="#2c3038" strokeWidth="6" />
+                        {/* Bed South (headboard East for D/F) */}
+                        <rect x="378" y={bed.y1 - 96} width="122" height="82" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                        <rect x="384" y={bed.y1 - 90} width="110" height="70" rx="2" fill="#1e3a8a" stroke="#172554" strokeWidth="1.2" />
+                        {/* Desk North */}
+                        <rect x="404" y={bed.y0 + 16} width="76" height="38" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
+                        <rect x="428" y={bed.y0 + 56} width="26" height="24" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.1" />
+                      </>
+                    )}
                     {/* Bedroom Badge */}
-                    <rect x="292" y={bed.y0 + 146} width="72" height="18" rx="3" fill="#18181b" fillOpacity="0.86" />
-                    <text x="328" y={bed.y0 + 158} textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                    <rect x="292" y={bed.y0 + 82} width="64" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
+                    <text x="324" y={bed.y0 + 94} textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
                       BED {bed.code}
                     </text>
                   </g>

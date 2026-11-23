@@ -64,11 +64,65 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
   const isSand2BR = room.archetype === 'SAND_2BR_STD' || (!isInline4BR && isApartment && bedrooms.length === 2);
 
   const hasVerified1101Renders =
-    room.building === 'sand' && (room.roomNumber === '1101' || (room.stackSuffix === '01' && isInline4BR));
+    room.building === 'sand' &&
+    (room.roomNumber === '1101' || room.archetype === 'SAND_4BR_CORNER' || (room.stackSuffix === '01' && isInline4BR));
   const hasVerified1102Renders = room.building === 'sand' && room.roomNumber === '1102';
-  const hasVerifiedRenders = hasVerified1101Renders || hasVerified1102Renders;
+  const hasVerified1103Renders =
+    room.building === 'sand' && (room.roomNumber === '1103' || room.archetype === 'SAND_4BR_INLINE');
+  const hasVerifiedRenders = hasVerified1101Renders || hasVerified1102Renders || hasVerified1103Renders;
 
-  const renderPack = hasVerified1102Renders
+  const renderPack = hasVerified1103Renders
+    ? {
+        code: '1103',
+        dir: '/renders/sand-1103',
+        v: 'v=1',
+        overheadTab: 'Overhead 3D Realistic Floor Plan (1103.jpg / .png)',
+        overheadAlt: 'Sand 1103 Ultra-HD Rich Color Overhead 3D Floor Plan',
+        overheadCaption:
+          'Ultra-HD (2800×3360) AgX Punchy + EEVEE Next Raytraced GI/AO — 4BR Inline Master (52 Units), 2-Wall Galley/Peninsula Kitchen + 2 Lime-Yellow Bar Stools, 3-Seat Sofa + 1-Seat Armchair, 60"×30" Dining Table, & 4 East Bedrooms (C, D, E, F)',
+        closeupTab: '3D Galley Kitchen + Bar Stools + Entry',
+        closeupFile: 'Sand_1103_Closeup_Galley_Entry.jpg',
+        closeupAlt: 'Sand 1103 Closeup of 2-Wall Galley Kitchen, Granite Peninsula with 2 Lime Bar Stools, and Recessed West Entry',
+        closeupCaption:
+          'Field-Verified 2-Wall Galley Kitchen (Back Wall: Cabinet → 30" Stove/Micro → 27" Fridge; North Peninsula: Sink + 24" DW + 2 Lime-Yellow Bar Stools) & Recessed West Entry (1-103)',
+        dollhouseFile: 'Sand_1103_Dollhouse_3D.jpg',
+        dollhouseAlt: 'Sand 1103 Blender 3D Dollhouse Cutaway',
+        dollhouseCaption:
+          'Blender 5.3.0 AgX Punchy 3D Cutaway Dollhouse Perspective — SW Bath A, Galley Kitchen + Peninsula Bar Stools, Living/Dining (Sofa + Armchair), NW Bath B, & 4 Stacked East Bedrooms',
+        polycamTab: 'Polycam Scan (11_22_2026)',
+        polycamAlt: 'Sand 1103 Original Polycam X-Ray Scan',
+        polycamCaption:
+          'Original Polycam 2D X-Ray Wall Trace (11_22_2026.blueprint .png) — Verified 4BR Inline Master Footprint Cloned Across 52 Sand Inline Units',
+        comparisonFile: 'Sand_1103_Comparison_Sheet.jpg',
+        comparisonAlt: 'Sand 1103 4-Panel Comparison Sheet',
+        comparisonCaption:
+          'Cross-Check Verification: Polycam Scan vs Frame 1 (As-Scanned) vs Ultra-HD Overhead 3D (1103.jpg Clean Standard) vs 3D Dollhouse',
+        glbFile: 'Sand_1103_Clean.glb',
+        dxfFile: 'Sand_1103_2D_Blueprint.dxf',
+        eyeViews: [
+          {
+            file: 'Sand_1103_Eye_Entry_1103.jpg',
+            alt: 'Sand 1103 Eye-Level Entry Foyer 1-103 View',
+            caption: 'Recessed West Entry (1-103) Approach: Peninsula Bar Counter + 2 Lime-Yellow SCAD Bar Stools (Right) & Living/Dining Ahead',
+          },
+          {
+            file: 'Sand_1103_Eye_Galley_Kitchen.jpg',
+            alt: 'Sand 1103 Eye-Level 2-Wall Galley Kitchen',
+            caption: '2-Wall Galley Kitchen: Back Wall (Cabinet → 30" Stove/Micro → 27" Fridge) Opposite Granite Peninsula (Sink + 24" DW)',
+          },
+          {
+            file: 'Sand_1103_Eye_Living_Kitchen.jpg',
+            alt: 'Sand 1103 Eye-Level Living & Dining Room',
+            caption: 'Common Living & Dining (148.5" Wide): 3-Seat Charcoal Sofa, 1-Seat Charcoal Armchair, 2-Tier Media Stand (NO TV), & 60"×30" Dining Table + 4 Coral Chairs',
+          },
+          {
+            file: 'Sand_1103_Eye_Bedroom_D.jpg',
+            alt: 'Sand 1103 Eye-Level Bedroom D Standard',
+            caption: 'East Single-Window Bedroom Standard (C/D/E/F): Full/Double Bed + Bare Naval-Blue Mattress, 48"×24" Desk + Coral Chair, & 68" Open Wire Closet',
+          },
+        ],
+      }
+    : hasVerified1102Renders
     ? {
         code: '1102',
         dir: '/renders/sand-1102',
@@ -297,10 +351,18 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
       <div className="p-4 sm:p-5 bg-[#e9e5e0] text-[#171717] flex flex-col items-center justify-center relative">
         {previewMode === 'blender_ortho' && renderPack && (
           <div className="w-full max-w-[680px] flex flex-col items-center">
+            {isMirrored && room.roomNumber !== renderPack.code && (
+              <span className="mb-2 px-2.5 py-0.5 rounded bg-[#18181b] text-[#38bdf8] text-[10px] font-mono font-semibold">
+                AUTO FLIP-X MIRRORED FROM MASTER SAND {renderPack.code}
+              </span>
+            )}
             <img
               src={`${renderPack.dir}/${renderPack.code}.jpg?${renderPack.v}`}
               alt={renderPack.overheadAlt}
               className="w-full max-w-[560px] h-auto rounded-lg border border-[#cfc9be]"
+              style={{
+                transform: isMirrored && room.roomNumber !== renderPack.code ? 'scaleX(-1)' : undefined,
+              }}
             />
             <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
               {renderPack.overheadCaption}
@@ -719,6 +781,179 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                     ENTRY 1102
                   </text>
                 </g>
+              </svg>
+            ) : hasVerified1103Renders ? (
+              /* TRUE-SCALE SAND 1103 (SAND_4BR_INLINE — 52 UNITS) — Left Wing: NW Bath B, Living/Dining (Sofa + Armchair + 60" Table), Recessed West Entry, 2-Wall Galley Kitchen + 2 Lime Bar Stools, SW Bath A; Right Wing: 4 Stacked East Bedrooms (F, E, D, C) */
+              <svg
+                viewBox="0 0 560 780"
+                className="w-full h-auto max-h-[680px] select-none"
+                style={{
+                  transform: isMirrored ? 'scaleX(-1)' : undefined,
+                }}
+              >
+                {/* Main Floorplate (Warm Walnut-Oak LVP) */}
+                <rect x="50" y="30" width="460" height="720" fill="#8b6b4a" stroke="#2c3038" strokeWidth="9" />
+
+                {/* Subtle Vertical N-S Wide-Plank Wood Flooring */}
+                {Array.from({ length: 23 }).map((_, idx) => (
+                  <line
+                    key={`p1103-${idx}`}
+                    x1={64 + idx * 19}
+                    y1="35"
+                    x2={64 + idx * 19}
+                    y2="745"
+                    stroke="#6f5236"
+                    strokeWidth="0.9"
+                    opacity="0.45"
+                  />
+                ))}
+
+                {/* Central N-S Spine Wall separating Left Wing from 4 Stacked East Bedrooms (F, E, D, C) */}
+                <line x1="278" y1="30" x2="278" y2="750" stroke="#2c3038" strokeWidth="8" />
+
+                {/* NW BATHROOM B (BATH-2: Wet Room North + Double-Sink Vanity Vestibule South) */}
+                <g opacity={zoneOpacity('BATH-2')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('BATH-2')}>
+                  <rect x="55" y="35" width="219" height="123" fill="#bfb6a6" />
+                  <line x1="50" y1="158" x2="212" y2="158" stroke="#2c3038" strokeWidth="8" />
+                  <line x1="50" y1="98" x2="212" y2="98" stroke="#2c3038" strokeWidth="7" />
+                  {/* 58" Walk-In Shower (NW) */}
+                  <rect x="57" y="37" width="98" height="57" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                  <rect x="65" y="44" width="82" height="43" rx="3" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.2" />
+                  <circle cx="106" cy="65" r="3.5" fill="#64748b" />
+                  {/* Porcelain Toilet */}
+                  <rect x="172" y="39" width="26" height="14" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <ellipse cx="185" cy="66" rx="12" ry="14" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
+                  {/* 59" Double-Sink Cultured Marble Vanity (against South backing wall facing North) */}
+                  <rect x="62" y="122" width="132" height="32" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
+                  <circle cx="96" cy="138" r="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <circle cx="160" cy="138" r="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <rect x="196" y="122" width="66" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
+                  <text x="229" y="134" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                    BATH-B
+                  </text>
+                </g>
+
+                {/* CENTRAL LIVING & DINING ROOM (COMMON — 148.5" Wide) */}
+                <g opacity={zoneOpacity('COMMON')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('COMMON')}>
+                  {/* 1-Seat Charcoal Armchair (NW Living) */}
+                  <g transform={isBefore ? 'rotate(12 88 205)' : undefined}>
+                    <rect x="64" y="182" width="48" height="48" rx="4" fill="#334155" stroke="#1e293b" strokeWidth="1.6" />
+                    <rect x="74" y="188" width="32" height="36" rx="2" fill="#475569" stroke="#1e293b" strokeWidth="1" />
+                  </g>
+                  {/* 3-Seat Charcoal Sofa (West Wall) */}
+                  <rect x="64" y="246" width="52" height="118" rx="4" fill="#334155" stroke="#1e293b" strokeWidth="1.8" />
+                  <rect x="76" y="252" width="36" height="33" rx="2" fill="#475569" stroke="#1e293b" strokeWidth="1" />
+                  <rect x="76" y="288" width="36" height="33" rx="2" fill="#475569" stroke="#1e293b" strokeWidth="1" />
+                  <rect x="76" y="324" width="36" height="33" rx="2" fill="#475569" stroke="#1e293b" strokeWidth="1" />
+                  {/* Coffee Table + 2-Tier White Media Stand (NO TV) */}
+                  <rect x="128" y="274" width="36" height="62" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.4" />
+                  <rect x="64" y="374" width="34" height="50" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
+
+                  {/* 60"×30" White Dining Table + 4 Coral Chairs along East Spine */}
+                  <rect x="206" y="218" width="44" height="86" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                  {[232, 274].map((cy, i) => (
+                    <g key={`dch-${i}`}>
+                      <rect x="184" y={cy} width="18" height="22" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.1" />
+                      <rect x="254" y={cy} width="18" height="22" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.1" />
+                    </g>
+                  ))}
+
+                  <rect x="94" y="346" width="136" height="18" rx="4" fill="#18181b" fillOpacity="0.84" />
+                  <text x="162" y="358" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                    LIVING &amp; DINING (148.5&quot; W)
+                  </text>
+
+                  {/* Recessed West Entry Door (1-103) directly North of Kitchen Peninsula */}
+                  <rect x="44" y="432" width="12" height="52" fill="#8b6b4a" />
+                  <line x1="52" y1="434" x2="96" y2="458" stroke="#f8fafc" strokeWidth="4" />
+                  <rect x="58" y="440" width="76" height="17" rx="3" fill="#18181b" fillOpacity="0.88" />
+                  <text x="96" y="452" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#38bdf8" fontWeight="700">
+                    ENTRY {room.roomNumber}
+                  </text>
+
+                  {/* 2-WALL GALLEY / PENINSULA KITCHEN + 2 LIME-YELLOW BAR STOOLS */}
+                  {/* 2 Lime-Yellow / Chartreuse SCAD Bar Stools along North Peninsula Overhang */}
+                  <circle cx="116" cy="478" r="11" fill="#a3b13b" stroke="#4d5c16" strokeWidth="1.6" />
+                  <circle cx="170" cy="478" r="11" fill="#a3b13b" stroke="#4d5c16" strokeWidth="1.6" />
+
+                  {/* North Granite Peninsula Bar (Sink + 24" DW) */}
+                  <rect x="55" y="492" width="166" height="36" fill="#6b7280" stroke="#374151" strokeWidth="1.6" />
+                  <rect x="86" y="498" width="44" height="24" rx="2" fill="#e2e8f0" stroke="#475569" strokeWidth="1.2" />
+                  <line x1="108" y1="498" x2="108" y2="522" stroke="#64748b" strokeWidth="1" />
+                  <rect x="138" y="520" width="38" height="8" fill="#f8fafc" stroke="#64748b" strokeWidth="1" />
+
+                  {/* South Galley Back Wall (Cabinet West → 30" 4-Burner Stove/Micro → 27" White Fridge East) */}
+                  <rect x="55" y="566" width="34" height="38" fill="#6b7280" stroke="#374151" strokeWidth="1.4" />
+                  <rect x="90" y="566" width="48" height="38" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
+                  <circle cx="104" cy="578" r="5" fill="#1e293b" />
+                  <circle cx="124" cy="578" r="5" fill="#1e293b" />
+                  <circle cx="104" cy="593" r="5" fill="#1e293b" />
+                  <circle cx="124" cy="593" r="5" fill="#1e293b" />
+                  <rect x="142" y="562" width="46" height="42" rx="2" fill="#f8fafc" stroke="#64748b" strokeWidth="1.6" />
+
+                  <rect x="66" y="538" width="154" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
+                  <text x="143" y="550" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                    GALLEY KITCHEN + 2 STOOLS
+                  </text>
+                </g>
+
+                {/* SW BATHROOM A (BATH-1: Double-Sink Vanity Vestibule North + Enclosed Wet Room South) */}
+                <g opacity={zoneOpacity('BATH-1')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('BATH-1')}>
+                  <rect x="55" y="612" width="219" height="133" fill="#bfb6a6" />
+                  <line x1="50" y1="608" x2="212" y2="608" stroke="#2c3038" strokeWidth="8" />
+                  <line x1="50" y1="674" x2="212" y2="674" stroke="#2c3038" strokeWidth="7" />
+                  {/* 59" Double-Sink Cultured Marble Vanity (against North backing wall facing South) */}
+                  <rect x="62" y="612" width="132" height="32" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
+                  <circle cx="96" cy="628" r="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <circle cx="160" cy="628" r="10" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  {/* 58" Walk-In Shower (SW) */}
+                  <rect x="57" y="684" width="98" height="58" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                  <rect x="65" y="691" width="82" height="44" rx="3" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.2" />
+                  <circle cx="106" cy="713" r="3.5" fill="#64748b" />
+                  {/* Porcelain Toilet */}
+                  <rect x="172" y="726" width="26" height="14" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <ellipse cx="185" cy="712" rx="12" ry="14" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
+                  <rect x="196" y="636" width="66" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
+                  <text x="229" y="648" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                    BATH-A
+                  </text>
+                </g>
+
+                {/* RIGHT WING: 4 STACKED EAST SINGLE-WINDOW BEDROOMS (F, E, D, C — North → South) */}
+                {[
+                  { code: 'F', y0: 30, y1: 210 },
+                  { code: 'E', y0: 210, y1: 390 },
+                  { code: 'D', y0: 390, y1: 570 },
+                  { code: 'C', y0: 570, y1: 750 },
+                ].map((bed, bIdx) => (
+                  <g
+                    key={bed.code}
+                    opacity={zoneOpacity(bed.code)}
+                    className="cursor-pointer"
+                    onClick={() => onSelectSubRoomCode?.(bed.code)}
+                  >
+                    {/* Divider Wall between bedrooms */}
+                    {bIdx > 0 && <line x1="278" y1={bed.y0} x2="510" y2={bed.y0} stroke="#2c3038" strokeWidth="7" />}
+                    {/* Single East Window (37.5"×58.5") */}
+                    <rect x="505" y={bed.y0 + 62} width="10" height="56" fill="#bae6fd" stroke="#475569" strokeWidth="1.4" />
+                    {/* 68"×30" Open Wire-Shelf Closet Alcove along Spine Wall */}
+                    <rect x="282" y={bed.y0 + 12} width="38" height="82" fill="#cbd5e1" fillOpacity="0.45" stroke="#64748b" strokeWidth="1.2" strokeDasharray="3 2" />
+                    <line x1="278" y1={bed.y0 + 96} x2="322" y2={bed.y0 + 96} stroke="#2c3038" strokeWidth="6" />
+                    {/* Full/Double White Bed + Bare Deep Naval-Blue Mattress */}
+                    <rect x="378" y={bed.y0 + 14} width="122" height="82" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                    <rect x="384" y={bed.y0 + 20} width="110" height="70" rx="2" fill="#1e3a8a" stroke="#172554" strokeWidth="1.2" />
+                    {/* 48"×24" White Desk + Coral Chair */}
+                    <rect x="424" y={bed.y0 + 114} width="76" height="38" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
+                    <g transform={isBefore ? `rotate(${bIdx % 2 === 0 ? -12 : 14} 404 ${bed.y0 + 132})` : undefined}>
+                      <rect x="390" y={bed.y0 + 118} width="26" height="28" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.1" />
+                    </g>
+                    {/* Bedroom Badge */}
+                    <rect x="292" y={bed.y0 + 146} width="72" height="18" rx="3" fill="#18181b" fillOpacity="0.86" />
+                    <text x="328" y={bed.y0 + 158} textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                      BED {bed.code}
+                    </text>
+                  </g>
+                ))}
               </svg>
             ) : isInline4BR ? (
               /* TRUE INLINE 4-BEDROOM SAND 1101 BLUEPRINT — Proper Protruding 1-101 East Entry Hallway Behind Stove/Counter Before Bath B + Rich Dark-Blue Mattresses + Clear Counter */

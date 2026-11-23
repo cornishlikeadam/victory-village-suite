@@ -812,10 +812,10 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                 {/* Central N-S Spine Wall separating Left Wing from 4 Stacked East Bedrooms (F, E, D, C) */}
                 <line x1="278" y1="30" x2="278" y2="750" stroke="#2c3038" strokeWidth="8" />
 
-                {/* NW BATHROOM B (BATH-2: Tight Wall-to-Wall 58" Shower Wet Room + Vertical East-Wall Vanity Corridor) */}
+                {/* NW BATHROOM B (BATH-2: Exact Mirror of Bath A — 82px Wall-to-Wall Shower Wet Room + 89px Vertical East Vanity Corridor) */}
                 <g opacity={zoneOpacity('BATH-2')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('BATH-2')}>
                   <rect x="55" y="35" width="129" height="82" fill="#bfb6a6" />
-                  <rect x="184" y="35" width="90" height="114" fill="#bfb6a6" />
+                  <rect x="184" y="35" width="90" height="89" fill="#bfb6a6" />
                   <line x1="50" y1="118" x2="186" y2="118" stroke="#2c3038" strokeWidth="8" />
                   {/* Vertical divider between tight West Wet Room and East Vanity Corridor */}
                   <line x1="184" y1="30" x2="184" y2="54" stroke="#2c3038" strokeWidth="7" />
@@ -829,11 +829,11 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="128" y="38" width="24" height="13" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
                   <ellipse cx="140" cy="63" rx="11" ry="13" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
                   {/* 59" Double-Sink Vanity running NORTH-SOUTH along East Spine Wall facing West */}
-                  <rect x="242" y="44" width="30" height="92" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
-                  <circle cx="257" cy="70" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <circle cx="257" cy="112" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <rect x="188" y="132" width="58" height="16" rx="3" fill="#18181b" fillOpacity="0.86" />
-                  <text x="217" y="143" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <rect x="242" y="40" width="30" height="80" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
+                  <circle cx="257" cy="62" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <circle cx="257" cy="98" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <rect x="188" y="102" width="52" height="16" rx="3" fill="#18181b" fillOpacity="0.86" />
+                  <text x="214" y="113" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
                     BATH-B
                   </text>
                 </g>
@@ -913,9 +913,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <line x1="184" y1="726" x2="184" y2="750" stroke="#2c3038" strokeWidth="7" />
                   <line x1="184" y1="684" x2="158" y2="706" stroke="#f8fafc" strokeWidth="3.5" />
                   {/* 59" Double-Sink Vanity running NORTH-SOUTH along East Spine Wall facing West */}
-                  <rect x="242" y="642" width="30" height="92" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
-                  <circle cx="257" cy="668" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <circle cx="257" cy="710" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <rect x="242" y="660" width="30" height="80" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
+                  <circle cx="257" cy="682" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <circle cx="257" cy="718" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
                   {/* 58" Walk-In Shower spanning FULL West Wet Room height (ZERO side gaps!) */}
                   <rect x="57" y="666" width="48" height="77" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
                   <rect x="62" y="671" width="38" height="67" rx="3" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.2" />
@@ -923,8 +923,8 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   {/* Porcelain Toilet on South Wall */}
                   <rect x="128" y="728" width="24" height="13" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
                   <ellipse cx="140" cy="715" rx="11" ry="13" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
-                  <rect x="188" y="632" width="58" height="16" rx="3" fill="#18181b" fillOpacity="0.86" />
-                  <text x="217" y="643" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <rect x="188" y="662" width="52" height="16" rx="3" fill="#18181b" fillOpacity="0.86" />
+                  <text x="214" y="673" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
                     BATH-A
                   </text>
                 </g>

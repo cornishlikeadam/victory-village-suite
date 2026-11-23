@@ -76,7 +76,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1103',
         dir: '/renders/sand-1103',
-        v: 'v=2',
+        v: 'v=3',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1103.jpg / .png)',
         overheadAlt: 'Sand 1103 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -812,28 +812,27 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                 {/* Central N-S Spine Wall separating Left Wing from 4 Stacked East Bedrooms (F, E, D, C) */}
                 <line x1="278" y1="30" x2="278" y2="750" stroke="#2c3038" strokeWidth="8" />
 
-                {/* NW BATHROOM B (BATH-2: Compact Side-Entry Wet Room North + Parallel Double-Sink Vanity Alcove South) */}
+                {/* NW BATHROOM B (BATH-2: Vertical East-Wall Vanity Corridor + Enclosed West Wet Room) */}
                 <g opacity={zoneOpacity('BATH-2')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('BATH-2')}>
-                  <rect x="55" y="35" width="149" height="123" fill="#bfb6a6" />
-                  <line x1="50" y1="158" x2="208" y2="158" stroke="#2c3038" strokeWidth="8" />
-                  <line x1="50" y1="100" x2="208" y2="100" stroke="#2c3038" strokeWidth="7" />
-                  {/* East Wet-Room Side-Entry Wall + Door */}
-                  <line x1="204" y1="30" x2="204" y2="46" stroke="#2c3038" strokeWidth="7" />
-                  <line x1="204" y1="88" x2="204" y2="104" stroke="#2c3038" strokeWidth="7" />
-                  <line x1="204" y1="86" x2="174" y2="62" stroke="#f8fafc" strokeWidth="3.5" />
-                  {/* 58" Walk-In Shower spanning FULL West Back Wall */}
-                  <rect x="57" y="37" width="48" height="60" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
-                  <rect x="62" y="42" width="38" height="50" rx="3" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.2" />
-                  <circle cx="81" cy="67" r="3" fill="#64748b" />
-                  {/* Porcelain Toilet on North Wall right inside East doorway */}
-                  <rect x="138" y="38" width="24" height="13" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <ellipse cx="150" cy="63" rx="11" ry="13" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
-                  {/* 59" Double-Sink Cultured Marble Vanity (against North plumbing wall facing South) */}
-                  <rect x="58" y="104" width="118" height="28" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
-                  <circle cx="88" cy="118" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <circle cx="144" cy="118" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <rect x="208" y="122" width="64" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
-                  <text x="240" y="134" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <rect x="55" y="35" width="219" height="123" fill="#bfb6a6" />
+                  <line x1="50" y1="158" x2="194" y2="158" stroke="#2c3038" strokeWidth="8" />
+                  {/* Vertical divider between West Wet Room and East Vanity Corridor */}
+                  <line x1="190" y1="30" x2="190" y2="62" stroke="#2c3038" strokeWidth="7" />
+                  <line x1="190" y1="108" x2="190" y2="160" stroke="#2c3038" strokeWidth="7" />
+                  <line x1="190" y1="106" x2="162" y2="82" stroke="#f8fafc" strokeWidth="3.5" />
+                  {/* 58" Walk-In Shower spanning West Back Wall */}
+                  <rect x="57" y="37" width="48" height="72" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                  <rect x="62" y="42" width="38" height="62" rx="3" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.2" />
+                  <circle cx="81" cy="73" r="3" fill="#64748b" />
+                  {/* Porcelain Toilet on North Wall */}
+                  <rect x="132" y="38" width="24" height="13" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <ellipse cx="144" cy="63" rx="11" ry="13" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
+                  {/* 59" Double-Sink Vanity running NORTH-SOUTH along East Spine Wall facing West */}
+                  <rect x="242" y="48" width="30" height="92" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
+                  <circle cx="257" cy="74" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <circle cx="257" cy="116" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <rect x="196" y="136" width="60" height="16" rx="3" fill="#18181b" fillOpacity="0.86" />
+                  <text x="226" y="147" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
                     BATH-B
                   </text>
                 </g>
@@ -902,28 +901,27 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   </text>
                 </g>
 
-                {/* SW BATHROOM A (BATH-1: Parallel Double-Sink Vanity Alcove North + Compact Side-Entry Wet Room South) */}
+                {/* SW BATHROOM A (BATH-1: Vertical East-Wall Vanity Corridor + Enclosed West Wet Room — IMG_5768, 5770, 5771) */}
                 <g opacity={zoneOpacity('BATH-1')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('BATH-1')}>
-                  <rect x="55" y="612" width="149" height="133" fill="#bfb6a6" />
-                  <line x1="50" y1="608" x2="208" y2="608" stroke="#2c3038" strokeWidth="8" />
-                  <line x1="50" y1="674" x2="208" y2="674" stroke="#2c3038" strokeWidth="7" />
-                  {/* East Wet-Room Side-Entry Wall + Door */}
-                  <line x1="204" y1="670" x2="204" y2="690" stroke="#2c3038" strokeWidth="7" />
-                  <line x1="204" y1="732" x2="204" y2="750" stroke="#2c3038" strokeWidth="7" />
-                  <line x1="204" y1="692" x2="174" y2="716" stroke="#f8fafc" strokeWidth="3.5" />
-                  {/* 59" Double-Sink Cultured Marble Vanity (against North backing wall facing South) */}
-                  <rect x="58" y="612" width="118" height="28" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
-                  <circle cx="88" cy="626" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <circle cx="144" cy="626" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  {/* 58" Walk-In Shower spanning FULL West Back Wall */}
-                  <rect x="57" y="680" width="48" height="63" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
-                  <rect x="62" y="685" width="38" height="53" rx="3" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.2" />
-                  <circle cx="81" cy="711" r="3" fill="#64748b" />
-                  {/* Porcelain Toilet on South Wall right inside East doorway */}
-                  <rect x="138" y="728" width="24" height="13" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
-                  <ellipse cx="150" cy="715" rx="11" ry="13" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
-                  <rect x="208" y="636" width="64" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
-                  <text x="240" y="648" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <rect x="55" y="612" width="219" height="133" fill="#bfb6a6" />
+                  <line x1="50" y1="608" x2="194" y2="608" stroke="#2c3038" strokeWidth="8" />
+                  {/* Vertical divider between West Wet Room and East Vanity Corridor */}
+                  <line x1="190" y1="608" x2="190" y2="660" stroke="#2c3038" strokeWidth="7" />
+                  <line x1="190" y1="706" x2="190" y2="750" stroke="#2c3038" strokeWidth="7" />
+                  <line x1="190" y1="662" x2="162" y2="686" stroke="#f8fafc" strokeWidth="3.5" />
+                  {/* 59" Double-Sink Vanity running NORTH-SOUTH along East Spine Wall facing West */}
+                  <rect x="242" y="636" width="30" height="92" fill="#dcd9d4" stroke="#7a7e82" strokeWidth="1.4" />
+                  <circle cx="257" cy="662" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <circle cx="257" cy="704" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  {/* 58" Walk-In Shower spanning West Back Wall */}
+                  <rect x="57" y="670" width="48" height="72" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                  <rect x="62" y="675" width="38" height="62" rx="3" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.2" />
+                  <circle cx="81" cy="706" r="3" fill="#64748b" />
+                  {/* Porcelain Toilet on South Wall */}
+                  <rect x="132" y="728" width="24" height="13" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
+                  <ellipse cx="144" cy="715" rx="11" ry="13" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
+                  <rect x="196" y="618" width="60" height="16" rx="3" fill="#18181b" fillOpacity="0.86" />
+                  <text x="226" y="629" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
                     BATH-A
                   </text>
                 </g>

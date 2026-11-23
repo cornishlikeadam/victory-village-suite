@@ -71,21 +71,21 @@ Y_SOUTH_OUTER = 0.000
 Y_SOUTH_IN = WALL_EXT_T                                 # 0.150
 
 # Left Wing Zones (South -> North):
-# 1. SW Bathroom A (Compact Side-Entry: Wet Room y=0.150..1.620, Vanity Alcove y=1.747..2.850, x=0.150..2.600)
-Y_BATHA_N = 2.850
-Y_BATHA_WET_N = 1.620
-X_BATH_WET_E = 2.600
-# 2. 2-Wall Galley / Peninsula Kitchen (y = 2.977 .. 5.560)
-Y_KITCH_BACK_S = Y_BATHA_N + WALL_INT_T                 # 2.977
-Y_KITCH_BACK_N = Y_KITCH_BACK_S + 0.72                  # 3.697
+# 1. SW Bathroom A (Tight Wall-to-Wall Shower Wet Room y=0.150..1.670, x=0.150..2.250; Vertical East Vanity Corridor x=2.377..3.922)
+Y_BATHA_WET_N = 1.670                                   # Exact 5'0" (58" shower wall-to-wall, zero side gap!)
+Y_BATHA_N = 2.650                                       # Slightly lower so galley kitchen has more room
+X_BATH_DIV = 2.250                                      # Tighter wet room (~6'11" E-W)
+# 2. 2-Wall Galley / Peninsula Kitchen (y = 2.777 .. 5.560) — longer back wall for cabinet + stove + fridge!
+Y_KITCH_BACK_S = Y_BATHA_N + WALL_INT_T                 # 2.777
+Y_KITCH_BACK_N = Y_KITCH_BACK_S + 0.72                  # 3.497
 Y_PENIN_S = 4.780
 Y_PENIN_N = Y_PENIN_S + 0.780                           # 5.560 (Granite bar overhang)
-# 3. Entry Door (1-103) + Long Living & Dining Room (y = 5.560 .. 10.950)
+# 3. Entry Door (1-103) + Long Living & Dining Room (y = 5.560 .. 11.400)
 Y_ENTRY_S = 5.820
 Y_ENTRY_N = Y_ENTRY_S + DOOR_ENTRY_W                    # 6.734
-Y_BATHB_S = 10.950
-# 4. NW Bathroom B (Compact Side-Entry: Vanity Alcove y=11.077..12.033, Wet Room y=12.160..13.630, x=0.150..2.600)
-Y_BATHB_WET_S = 12.033
+Y_BATHB_S = 11.400
+# 4. NW Bathroom B (Tight Wall-to-Wall Shower Wet Room y=12.110..13.630, x=0.150..2.250; Vertical East Vanity Corridor)
+Y_BATHB_WET_S = 12.110                                  # Exact 5'0" (58" shower wall-to-wall, zero side gap!)
 Y_NORTH_IN = 13.630
 Y_NORTH_OUTER = Y_NORTH_IN + WALL_EXT_T                 # 13.780
 
@@ -441,8 +441,10 @@ def build_architecture_shell(mats, col):
     # Floors: Wide-plank walnut-oak across Common/Hallway/Kitchen/Bedrooms + Compact Stone-Taupe only inside Bath A & B alcoves
     add_box("Floor_Left_Common_Wood", X_WEST_IN, X_SPINE_E, Y_SOUTH_IN, Y_NORTH_IN, -0.08, 0.0, mats["floor_wood"], col)
     add_box("Floor_Right_Bedrooms_Wood", X_SPINE_E, X_EAST_IN, YC_0, Y_NORTH_IN, -0.08, 0.0, mats["floor_wood"], col)
-    add_box("Floor_Bath_A_Stone", X_WEST_IN, X_SPINE_W, Y_SOUTH_IN, Y_BATHA_N, -0.075, 0.002, mats["floor_bath_wood"], col)
-    add_box("Floor_Bath_B_Stone", X_WEST_IN, X_SPINE_W, Y_BATHB_S + WALL_INT_T, Y_NORTH_IN, -0.075, 0.002, mats["floor_bath_wood"], col)
+    add_box("Floor_Bath_A_Wet_Stone", X_WEST_IN, X_BATH_DIV + WALL_INT_T, Y_SOUTH_IN, Y_BATHA_WET_N + WALL_INT_T, -0.075, 0.002, mats["floor_bath_wood"], col)
+    add_box("Floor_Bath_A_Vanity_Stone", X_BATH_DIV, X_SPINE_W, Y_SOUTH_IN, Y_BATHA_N - 0.45, -0.075, 0.002, mats["floor_bath_wood"], col)
+    add_box("Floor_Bath_B_Wet_Stone", X_WEST_IN, X_BATH_DIV + WALL_INT_T, Y_BATHB_WET_S - WALL_INT_T, Y_NORTH_IN, -0.075, 0.002, mats["floor_bath_wood"], col)
+    add_box("Floor_Bath_B_Vanity_Stone", X_BATH_DIV, X_SPINE_W, Y_BATHB_S + 0.45, Y_NORTH_IN, -0.075, 0.002, mats["floor_bath_wood"], col)
 
     # Exterior Perimeter
     # South Exterior Wall (Bath A South + East setback under Bedroom C)
@@ -504,32 +506,29 @@ def build_architecture_shell(mats, col):
             spine_cur = d1
     add_wall_segment("Wall_Spine_Top", X_SPINE_W, X_SPINE_E, spine_cur, Y_NORTH_IN, mats, col)
 
-    # ---- SW BATHROOM A (VERIFIED IMG_5768, 5770, 5771 & POLYCAM) ----
-    # Vertical East-side vanity corridor (x = 2.40 .. 3.922, y = 0.15 .. 2.85) with 59" double-sink vanity on EAST wall (backing Bed C) facing West!
-    # West-side enclosed wet room (x = 0.15 .. 2.40, y = 0.15 .. 2.85) entered via door on x = 2.40 directly opposite vanity!
-    x_bath_div = 2.40
-    # Kitchen back wall separates Kitchen (North) from Bath A Wet Room (South)
-    add_wall_segment("Wall_Kitchen_Back_South", X_WEST_IN, x_bath_div + WALL_INT_T, Y_BATHA_N, Y_KITCH_BACK_S, mats, col, h=WALL_H_KITCHEN)
-    # Short step-stool nib wall on East side framing entrance to Bath A vanity corridor (seen in IMG_5768 & IMG_5770!)
-    add_wall_segment("Wall_BathA_Vanity_NibN", X_SPINE_W - 0.62, X_SPINE_W, Y_BATHA_N - 0.55, Y_BATHA_N - 0.55 + WALL_INT_T, mats, col)
-    # Vertical divider wall between West Wet Room and East Vanity Corridor (with wet-room door opposite vanity!)
-    ba_dy0 = Y_SOUTH_IN + 0.85
+    # ---- SW BATHROOM A (WALL-TO-WALL 58" SHOWER WET ROOM + VERTICAL EAST VANITY CORRIDOR — IMG_5768, 5770, 5771) ----
+    # Kitchen back wall runs longer East (x = 0.15 .. 2.72) for cabinet + 30" stove/microwave + extra counter + 29" fridge!
+    add_wall_segment("Wall_Kitchen_Back_South", X_WEST_IN, 2.72, Y_BATHA_N, Y_KITCH_BACK_S, mats, col, h=WALL_H_KITCHEN)
+    # Tight Bath A Wet Room (x = 0.15 .. 2.25, y = 0.15 .. 1.67 — EXACT shower width, ZERO side gaps!)
+    add_wall_segment("Wall_BathA_Wet_N", X_WEST_IN, X_BATH_DIV + WALL_INT_T, Y_BATHA_WET_N, Y_BATHA_WET_N + WALL_INT_T, mats, col)
+    ba_dy0 = Y_SOUTH_IN + 0.42
     ba_dy1 = ba_dy0 + DOOR_STD_W
-    add_wall_segment("Wall_BathA_Div_S", x_bath_div, x_bath_div + WALL_INT_T, Y_SOUTH_IN, ba_dy0, mats, col)
-    add_wall_segment("Wall_BathA_Div_N", x_bath_div, x_bath_div + WALL_INT_T, ba_dy1, Y_BATHA_N, mats, col)
-    add_door_assembly("Door_Bath_A_Wet", x_bath_div, ba_dy1, 0, -1, DOOR_STD_W, -42, mats, col)
+    add_wall_segment("Wall_BathA_Div_S", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, Y_SOUTH_IN, ba_dy0, mats, col)
+    add_wall_segment("Wall_BathA_Div_N", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, ba_dy1, Y_BATHA_WET_N, mats, col)
+    add_door_assembly("Door_Bath_A_Wet", X_BATH_DIV, ba_dy1, 0, -1, DOOR_STD_W, -38, mats, col)
+    # Short step-stool nib wall on East side framing Bath A vertical vanity corridor
+    add_wall_segment("Wall_BathA_Vanity_NibN", X_SPINE_W - 0.62, X_SPINE_W, Y_BATHA_N - 0.48, Y_BATHA_N - 0.48 + WALL_INT_T, mats, col)
 
-    # ---- NW BATHROOM B (VERIFIED IMG_5759, 5761 & POLYCAM — EXACT N-S MIRROR OF BATH A) ----
-    # South wall separates Living Room from Bath B Wet Room (West side only; East side open into vertical vanity corridor!)
-    add_wall_segment("Wall_BathB_South_W", X_WEST_IN, x_bath_div + WALL_INT_T, Y_BATHB_S, Y_BATHB_S + WALL_INT_T, mats, col)
-    # Short nib wall on East side framing entrance to Bath B vanity corridor
-    add_wall_segment("Wall_BathB_Vanity_NibS", X_SPINE_W - 0.62, X_SPINE_W, Y_BATHB_S + 0.55, Y_BATHB_S + 0.55 + WALL_INT_T, mats, col)
-    # Vertical divider wall between West Wet Room and East Vanity Corridor (with wet-room door opposite vanity!)
-    bb_dy1 = Y_NORTH_IN - 0.85
+    # ---- NW BATHROOM B (EXACT N-S MIRROR — WALL-TO-WALL 58" SHOWER WET ROOM + VERTICAL EAST VANITY CORRIDOR) ----
+    # Tight Bath B Wet Room (x = 0.15 .. 2.25, y = 12.11 .. 13.63 — EXACT shower width, ZERO side gaps!)
+    add_wall_segment("Wall_BathB_Wet_S", X_WEST_IN, X_BATH_DIV + WALL_INT_T, Y_BATHB_WET_S - WALL_INT_T, Y_BATHB_WET_S, mats, col)
+    bb_dy1 = Y_NORTH_IN - 0.42
     bb_dy0 = bb_dy1 - DOOR_STD_W
-    add_wall_segment("Wall_BathB_Div_S", x_bath_div, x_bath_div + WALL_INT_T, Y_BATHB_S + WALL_INT_T, bb_dy0, mats, col)
-    add_wall_segment("Wall_BathB_Div_N", x_bath_div, x_bath_div + WALL_INT_T, bb_dy1, Y_NORTH_IN, mats, col)
-    add_door_assembly("Door_Bath_B_Wet", x_bath_div, bb_dy0, 0, 1, DOOR_STD_W, 42, mats, col)
+    add_wall_segment("Wall_BathB_Div_S", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, Y_BATHB_WET_S, bb_dy0, mats, col)
+    add_wall_segment("Wall_BathB_Div_N", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, bb_dy1, Y_NORTH_IN, mats, col)
+    add_door_assembly("Door_Bath_B_Wet", X_BATH_DIV, bb_dy0, 0, 1, DOOR_STD_W, 38, mats, col)
+    # Short nib wall on East side framing Bath B vertical vanity corridor
+    add_wall_segment("Wall_BathB_Vanity_NibS", X_SPINE_W - 0.62, X_SPINE_W, Y_BATHB_S + 0.42, Y_BATHB_S + 0.42 + WALL_INT_T, mats, col)
 
 
 # ---------------------------------------------------------------------------
@@ -550,14 +549,18 @@ def build_fixtures(mats, col):
 
     # ---- 2-WALL GALLEY / PENINSULA KITCHEN (Verified IMG_5767, 5768, 5769) ----
     ctr_h = 34.5 * INCH  # 0.876 m
-    # 1. Back Wall (y = Y_KITCH_BACK_S .. Y_KITCH_BACK_N, West -> East: Narrow Cabinet -> 30" Stove/Microwave -> 27" White Fridge)
-    x_wcab0, x_wcab1 = X_WEST_IN, X_WEST_IN + 0.56
+    # 1. Back Wall (y = Y_KITCH_BACK_S .. Y_KITCH_BACK_N, longer run: West Cabinet -> 30" Stove/Microwave -> Counter -> 29" White Fridge)
+    x_wcab0, x_wcab1 = X_WEST_IN, X_WEST_IN + 0.70
     x_stv0, x_stv1 = x_wcab1, x_wcab1 + 30.0 * INCH
-    x_fr0, x_fr1 = x_stv1 + 0.04, x_stv1 + 0.04 + 28.5 * INCH
+    x_ecab0, x_ecab1 = x_stv1, x_stv1 + 0.30
+    x_fr0, x_fr1 = x_ecab1 + 0.03, x_ecab1 + 0.03 + 29.0 * INCH
 
     add_box("Kitchen_Back_WestCab_Base", x_wcab0, x_wcab1, Y_KITCH_BACK_S, Y_KITCH_BACK_N, 0.0, ctr_h - 0.04, mats["furn_white"], col, bevel=0.006)
     add_box("Kitchen_Back_WestCab_Granite", x_wcab0, x_wcab1, Y_KITCH_BACK_S, Y_KITCH_BACK_N + 0.02, ctr_h - 0.04, ctr_h, mats["granite"], col, bevel=0.008)
     add_box("Kitchen_Back_UpperCab_W", x_wcab0, x_wcab1, Y_KITCH_BACK_S, Y_KITCH_BACK_S + 0.34, ctr_h + 0.50, ctr_h + 1.28, mats["furn_white"], col, bevel=0.006)
+    add_box("Kitchen_Back_EastCab_Base", x_ecab0, x_ecab1, Y_KITCH_BACK_S, Y_KITCH_BACK_N, 0.0, ctr_h - 0.04, mats["furn_white"], col, bevel=0.006)
+    add_box("Kitchen_Back_EastCab_Granite", x_ecab0, x_ecab1, Y_KITCH_BACK_S, Y_KITCH_BACK_N + 0.02, ctr_h - 0.04, ctr_h, mats["granite"], col, bevel=0.008)
+    add_box("Kitchen_Back_UpperCab_E", x_ecab0, x_ecab1, Y_KITCH_BACK_S, Y_KITCH_BACK_S + 0.34, ctr_h + 0.50, ctr_h + 1.28, mats["furn_white"], col, bevel=0.006)
 
     # 30" 4-Burner Stove + Over-Range Microwave + Upper Cabinet (facing North toward peninsula!)
     add_box("Kitchen_Stove_Body", x_stv0, x_stv1, Y_KITCH_BACK_S, Y_KITCH_BACK_N, 0.0, ctr_h + 0.01, mats["appliance_white"], col, bevel=0.008)
@@ -603,29 +606,28 @@ def build_fixtures(mats, col):
         add_box(f"{prefix}_FaucetSpout", fx - 0.11, fx + 0.015, cy - 0.014, cy + 0.014, van_h + 0.09, van_h + 0.115, mats["stainless"], col, bevel=0.004)
 
     # Bathroom A Double Vanity (IMG_5768 & 5770: runs NORTH-SOUTH along EAST wall X_SPINE_W, facing WEST opposite wet-room door!)
-    va_y0, va_y1 = Y_SOUTH_IN + 0.55, Y_SOUTH_IN + 0.55 + van_len
+    va_y0, va_y1 = Y_SOUTH_IN + 0.35, Y_SOUTH_IN + 0.35 + van_len
     add_box("BathA_Vanity_Base", X_SPINE_W - van_dep, X_SPINE_W, va_y0, va_y1, 0.0, van_h - 0.04, mats["furn_white"], col, bevel=0.006)
     add_box("BathA_Vanity_MarbleTop", X_SPINE_W - van_dep - 0.015, X_SPINE_W, va_y0 - 0.01, va_y1 + 0.01, van_h - 0.04, van_h, mats["marble_vanity"], col, bevel=0.008)
     add_box("BathA_Mirror", X_SPINE_W - 0.02, X_SPINE_W, va_y0 + 0.02, va_y1 - 0.02, van_h + 0.14, WALL_H_CUTAWAY - 0.05, mats["mirror_glass"], col)
     for idx, yo in enumerate([0.40, 1.10]):
         build_vanity_sink_west_facing(f"BathA_Sink_{idx+1}", X_SPINE_W - 0.5 * van_dep, va_y0 + yo, X_SPINE_W)
 
-    # Bathroom A Wet Room (IMG_5771: Enter West from vanity corridor -> 58" Walk-in Shower straight ahead on West wall, Toilet on LEFT/South wall!)
+    # Bathroom A Wet Room (Wall-to-wall 58" shower spanning FULL Y_SOUTH_IN..Y_BATHA_WET_N, ZERO side gaps!)
     shw_x1 = X_WEST_IN + shw_d
-    ba_shw_y1 = Y_SOUTH_IN + shw_w
-    add_box("BathA_Shower_Floor", X_WEST_IN + 0.03, shw_x1 - 0.04, Y_SOUTH_IN + 0.03, ba_shw_y1 - 0.03, 0.0, 0.06, mats["shower_acrylic"], col)
-    add_box("BathA_Shower_CurbE", shw_x1 - 0.07, shw_x1, Y_SOUTH_IN, ba_shw_y1, 0.0, 0.18, mats["porcelain"], col, bevel=0.008)
-    add_box("BathA_Shower_BackW", X_WEST_IN, X_WEST_IN + 0.03, Y_SOUTH_IN, ba_shw_y1, 0.06, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
+    add_box("BathA_Shower_Floor", X_WEST_IN + 0.02, shw_x1 - 0.04, Y_SOUTH_IN + 0.02, Y_BATHA_WET_N - 0.02, 0.0, 0.06, mats["shower_acrylic"], col)
+    add_box("BathA_Shower_CurbE", shw_x1 - 0.07, shw_x1, Y_SOUTH_IN, Y_BATHA_WET_N, 0.0, 0.18, mats["porcelain"], col, bevel=0.008)
+    add_box("BathA_Shower_BackW", X_WEST_IN, X_WEST_IN + 0.03, Y_SOUTH_IN, Y_BATHA_WET_N, 0.06, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
     add_box("BathA_Shower_BackS", X_WEST_IN, shw_x1, Y_SOUTH_IN, Y_SOUTH_IN + 0.03, 0.06, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
-    add_box("BathA_Shower_BackN", X_WEST_IN, shw_x1, ba_shw_y1 - 0.03, ba_shw_y1, 0.06, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
-    add_box("BathA_Shower_Drain", X_WEST_IN + 0.5 * shw_d - 0.05, X_WEST_IN + 0.5 * shw_d + 0.05, 0.5 * (Y_SOUTH_IN + ba_shw_y1) - 0.05, 0.5 * (Y_SOUTH_IN + ba_shw_y1) + 0.05, 0.06, 0.066, mats["metal_frame"], col)
-    tx = 1.62
+    add_box("BathA_Shower_BackN", X_WEST_IN, shw_x1, Y_BATHA_WET_N - 0.03, Y_BATHA_WET_N, 0.06, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
+    add_box("BathA_Shower_Drain", X_WEST_IN + 0.5 * shw_d - 0.05, X_WEST_IN + 0.5 * shw_d + 0.05, 0.5 * (Y_SOUTH_IN + Y_BATHA_WET_N) - 0.05, 0.5 * (Y_SOUTH_IN + Y_BATHA_WET_N) + 0.05, 0.06, 0.066, mats["metal_frame"], col)
+    tx = 1.52
     add_box("BathA_Toilet_Tank", tx - 0.23, tx + 0.23, Y_SOUTH_IN + 0.02, Y_SOUTH_IN + 0.23, 0.0, 0.72, mats["porcelain"], col, bevel=0.012)
     add_cylinder("BathA_Toilet_SeatRim", tx, Y_SOUTH_IN + 0.43, 0.36, 0.195, 0.045, 28, mats["porcelain"], col)
     add_cylinder("BathA_Toilet_BowlInner", tx, Y_SOUTH_IN + 0.43, 0.37, 0.135, 0.040, 24, mats["basin_shadow"], col)
 
     # Bathroom B Double Vanity (IMG_5761: runs NORTH-SOUTH along EAST wall X_SPINE_W, facing WEST opposite wet-room door!)
-    vb_y1 = Y_NORTH_IN - 0.55
+    vb_y1 = Y_NORTH_IN - 0.35
     vb_y0 = vb_y1 - van_len
     add_box("BathB_Vanity_Base", X_SPINE_W - van_dep, X_SPINE_W, vb_y0, vb_y1, 0.0, van_h - 0.04, mats["furn_white"], col, bevel=0.006)
     add_box("BathB_Vanity_MarbleTop", X_SPINE_W - van_dep - 0.015, X_SPINE_W, vb_y0 - 0.01, vb_y1 + 0.01, van_h - 0.04, van_h, mats["marble_vanity"], col, bevel=0.008)
@@ -633,14 +635,13 @@ def build_fixtures(mats, col):
     for idx, yo in enumerate([0.40, 1.10]):
         build_vanity_sink_west_facing(f"BathB_Sink_{idx+1}", X_SPINE_W - 0.5 * van_dep, vb_y0 + yo, X_SPINE_W)
 
-    # Bathroom B Wet Room (IMG_5759: Enter West from vanity corridor -> 58" Walk-in Shower straight ahead on West wall, Toilet on RIGHT/North wall!)
-    bb_shw_y0 = Y_NORTH_IN - shw_w
-    add_box("BathB_Shower_Floor", X_WEST_IN + 0.03, shw_x1 - 0.04, bb_shw_y0 + 0.03, Y_NORTH_IN - 0.03, 0.0, 0.06, mats["shower_acrylic"], col)
-    add_box("BathB_Shower_CurbE", shw_x1 - 0.07, shw_x1, bb_shw_y0, Y_NORTH_IN, 0.0, 0.18, mats["porcelain"], col, bevel=0.008)
-    add_box("BathB_Shower_BackW", X_WEST_IN, X_WEST_IN + 0.03, bb_shw_y0, Y_NORTH_IN, 0.06, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
-    add_box("BathB_Shower_BackS", X_WEST_IN, shw_x1, bb_shw_y0, bb_shw_y0 + 0.03, 0.06, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
+    # Bathroom B Wet Room (Wall-to-wall 58" shower spanning FULL Y_BATHB_WET_S..Y_NORTH_IN, ZERO side gaps!)
+    add_box("BathB_Shower_Floor", X_WEST_IN + 0.02, shw_x1 - 0.04, Y_BATHB_WET_S + 0.02, Y_NORTH_IN - 0.02, 0.0, 0.06, mats["shower_acrylic"], col)
+    add_box("BathB_Shower_CurbE", shw_x1 - 0.07, shw_x1, Y_BATHB_WET_S, Y_NORTH_IN, 0.0, 0.18, mats["porcelain"], col, bevel=0.008)
+    add_box("BathB_Shower_BackW", X_WEST_IN, X_WEST_IN + 0.03, Y_BATHB_WET_S, Y_NORTH_IN, 0.06, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
+    add_box("BathB_Shower_BackS", X_WEST_IN, shw_x1, Y_BATHB_WET_S, Y_BATHB_WET_S + 0.03, 0.06, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
     add_box("BathB_Shower_BackN", X_WEST_IN, shw_x1, Y_NORTH_IN - 0.03, Y_NORTH_IN, 0.06, WALL_H_CUTAWAY - 0.05, mats["shower_acrylic"], col)
-    add_box("BathB_Shower_Drain", X_WEST_IN + 0.5 * shw_d - 0.05, X_WEST_IN + 0.5 * shw_d + 0.05, 0.5 * (bb_shw_y0 + Y_NORTH_IN) - 0.05, 0.5 * (bb_shw_y0 + Y_NORTH_IN) + 0.05, 0.06, 0.066, mats["metal_frame"], col)
+    add_box("BathB_Shower_Drain", X_WEST_IN + 0.5 * shw_d - 0.05, X_WEST_IN + 0.5 * shw_d + 0.05, 0.5 * (Y_BATHB_WET_S + Y_NORTH_IN) - 0.05, 0.5 * (Y_BATHB_WET_S + Y_NORTH_IN) + 0.05, 0.06, 0.066, mats["metal_frame"], col)
     add_box("BathB_Toilet_Tank", tx - 0.23, tx + 0.23, Y_NORTH_IN - 0.23, Y_NORTH_IN - 0.02, 0.0, 0.72, mats["porcelain"], col, bevel=0.012)
     add_cylinder("BathB_Toilet_SeatRim", tx, Y_NORTH_IN - 0.43, 0.36, 0.195, 0.045, 28, mats["porcelain"], col)
     add_cylinder("BathB_Toilet_BowlInner", tx, Y_NORTH_IN - 0.43, 0.37, 0.135, 0.040, 24, mats["basin_shadow"], col)

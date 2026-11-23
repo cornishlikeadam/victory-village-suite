@@ -70,9 +70,63 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     room.building === 'sand' &&
     (room.roomNumber === '1103' ||
       (room.archetype === 'SAND_4BR_INLINE' && ['03', '04', '05', '06'].includes(room.roomNumber.slice(-2))));
-  const hasVerifiedRenders = hasVerified1101Renders || hasVerified1102Renders || hasVerified1103Renders;
+  const hasVerified1125Renders =
+    room.building === 'sand' && ['1125', '1225', '1325', '1425'].includes(room.roomNumber);
+  const hasVerifiedRenders =
+    hasVerified1101Renders || hasVerified1102Renders || hasVerified1103Renders || hasVerified1125Renders;
 
-  const renderPack = hasVerified1103Renders
+  const renderPack = hasVerified1125Renders
+    ? {
+        code: '1125',
+        dir: '/renders/sand-1125',
+        v: 'v=1',
+        overheadTab: 'Overhead 3D Realistic Floor Plan (1125.jpg / .png)',
+        overheadAlt: 'Sand 1125 Ultra-HD Rich Color Overhead 3D Floor Plan',
+        overheadCaption:
+          'Ultra-HD (2800×3000) AgX Punchy + EEVEE Next Raytraced GI/AO — Sand 2BR/1BA Master (X25 Stack: 1125–1425), Single-Wall West Kitchen, Living + Bistro, NW Double-Sink Vanity + Wall-to-Wall 58" Shower, & Bedrooms A/B',
+        closeupTab: '3D Kitchen + NW Bath Closeup',
+        closeupFile: 'Sand_1125_Closeup_Kitchen_Bath.jpg',
+        closeupAlt: 'Sand 1125 Closeup of Single-Wall West Kitchen and NW Two-Zone Bathroom',
+        closeupCaption:
+          'Verified Polycam 11_23_2026: Single-Wall West Kitchen (Fridge → 30" Stove/Microwave → Granite Sink & 24" DW) + NW Double-Sink Vanity & Wall-to-Wall 58" Shower',
+        dollhouseFile: 'Sand_1125_Dollhouse_3D.jpg',
+        dollhouseAlt: 'Sand 1125 Blender 3D Dollhouse Cutaway',
+        dollhouseCaption:
+          'Blender 5.3.0 AgX Punchy 3D Cutaway Dollhouse Perspective — SW Living/Kitchen, NW Two-Zone Bath, & 2 Stacked East Bedrooms (A & B)',
+        polycamTab: 'Polycam Scan (11_23_2026)',
+        polycamAlt: 'Sand 1125 Original Polycam X-Ray Scan',
+        polycamCaption:
+          'Original Polycam 2D X-Ray Wall Trace (11_23_2026. Blueprints .png) — Verified 2BR/1BA Master for the X25 Vertical Stack',
+        comparisonFile: 'Sand_1125_Comparison_Sheet.jpg',
+        comparisonAlt: 'Sand 1125 4-Panel Comparison Sheet',
+        comparisonCaption:
+          'Cross-Check Verification: Polycam Scan vs Frame 1 (As-Scanned) vs Ultra-HD Overhead 3D (1125.jpg Clean Standard) vs 3D Dollhouse',
+        glbFile: 'Sand_1125_Clean.glb',
+        dxfFile: 'Sand_1125_2D_Blueprint.dxf',
+        eyeViews: [
+          {
+            file: 'Sand_1125_Eye_Living.jpg',
+            alt: 'Sand 1125 Eye-Level Living & Bistro View',
+            caption: 'Common Living & Bistro Area: 3-Seat Charcoal Sofa, Coffee Table, 2-Tier Media Stand (NO TV), & Bistro Table + 2 Coral Chairs',
+          },
+          {
+            file: 'Sand_1125_Eye_Kitchen.jpg',
+            alt: 'Sand 1125 Eye-Level Single-Wall Kitchen',
+            caption: 'Single-Wall West Kitchen: 27" Fridge → 30" 4-Burner Stove & Over-Range Microwave → Double Sink & 24" Dishwasher',
+          },
+          {
+            file: 'Sand_1125_Eye_Bedroom_B.jpg',
+            alt: 'Sand 1125 Eye-Level Bedroom B',
+            caption: 'Bedroom B Standard (SE): Full/Double White Bed + Bare Naval-Blue Mattress, 48"×24" Desk + Coral Chair, & 68" Open Wire Closet',
+          },
+          {
+            file: 'Sand_1125_Eye_Bath.jpg',
+            alt: 'Sand 1125 Eye-Level NW Bathroom',
+            caption: 'NW Two-Zone Bathroom: 59" Double-Sink Cultured Marble Vanity Corridor + Enclosed Wall-to-Wall 58" Shower & Toilet Wet Room',
+          },
+        ],
+      }
+    : hasVerified1103Renders
     ? {
         code: '1103',
         dir: '/renders/sand-1103',

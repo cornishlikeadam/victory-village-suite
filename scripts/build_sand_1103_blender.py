@@ -478,15 +478,15 @@ def build_architecture_shell(mats, col):
     add_wall_segment("Wall_Div_D_E", X_SPINE_E, X_EAST_IN, YD_1, YE_0, mats, col)
     add_wall_segment("Wall_Div_E_F", X_SPINE_E, X_EAST_IN, YE_1, YF_0, mats, col)
 
-    # Central N-S Spine Wall + Alternating Bedroom Doors & Open Wire-Shelf Closets (Verified IMG_5763, 5772, 5774, 5776 & Polycam)
-    # C, D, F: Door on North (left when entering), Closet on South (right); E: Mirrored (Door South, Closet North)
+    # Central N-S Spine Wall + Alternating Bedroom Doors & Open Wire-Shelf Closets
+    # CRITICAL CLEARANCE: Room F door MUST be on SOUTH end (y=10.71..11.57) so it opens into open hallway, NEVER behind Bath B's vanity!
     closet_depth = 30.0 * INCH
     closet_span = 68.0 * INCH
     bed_specs = [
         ("C", YC_0, YC_1, "north_door"),
         ("D", YD_0, YD_1, "north_door"),
         ("E", YE_0, YE_1, "south_door"),
-        ("F", YF_0, YF_1, "north_door"),
+        ("F", YF_0, YF_1, "south_door"),
     ]
     spine_cur = YC_0
     for code, y0, y1, hand in bed_specs:
@@ -514,7 +514,7 @@ def build_architecture_shell(mats, col):
     ba_dy1 = ba_dy0 + DOOR_STD_W
     add_wall_segment("Wall_BathA_Div_S", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, Y_SOUTH_IN, ba_dy0, mats, col)
     add_wall_segment("Wall_BathA_Div_N", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, ba_dy1, Y_BATHA_WET_N, mats, col)
-    add_door_assembly("Door_Bath_A_Wet", X_BATH_DIV, ba_dy1, 0, -1, DOOR_STD_W, -38, mats, col)
+    add_door_assembly("Door_Bath_A_Wet", X_BATH_DIV, ba_dy1, 0, -1, DOOR_STD_W, -24, mats, col)
     # Short step-stool nib wall on East side framing Bath A vertical vanity corridor
     add_wall_segment("Wall_BathA_Vanity_NibN", X_SPINE_W - 0.62, X_SPINE_W, Y_BATHA_WET_N + 0.18, Y_BATHA_WET_N + 0.18 + WALL_INT_T, mats, col)
 
@@ -524,7 +524,7 @@ def build_architecture_shell(mats, col):
     bb_dy0 = bb_dy1 - DOOR_STD_W
     add_wall_segment("Wall_BathB_Div_S", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, Y_BATHB_WET_S, bb_dy0, mats, col)
     add_wall_segment("Wall_BathB_Div_N", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, bb_dy1, Y_NORTH_IN, mats, col)
-    add_door_assembly("Door_Bath_B_Wet", X_BATH_DIV, bb_dy0, 0, 1, DOOR_STD_W, 38, mats, col)
+    add_door_assembly("Door_Bath_B_Wet", X_BATH_DIV, bb_dy0, 0, 1, DOOR_STD_W, 24, mats, col)
     add_wall_segment("Wall_BathB_Vanity_NibS", X_SPINE_W - 0.62, X_SPINE_W, Y_BATHB_WET_S - 0.30, Y_BATHB_WET_S - 0.30 + WALL_INT_T, mats, col)
 
 
@@ -539,7 +539,7 @@ def build_fixtures(mats, col):
         ("C", YC_0, YC_1, "north_door"),
         ("D", YD_0, YD_1, "north_door"),
         ("E", YE_0, YE_1, "south_door"),
-        ("F", YF_0, YF_1, "north_door"),
+        ("F", YF_0, YF_1, "south_door"),
     ]:
         sy0 = (y0 + 0.05) if hand == "north_door" else (y1 - closet_span - 0.05)
         add_box(f"Closet_Shelf_{code}", X_SPINE_E + 0.02, X_SPINE_E + shelf_depth, sy0, sy0 + closet_span, 1.48, 1.52, mats["wire_shelf"], col)
@@ -763,7 +763,7 @@ def build_movable_furniture(mats, col):
         ("C", YC_0, YC_1, "c_south_hb"),
         ("D", YD_0, YD_1, "north_door"),
         ("E", YE_0, YE_1, "south_door"),
-        ("F", YF_0, YF_1, "north_door"),
+        ("F", YF_0, YF_1, "south_door"),
     ]:
         bed = build_bed_asset(f"Bed_Room_{code}", mats, col)
         dsk = build_desk_asset(f"Desk_Room_{code}", mats, col)
@@ -776,23 +776,23 @@ def build_movable_furniture(mats, col):
             set_pose_keyframe(dsk, 2, X_EAST_IN - 2.15, y0 + 0.34, 180)
             set_pose_keyframe(chr_, 2, X_EAST_IN - 2.15, y0 + 0.76, 180)
         elif hand == "north_door":
-            # D & F: Bed on South side (headboard East), Desk on North wall
+            # D: Door North -> Bed South (headboard East), Desk pushed East against North wall clear of door!
             set_pose_keyframe(bed, 1, X_EAST_IN - 1.04, y0 + 0.74, 90)
-            set_pose_keyframe(dsk, 1, X_EAST_IN - 1.92, y1 - 0.34, 0)
-            set_pose_keyframe(chr_, 1, X_EAST_IN - 1.88, y1 - 0.78, 12)
+            set_pose_keyframe(dsk, 1, X_EAST_IN - 1.15, y1 - 0.34, 0)
+            set_pose_keyframe(chr_, 1, X_EAST_IN - 1.12, y1 - 0.78, 12)
             set_pose_keyframe(bed, 2, X_EAST_IN - 1.04, y0 + 0.74, 90)
-            set_pose_keyframe(dsk, 2, X_EAST_IN - 1.92, y1 - 0.34, 0)
-            set_pose_keyframe(chr_, 2, X_EAST_IN - 1.92, y1 - 0.76, 0)
+            set_pose_keyframe(dsk, 2, X_EAST_IN - 1.15, y1 - 0.34, 0)
+            set_pose_keyframe(chr_, 2, X_EAST_IN - 1.15, y1 - 0.76, 0)
         else:
-            # E (Mirrored!): Bed on North side (headboard East), Desk on South wall
+            # E & F: Door South -> Bed North (headboard East), Desk pushed East against South wall clear of door!
             set_pose_keyframe(bed, 1, X_EAST_IN - 1.04, y1 - 0.74, 90)
-            set_pose_keyframe(dsk, 1, X_EAST_IN - 1.92, y0 + 0.34, 180)
-            set_pose_keyframe(chr_, 1, X_EAST_IN - 1.88, y0 + 0.78, 168)
+            set_pose_keyframe(dsk, 1, X_EAST_IN - 1.15, y0 + 0.34, 180)
+            set_pose_keyframe(chr_, 1, X_EAST_IN - 1.12, y0 + 0.78, 168)
             set_pose_keyframe(bed, 2, X_EAST_IN - 1.04, y1 - 0.74, 90)
-            set_pose_keyframe(dsk, 2, X_EAST_IN - 1.92, y0 + 0.34, 180)
-            set_pose_keyframe(chr_, 2, X_EAST_IN - 1.92, y0 + 0.76, 180)
+            set_pose_keyframe(dsk, 2, X_EAST_IN - 1.15, y0 + 0.34, 180)
+            set_pose_keyframe(chr_, 2, X_EAST_IN - 1.15, y0 + 0.76, 180)
 
-    # Common Living, Dining & Peninsula Bar Stools (Verified IMG_5762, 5767)
+    # Common Living, Dining & Peninsula Bar Stools — FULL 50" CLEAR WALKWAY ALONG BEDROOM SPINE (ZERO DOOR BLOCKAGE!)
     sofa = build_sofa_asset("Sofa_Living", mats, col)
     armchair = build_armchair_asset("Armchair_Living", mats, col)
     media = build_media_stand_asset("MediaStand_Living", mats, col)
@@ -801,29 +801,18 @@ def build_movable_furniture(mats, col):
     bs1 = build_bar_stool_asset("BarStool_1", mats, col)
     bs2 = build_bar_stool_asset("BarStool_2", mats, col)
 
-    # Frame 1 (As-Scanned — slightly angled chairs/sofa as photographed)
-    set_pose_keyframe(sofa, 1, 2.02, 8.70, 90)
-    set_pose_keyframe(armchair, 1, 1.35, 10.35, 180)
-    set_pose_keyframe(media, 1, X_WEST_IN + 0.25, 8.70, -90)
-    set_pose_keyframe(dining, 1, 3.30, 7.60, 90)
-    set_pose_keyframe(dc1, 1, 2.86, 7.20, -82)
-    set_pose_keyframe(dc2, 1, 2.86, 8.00, -96)
-    set_pose_keyframe(dc3, 1, 3.30, 6.58, -8)
-    set_pose_keyframe(dc4, 1, 3.30, 8.62, 172)
-    set_pose_keyframe(bs1, 1, 1.25, Y_PENIN_N + 0.24, 175)
-    set_pose_keyframe(bs2, 1, 2.00, Y_PENIN_N + 0.24, 186)
-
-    # Frame 2 (Clean Move-In Ready Standard)
-    set_pose_keyframe(sofa, 2, 2.02, 8.70, 90)
-    set_pose_keyframe(armchair, 2, 1.35, 10.35, 180)
-    set_pose_keyframe(media, 2, X_WEST_IN + 0.25, 8.70, -90)
-    set_pose_keyframe(dining, 2, 3.32, 7.60, 90)
-    set_pose_keyframe(dc1, 2, 2.86, 7.20, -90)
-    set_pose_keyframe(dc2, 2, 2.86, 8.00, -90)
-    set_pose_keyframe(dc3, 2, 3.32, 6.56, 0)
-    set_pose_keyframe(dc4, 2, 3.32, 8.64, 180)
-    set_pose_keyframe(bs1, 2, 1.25, Y_PENIN_N + 0.24, 180)
-    set_pose_keyframe(bs2, 2, 2.00, Y_PENIN_N + 0.24, 180)
+    # Frame 1 (As-Scanned) & Frame 2 (Clean Standard) — Dining table centered at x=2.35, y=6.35 (clear of ALL bedroom doors!)
+    for fr, ang in [(1, 8), (2, 0)]:
+        set_pose_keyframe(sofa, fr, 1.95, 9.20, 90)
+        set_pose_keyframe(armchair, fr, 1.35, 10.95, 180)
+        set_pose_keyframe(media, fr, X_WEST_IN + 0.25, 9.20, -90)
+        set_pose_keyframe(dining, fr, 2.38, 6.45, 90)
+        set_pose_keyframe(dc1, fr, 1.92, 6.05, -90 + ang)
+        set_pose_keyframe(dc2, fr, 1.92, 6.85, -90 - ang)
+        set_pose_keyframe(dc3, fr, 2.38, 5.42, -ang)
+        set_pose_keyframe(dc4, fr, 2.38, 7.48, 180 - ang)
+        set_pose_keyframe(bs1, fr, 1.25, Y_PENIN_N + 0.24, 180 - ang)
+        set_pose_keyframe(bs2, fr, 2.00, Y_PENIN_N + 0.24, 180 + ang)
 
 
 # ---------------------------------------------------------------------------

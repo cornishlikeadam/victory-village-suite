@@ -362,19 +362,21 @@ def build_architecture_shell(mats, col):
     add_box("Floor_Bath_Wet_Stone", X_WEST_IN, X_BATH_DIV + WALL_INT_T, Y_BATH_WET_S - WALL_INT_T, Y_NORTH_IN, -0.075, 0.002, mats["floor_bath_wood"], col)
     add_box("Floor_Bath_Vanity_Stone", X_BATH_DIV, X_SPINE_W, Y_BATH_S, Y_NORTH_IN, -0.075, 0.002, mats["floor_bath_wood"], col)
 
-    # Exterior Perimeter
-    # South Wall (with Front Entry Door 1-125 on SW common foyer!)
-    entry_x0 = 2.65
-    entry_x1 = entry_x0 + DOOR_ENTRY_W
-    add_wall_segment("Wall_South_West", X_WEST_OUTER, entry_x0, Y_SOUTH_OUTER, Y_SOUTH_IN, mats, col)
-    add_wall_segment("Wall_South_East", entry_x1, X_EAST_OUTER, Y_SOUTH_OUTER, Y_SOUTH_IN, mats, col)
-    add_door_assembly("Door_Front_Entry_1125", entry_x0, Y_SOUTH_IN, 1, 0, DOOR_ENTRY_W, 58, mats, col)
+    # Exterior Perimeter (Verified 1-to-1 against straightened Polycam 11_23_2026 blueprint!)
+    # South Wall (Solid — Sofa sits against South wall in Living Room!)
+    add_wall_segment("Wall_South_Main", X_WEST_OUTER, X_EAST_OUTER, Y_SOUTH_OUTER, Y_SOUTH_IN, mats, col)
 
     # North Wall (Bath + Bedroom A)
     add_wall_segment("Wall_North_Main", X_WEST_OUTER, X_EAST_OUTER, Y_NORTH_IN, Y_NORTH_OUTER, mats, col)
 
-    # West Exterior Wall (solid kitchen + living + bath back wall)
-    add_wall_segment("Wall_West_Main", X_WEST_OUTER, X_WEST_IN, Y_SOUTH_OUTER, Y_NORTH_OUTER, mats, col, h=WALL_H_CUTAWAY)
+    # West Exterior Wall (Kitchen South y=0.15..3.35 -> Front Entry Door 1-125 at y=3.65..4.56 -> Bath North)
+    entry_y0 = 3.65
+    entry_y1 = entry_y0 + DOOR_ENTRY_W
+    add_wall_segment("Wall_West_South", X_WEST_OUTER, X_WEST_IN, Y_SOUTH_OUTER, entry_y0, mats, col)
+    add_wall_segment("Wall_West_North", X_WEST_OUTER, X_WEST_IN, entry_y1, Y_NORTH_OUTER, mats, col)
+    add_door_assembly("Door_Front_Entry_1125", X_WEST_IN, entry_y1, 0, -1, DOOR_ENTRY_W, 55, mats, col)
+    # Short kitchen framing nib wall directly South of entry door (clearly visible in Polycam blueprint!)
+    add_wall_segment("Wall_Kitchen_Nib_N", X_WEST_IN, X_WEST_IN + 0.72, 3.38, 3.38 + WALL_INT_T, mats, col)
 
     # East Exterior Wall (2 Bedroom Windows: B South + A North)
     win_span = 1.05
@@ -413,7 +415,7 @@ def build_architecture_shell(mats, col):
     b_dy0 = b_dy1 - DOOR_STD_W
     add_wall_segment("Wall_Bath_Div_S", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, Y_BATH_WET_S, b_dy0, mats, col)
     add_wall_segment("Wall_Bath_Div_N", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, b_dy1, Y_NORTH_IN, mats, col)
-    add_door_assembly("Door_Bath_Wet", X_BATH_DIV, b_dy0, 0, 1, DOOR_STD_W, 38, mats, col)
+    add_door_assembly("Door_Bath_Wet", X_BATH_DIV, b_dy0, 0, 1, DOOR_STD_W, 24, mats, col)
     add_wall_segment("Wall_Bath_Vanity_NibS", X_SPINE_W - 0.62, X_SPINE_W, Y_BATH_S + 0.30, Y_BATH_S + 0.30 + WALL_INT_T, mats, col)
 
 
@@ -446,19 +448,19 @@ def build_fixtures(mats, col):
             add_cylinder(f"Stove_Burner_{bx:.2f}_{by:.2f}", bx, by, ctr_h + 0.01, 0.085, 0.012, 24, mats["stove_dark"], col)
     add_box("Kitchen_OverRange_Microwave", x_k0, x_k0 + 16.0 * INCH, y_st0, y_st1, ctr_h + 0.50, min(WALL_H_CUTAWAY - 0.04, ctr_h + 0.92), mats["appliance_white"], col, bevel=0.008)
 
-    # 3. Granite Counter Base + Stainless Sink + 24" Dishwasher (y = y_st1 .. y_st1 + 2.05)
-    y_c0, y_c1 = y_st1 + 0.02, y_st1 + 2.10
+    # 3. Granite Counter Base + Stainless Sink + 24" Dishwasher (tucks flush against North kitchen nib wall y=3.38!)
+    y_c0, y_c1 = y_st1 + 0.02, 3.36
     add_box("Kitchen_Counter_Base", x_k0, x_k1 - 0.03, y_c0, y_c1, 0.0, ctr_h - 0.04, mats["furn_white"], col, bevel=0.006)
     add_box("Kitchen_Counter_Granite", x_k0, x_k1 + 0.02, y_c0, y_c1, ctr_h - 0.04, ctr_h, mats["granite"], col, bevel=0.008)
     # Stainless Sink
-    sy0, sy1 = y_c0 + 0.45, y_c0 + 1.18
+    sy0, sy1 = y_c0 + 0.16, y_c0 + 0.86
     sx0, sx1 = x_k0 + 0.10, x_k1 - 0.10
     add_box("Kitchen_Sink_Rim", sx0, sx1, sy0, sy1, ctr_h, ctr_h + 0.016, mats["stainless"], col, bevel=0.006)
     mid_sy = 0.5 * (sy0 + sy1)
     add_box("Kitchen_Sink_BasinS", sx0 + 0.04, sx1 - 0.04, sy0 + 0.04, mid_sy - 0.015, ctr_h + 0.015, ctr_h + 0.019, mats["basin_shadow"], col)
     add_box("Kitchen_Sink_BasinN", sx0 + 0.04, sx1 - 0.04, mid_sy + 0.015, sy1 - 0.04, ctr_h + 0.015, ctr_h + 0.019, mats["basin_shadow"], col)
     add_cylinder("Kitchen_Sink_Faucet", sx0 + 0.04, mid_sy, ctr_h + 0.015, 0.018, 0.24, 14, mats["stainless"], col)
-    add_box("Kitchen_Dishwasher_Front", x_k1 - 0.02, x_k1 + 0.01, y_c0 + 1.25, y_c0 + 1.86, 0.02, ctr_h - 0.05, mats["appliance_white"], col, bevel=0.004)
+    add_box("Kitchen_Dishwasher_Front", x_k1 - 0.02, x_k1 + 0.01, y_c0 + 0.90, y_c1 - 0.04, 0.02, ctr_h - 0.05, mats["appliance_white"], col, bevel=0.004)
 
     # NW Two-Zone Bathroom Fixtures (Double-Sink Vanity on East Spine Wall + Wall-to-Wall 58" Shower & Toilet in Wet Room)
     van_len, van_dep, van_h = 59.0 * INCH, 22.0 * INCH, 34.0 * INCH
@@ -582,17 +584,17 @@ def build_movable_furniture(mats, col):
     bed_b, dsk_b, chr_b = build_bed_asset("Bed_Room_B", mats, col), build_desk_asset("Desk_Room_B", mats, col), build_chair_asset("Chair_Room_B", mats, col)
     bed_a, dsk_a, chr_a = build_bed_asset("Bed_Room_A", mats, col), build_desk_asset("Desk_Room_A", mats, col), build_chair_asset("Chair_Room_A", mats, col)
 
-    for fr, ang_off in [(1, 10), (2, 0)]:
-        # Bedroom B: Bed South (headboard East), Desk North
-        set_pose_keyframe(bed_b, fr, X_EAST_IN - 1.04, YB_0 + 0.85, 90)
-        set_pose_keyframe(dsk_b, fr, X_EAST_IN - 1.65, YB_1 - 0.34, 0)
-        set_pose_keyframe(chr_b, fr, X_EAST_IN - 1.65, YB_1 - 0.78, ang_off)
-        # Bedroom A (Mirrored!): Bed North (headboard East), Desk South
-        set_pose_keyframe(bed_a, fr, X_EAST_IN - 1.04, YA_1 - 0.85, 90)
-        set_pose_keyframe(dsk_a, fr, X_EAST_IN - 1.65, YA_0 + 0.34, 180)
-        set_pose_keyframe(chr_a, fr, X_EAST_IN - 1.65, YA_0 + 0.78, 180 - ang_off)
+    for fr, ang_off in [(1, 8), (2, 0)]:
+        # Bedroom B (SE): Door NW, Closet SW -> Bed in NE corner (headboard East), Desk along SOUTH wall (100% clear of door!)
+        set_pose_keyframe(bed_b, fr, X_EAST_IN - 1.04, YB_1 - 0.85, 90)
+        set_pose_keyframe(dsk_b, fr, X_EAST_IN - 1.25, YB_0 + 0.34, 180)
+        set_pose_keyframe(chr_b, fr, X_EAST_IN - 1.25, YB_0 + 0.78, 180 - ang_off)
+        # Bedroom A (NE): Door SW, Closet NW -> Bed in SE corner (headboard East), Desk along NORTH wall (100% clear of door!)
+        set_pose_keyframe(bed_a, fr, X_EAST_IN - 1.04, YA_0 + 0.85, 90)
+        set_pose_keyframe(dsk_a, fr, X_EAST_IN - 1.25, YA_1 - 0.34, 0)
+        set_pose_keyframe(chr_a, fr, X_EAST_IN - 1.25, YA_1 - 0.78, ang_off)
 
-    # Common Living & Bistro Dining
+    # Common Living & Bistro Dining (Verified Polycam blueprint & video Panel 1!)
     sofa = build_sofa_asset("Sofa_Living", mats, col)
     coffee = build_coffee_table_asset("CoffeeTable_Living", mats, col)
     media = build_media_stand_asset("MediaStand_Living", mats, col)
@@ -600,12 +602,14 @@ def build_movable_furniture(mats, col):
     dc1, dc2 = build_chair_asset("DiningChair_1", mats, col), build_chair_asset("DiningChair_2", mats, col)
 
     for fr, ang_off in [(1, 8), (2, 0)]:
-        set_pose_keyframe(sofa, fr, 1.90, 2.40, -90)
-        set_pose_keyframe(coffee, fr, 2.72, 2.40, 90)
-        set_pose_keyframe(media, fr, X_SPINE_W - 0.25, 2.40, 90)
-        set_pose_keyframe(bistro, fr, 1.15, 4.95, 0)
-        set_pose_keyframe(dc1, fr, 0.55, 4.95, -90 + ang_off)
-        set_pose_keyframe(dc2, fr, 1.75, 4.95, 90 - ang_off)
+        # Sofa against SOUTH wall facing North, Coffee table in front, Media stand against EAST spine wall!
+        set_pose_keyframe(sofa, fr, 2.25, Y_SOUTH_IN + 0.48, 0)
+        set_pose_keyframe(coffee, fr, 2.25, Y_SOUTH_IN + 1.42, 0)
+        set_pose_keyframe(media, fr, X_SPINE_W - 0.25, 1.85, 90)
+        # Bistro table tucked cleanly in NW living alcove South of Bath wall (clear of entry door & hallway!)
+        set_pose_keyframe(bistro, fr, 1.35, 5.25, 0)
+        set_pose_keyframe(dc1, fr, 0.75, 5.25, -90 + ang_off)
+        set_pose_keyframe(dc2, fr, 1.95, 5.25, 90 - ang_off)
 
 
 # ---------------------------------------------------------------------------

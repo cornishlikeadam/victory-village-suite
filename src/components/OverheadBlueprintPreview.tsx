@@ -79,7 +79,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1125',
         dir: '/renders/sand-1125',
-        v: 'v=1',
+        v: 'v=2',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1125.jpg / .png)',
         overheadAlt: 'Sand 1125 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -130,7 +130,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1103',
         dir: '/renders/sand-1103',
-        v: 'v=5',
+        v: 'v=6',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1103.jpg / .png)',
         overheadAlt: 'Sand 1103 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -908,12 +908,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="128" y="274" width="36" height="62" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.4" />
                   <rect x="64" y="374" width="34" height="50" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
 
-                  {/* 60"×30" White Dining Table + 4 Coral Chairs along East Spine */}
-                  <rect x="206" y="218" width="44" height="86" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
-                  {[232, 274].map((cy, i) => (
+                  {/* 60"×30" White Dining Table + 4 Coral Chairs centered West of spine walkway (clear of all bedroom doors!) */}
+                  <rect x="170" y="346" width="44" height="82" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
+                  {[358, 398].map((cy, i) => (
                     <g key={`dch-${i}`}>
-                      <rect x="184" y={cy} width="18" height="22" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.1" />
-                      <rect x="254" y={cy} width="18" height="22" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.1" />
+                      <rect x="148" y={cy} width="18" height="22" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.1" />
+                      <rect x="218" y={cy} width="18" height="22" rx="4" fill="#d95338" stroke="#9a3412" strokeWidth="1.1" />
                     </g>
                   ))}
 
@@ -983,9 +983,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   </text>
                 </g>
 
-                {/* RIGHT WING: 4 STACKED EAST SINGLE-WINDOW BEDROOMS (F, E, D, C — Alternating Closets & Beds!) */}
+                {/* RIGHT WING: 4 STACKED EAST SINGLE-WINDOW BEDROOMS (F & E South Door / North Closet so F never opens behind Bath B vanity; D & C North Door / South Closet) */}
                 {[
-                  { code: 'F', y0: 30, y1: 210, mirrored: false },
+                  { code: 'F', y0: 30, y1: 210, mirrored: true },
                   { code: 'E', y0: 210, y1: 390, mirrored: true },
                   { code: 'D', y0: 390, y1: 570, mirrored: false },
                   { code: 'C', y0: 570, y1: 750, mirrored: false },

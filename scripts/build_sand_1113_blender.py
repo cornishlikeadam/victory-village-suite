@@ -643,10 +643,10 @@ def setup_cameras_and_lighting(col):
     cams["ortho"] = add_cam("Cam_Ortho_2D", (UNIT_CX, UNIT_CY, 18.0), (UNIT_CX, UNIT_CY, 0.0), ortho=True, ortho_scale=10.2)
     cams["dollhouse"] = add_cam("Cam_Dollhouse_3D", (-4.5, -4.5, 8.5), (UNIT_CX, UNIT_CY, 0.5), lens=36.0)
     cams["closeup_fix"] = add_cam("Cam_Closeup_Kitchen_Bath", (2.3, -1.2, 4.8), (2.3, 2.2, 0.6), lens=32.0)
-    cams["Cam_Eye_Galley"] = add_cam("Cam_Eye_Galley", (1.85, 0.45, 1.38), (1.75, 4.80, 0.85), lens=22.0)
+    cams["Cam_Eye_Galley"] = add_cam("Cam_Eye_Galley", (1.92, 1.35, 1.48), (1.35, 4.40, 0.85), lens=22.0)
     cams["Cam_Eye_Studio"] = add_cam("Cam_Eye_Studio", (1.65, 3.60, 1.38), (3.10, 6.60, 0.78), lens=22.0)
     cams["Cam_Eye_Alcove"] = add_cam("Cam_Eye_Alcove", (3.20, 5.40, 1.35), (0.60, 4.70, 0.78), lens=24.0)
-    cams["Cam_Eye_Bath"] = add_cam("Cam_Eye_Bath", (2.65, 2.55, 1.35), (3.85, 1.55, 0.82), lens=22.0)
+    cams["Cam_Eye_Bath"] = add_cam("Cam_Eye_Bath", (1.85, 0.20, 3.05), (3.45, 2.05, 0.55), lens=26.0)
     return cams
 
 

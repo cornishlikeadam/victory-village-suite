@@ -662,7 +662,7 @@ def setup_cameras_and_lighting(col):
     cams["Cam_Eye_Living"] = add_cam("Cam_Eye_Living", (3.6, 0.6, 1.38), (2.2, 4.6, 0.85), lens=22.0)
     cams["Cam_Eye_Kitchen"] = add_cam("Cam_Eye_Kitchen", (3.2, 2.2, 1.38), (0.5, 2.0, 0.85), lens=24.0)
     cams["Cam_Eye_Bedroom_A"] = add_cam("Cam_Eye_Bedroom_A", (2.6, 5.3, 1.35), (1.4, 8.4, 0.72), lens=24.0)
-    cams["Cam_Eye_Bath"] = add_cam("Cam_Eye_Bath", (5.1, 3.6, 1.35), (6.1, 1.2, 0.82), lens=22.0)
+    cams["Cam_Eye_Bath"] = add_cam("Cam_Eye_Bath", (3.55, 2.25, 3.35), (5.90, 2.45, 0.50), lens=22.0)
     return cams
 
 

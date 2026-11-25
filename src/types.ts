@@ -12,6 +12,7 @@ export type UnitArchetypeCode =
   | 'SAND_1BR_STUDIO'
   | 'SAND_1BR_TIGHT'
   | 'SAND_2BR_STD'
+  | 'SAND_2BR_SIDE_KITCHEN'
   | 'SAND_4BR_CORNER'
   | 'SAND_4BR_INLINE'
   | 'SAND_4BR_INLINE_ADA'

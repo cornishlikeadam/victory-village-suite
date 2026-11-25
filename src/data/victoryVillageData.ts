@@ -240,6 +240,22 @@ export const ARCHETYPE_CATALOG: Record<
       { id: 'bath-2', code: 'BATH-2', label: 'Bathroom B (ADA Roll-in Shower)', lengthFt: 7, lengthIn: 4, widthFt: 5, widthIn: 11.5 },
     ],
   },
+  SAND_2BR_SIDE_KITCHEN: {
+    code: 'SAND_2BR_SIDE_KITCHEN',
+    building: 'sand',
+    title: 'Sand 2-Bedroom / 1-Bath Side-Wall Kitchen Apartment (1211 Master / 1119 Flip-X)',
+    occupancyBeds: 2,
+    bathrooms: 1,
+    hasCouchDefault: true,
+    plainEnglishRule:
+      'South entry opening into Left (West) side-wall kitchen, living/dining foyer, SE single-door enclosed bathroom at vanity edge, and two side-by-side North bedrooms (A & B). Verified 1211 (Exact) & 1119 (Flip-X).',
+    defaultSubRooms: [
+      { id: 'living', code: 'COMMON', label: 'Living, Dining & Left Side-Wall Kitchen (Verified 1211)', lengthFt: 15, lengthIn: 9, widthFt: 15, widthIn: 4, doorWidthIn: 36, doorSwing: 'in_left' },
+      { id: 'bed-a', code: 'A', label: 'Room A (NW Bedroom)', lengthFt: 14, lengthIn: 10, widthFt: 10, widthIn: 11, doorWidthIn: 34, doorSwing: 'in_left' },
+      { id: 'bed-b', code: 'B', label: 'Room B (NE Bedroom)', lengthFt: 14, lengthIn: 10, widthFt: 10, widthIn: 11, doorWidthIn: 34, doorSwing: 'in_right' },
+      { id: 'bath-1', code: 'BATH-1', label: 'SE Single-Door Enclosed Bathroom (Verified 1211)', lengthFt: 15, lengthIn: 2, widthFt: 6, widthIn: 6, doorWidthIn: 34, doorSwing: 'in_right' },
+    ],
+  },
   SAND_1BR_STUDIO: {
     code: 'SAND_1BR_STUDIO',
     building: 'sand',

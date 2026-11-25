@@ -77,19 +77,75 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     (room.roomNumber === '1103' ||
       (room.archetype === 'SAND_4BR_INLINE' &&
         ['03', '04', '05', '06', '07', '21', '26', '27', '28', '29', '30', '31', '32'].includes(room.roomNumber.slice(-2))));
+  const hasVerified1211Renders =
+    room.building === 'sand' &&
+    (room.archetype === 'SAND_2BR_SIDE_KITCHEN' || ['11', '19'].includes(room.roomNumber.slice(-2)));
   const hasVerified1125Renders =
     room.building === 'sand' &&
+    !hasVerified1211Renders &&
     (room.archetype === 'SAND_2BR_STD' &&
-      (['11', '19', '25'].includes(room.roomNumber.slice(-2)) || ['1107', '1307', '1407'].includes(room.roomNumber)));
+      (['25'].includes(room.roomNumber.slice(-2)) || ['1107', '1207'].includes(room.roomNumber)));
   const hasVerifiedRenders =
     hasVerified1101Renders ||
     hasVerified1102Renders ||
     hasVerified1113Renders ||
     hasVerified1127Renders ||
     hasVerified1103Renders ||
+    hasVerified1211Renders ||
     hasVerified1125Renders;
 
-  const renderPack = hasVerified1113Renders
+  const renderPack = hasVerified1211Renders
+    ? {
+        code: '1211',
+        dir: '/renders/sand-1211',
+        v: 'v=1',
+        overheadTab: 'Overhead 3D Realistic Floor Plan (1211.jpg / .png)',
+        overheadAlt: 'Sand 1211 Ultra-HD Rich Color Overhead 3D Floor Plan',
+        overheadCaption:
+          'Ultra-HD (2400×3200) AgX Punchy + EEVEE Next Raytraced GI/AO — Sand 2BR Left Side-Wall Kitchen Master (1211/1111 Exact; 1119/1219 Flip-X), Two Side-by-Side North Bedrooms (A & B), & Single-Door Enclosed SE Bathroom',
+        closeupTab: '3D Left-Wall Kitchen + SE Bath Closeup',
+        closeupFile: 'Sand_1211_Closeup_Kitchen_Bath.jpg',
+        closeupAlt: 'Sand 1211 Closeup of Left Side-Wall Kitchen and SE Single-Door Bathroom',
+        closeupCaption:
+          'Verified Polycam 11_25_2026: Left Side-Wall Kitchen (Sink/DW → Stove/Micro → Fridge), Living/Dining Foyer, & SE Single-Door Bathroom at Vanity Edge',
+        dollhouseFile: 'Sand_1211_Dollhouse_3D.jpg',
+        dollhouseAlt: 'Sand 1211 Blender 3D Dollhouse Cutaway',
+        dollhouseCaption:
+          'Blender 5.3.0 AgX Punchy 3D Cutaway Dollhouse Perspective — Left Side-Wall Kitchen, Dining & SE Enclosed Bath, & 2 Side-by-Side North Bedrooms',
+        polycamTab: 'Polycam Scan (11_25_2026)',
+        polycamAlt: 'Sand 1211 Original Polycam X-Ray Scan',
+        polycamCaption:
+          'Original Polycam 2D X-Ray Wall Trace (11_25_2026.blueprint.1211.png) — Verified 2BR Side-Wall Kitchen Master (Twin of 1119 Flip-X)',
+        comparisonFile: 'Sand_1211_Comparison_Sheet.jpg',
+        comparisonAlt: 'Sand 1211 4-Panel Comparison Sheet',
+        comparisonCaption:
+          'Cross-Check Verification: Polycam Scan vs Frame 1 (As-Scanned) vs Ultra-HD Overhead 3D (1211.jpg Clean Standard) vs 3D Dollhouse',
+        glbFile: 'Sand_1211_Clean.glb',
+        dxfFile: 'Sand_1211_2D_Blueprint.dxf',
+        eyeViews: [
+          {
+            file: 'Sand_1211_Eye_Living.jpg',
+            alt: 'Sand 1211 Eye-Level Living & Side-by-Side Doors',
+            caption: 'Common Living & Dining looking toward the two side-by-side Bedroom A & B doors',
+          },
+          {
+            file: 'Sand_1211_Eye_Kitchen.jpg',
+            alt: 'Sand 1211 Eye-Level Left Side-Wall Kitchen',
+            caption: 'Left Side-Wall Kitchen Row: Granite Sink/DW → 30" Stove & Over-Range Microwave → 27" White Fridge',
+          },
+          {
+            file: 'Sand_1211_Eye_Bedroom_A.jpg',
+            alt: 'Sand 1211 Eye-Level Bedroom A',
+            caption: 'Bedroom A (NW): Full White Bed + Bare Navy Mattress, 48"×24" Desk + Coral Chair & Open Closet',
+          },
+          {
+            file: 'Sand_1211_Eye_Bath.jpg',
+            alt: 'Sand 1211 Eye-Level SE Enclosed Bathroom',
+            caption: 'SE Enclosed Single-Door Bathroom: Vanity at Door Edge, Toilet & Wall-to-Wall ADA Roll-in Shower',
+          },
+        ],
+      }
+    : hasVerified1113Renders
     ? {
         code: '1113',
         dir: '/renders/sand-1113',

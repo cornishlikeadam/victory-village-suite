@@ -9,10 +9,12 @@ export type RoomStatus =
 
 export type UnitArchetypeCode =
   | 'SAND_1BR_STD'
+  | 'SAND_1BR_STUDIO'
   | 'SAND_1BR_TIGHT'
   | 'SAND_2BR_STD'
   | 'SAND_4BR_CORNER'
   | 'SAND_4BR_INLINE'
+  | 'SAND_4BR_INLINE_ADA'
   | 'SAIL_4P_SUITE'
   | 'SAIL_2P_SUITE'
   | 'SAIL_STUDIO'

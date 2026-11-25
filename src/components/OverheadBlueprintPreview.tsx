@@ -66,16 +66,132 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
   const hasVerified1101Renders =
     room.building === 'sand' && (room.roomNumber === '1101' || room.archetype === 'SAND_4BR_CORNER');
   const hasVerified1102Renders = room.building === 'sand' && room.roomNumber === '1102';
+  const hasVerified1113Renders =
+    room.building === 'sand' &&
+    (room.archetype === 'SAND_1BR_STUDIO' || ['1112', '1113', '1116', '1117'].includes(room.roomNumber));
+  const hasVerified1127Renders =
+    room.building === 'sand' && (room.roomNumber === '1127' || room.archetype === 'SAND_4BR_INLINE_ADA');
   const hasVerified1103Renders =
     room.building === 'sand' &&
+    !hasVerified1127Renders &&
     (room.roomNumber === '1103' ||
-      (room.archetype === 'SAND_4BR_INLINE' && ['03', '04', '05', '06'].includes(room.roomNumber.slice(-2))));
+      (room.archetype === 'SAND_4BR_INLINE' &&
+        ['03', '04', '05', '06', '07', '21', '26', '27', '28', '29', '30', '31', '32'].includes(room.roomNumber.slice(-2))));
   const hasVerified1125Renders =
-    room.building === 'sand' && ['1125', '1225', '1325', '1425'].includes(room.roomNumber);
+    room.building === 'sand' &&
+    (room.archetype === 'SAND_2BR_STD' &&
+      ['11', '19', '25'].includes(room.roomNumber.slice(-2)));
   const hasVerifiedRenders =
-    hasVerified1101Renders || hasVerified1102Renders || hasVerified1103Renders || hasVerified1125Renders;
+    hasVerified1101Renders ||
+    hasVerified1102Renders ||
+    hasVerified1113Renders ||
+    hasVerified1127Renders ||
+    hasVerified1103Renders ||
+    hasVerified1125Renders;
 
-  const renderPack = hasVerified1125Renders
+  const renderPack = hasVerified1113Renders
+    ? {
+        code: '1113',
+        dir: '/renders/sand-1113',
+        v: 'v=1',
+        overheadTab: 'Overhead 3D Realistic Floor Plan (1113.jpg / .png)',
+        overheadAlt: 'Sand 1113 Ultra-HD Rich Color Overhead 3D Floor Plan',
+        overheadCaption:
+          'Ultra-HD (2200×3200) AgX Punchy + EEVEE Next Raytraced GI/AO — Sand 1BR Studio Master (1113/1117 Exact; 1112/1116 Flip-X Mirror), West Galley Kitchen, East Single-Vanity Bath, West Closet/Desk Alcove, Full Bed & North Loveseat',
+        closeupTab: '3D Galley Kitchen + East Bath Closeup',
+        closeupFile: 'Sand_1113_Closeup_Kitchen_Bath.jpg',
+        closeupAlt: 'Sand 1113 Closeup of West Galley Kitchen and East Bathroom',
+        closeupCaption:
+          'Verified Polycam 11_25_2026: West Galley Kitchen (Fridge → 30" Stove/Microwave → Granite Sink) Opposite Enclosed East Bathroom',
+        dollhouseFile: 'Sand_1113_Dollhouse_3D.jpg',
+        dollhouseAlt: 'Sand 1113 Blender 3D Dollhouse Cutaway',
+        dollhouseCaption:
+          'Blender 5.3.0 AgX Punchy 3D Cutaway Dollhouse Perspective — South Entry Galley, East Bath, West Desk/Closet Alcove, Full Bed & North Living',
+        polycamTab: 'Polycam Scan (11_25_2026)',
+        polycamAlt: 'Sand 1113 Original Polycam X-Ray Scan',
+        polycamCaption:
+          'Original Polycam 2D X-Ray Wall Trace (11_25_2026.blueprint.png) — Verified 1st-Floor 1BR Studio Master (Twin of 1112 Flip-X)',
+        comparisonFile: 'Sand_1113_Comparison_Sheet.jpg',
+        comparisonAlt: 'Sand 1113 4-Panel Comparison Sheet',
+        comparisonCaption:
+          'Cross-Check Verification: Polycam Scan vs Frame 1 (As-Scanned) vs Ultra-HD Overhead 3D (1113.jpg Clean Standard) vs 3D Dollhouse',
+        glbFile: 'Sand_1113_Clean.glb',
+        dxfFile: 'Sand_1113_2D_Blueprint.dxf',
+        eyeViews: [
+          {
+            file: 'Sand_1113_Eye_Galley.jpg',
+            alt: 'Sand 1113 Eye-Level Galley Kitchen & Entry',
+            caption: 'South Entry Galley View: West Single-Wall Kitchen (Fridge → Stove/Micro → Sink) & Studio Ahead',
+          },
+          {
+            file: 'Sand_1113_Eye_Studio.jpg',
+            alt: 'Sand 1113 Eye-Level Studio Bed & North Living',
+            caption: 'Open Studio Living/Sleeping Zone: Full Bed w/ Bare Navy Mattress, North Loveseat & Coffee Table',
+          },
+          {
+            file: 'Sand_1113_Eye_Alcove.jpg',
+            alt: 'Sand 1113 Eye-Level Closet & Study Desk Alcove',
+            caption: 'West Recessed Alcove: Open Wire-Shelf Closet Overhead + 48"×24" White Desk & Coral Chair',
+          },
+          {
+            file: 'Sand_1113_Eye_Bath.jpg',
+            alt: 'Sand 1113 Eye-Level East Bathroom',
+            caption: 'East Enclosed Bathroom: Cultured-Marble Single Vanity, Porcelain Toilet & 60"×32" Shower Stall',
+          },
+        ],
+      }
+    : hasVerified1127Renders
+    ? {
+        code: '1127',
+        dir: '/renders/sand-1127',
+        v: 'v=1',
+        overheadTab: 'Overhead 3D Realistic Floor Plan (1127.jpg / .png)',
+        overheadAlt: 'Sand 1127 Ultra-HD Rich Color Overhead 3D Floor Plan',
+        overheadCaption:
+          'Ultra-HD (2800×3360) AgX Punchy + EEVEE Next Raytraced GI/AO — Sand 4BR Inline ADA Master (1127), 94.5" Granite Peninsula + 3 Coral Bar Stools, Zero-Curb ADA Roll-in Showers w/ Grab Bars, & 4 East Bedrooms (C–F)',
+        closeupTab: '3D Peninsula + 3 Coral Bar Stools + Entry',
+        closeupFile: 'Sand_1127_Closeup_Galley_Entry.jpg',
+        closeupAlt: 'Sand 1127 Closeup of Galley Kitchen, 94.5" Peninsula with 3 Coral Bar Stools, and Recessed West Entry',
+        closeupCaption:
+          'Field-Verified 1127 Polycam 11_25_2026: 2-Wall Galley Kitchen + 94.5" Peninsula with 3 Coral Bar Stools & Recessed West Entry (1-127)',
+        dollhouseFile: 'Sand_1127_Dollhouse_3D.jpg',
+        dollhouseAlt: 'Sand 1127 Blender 3D Dollhouse Cutaway',
+        dollhouseCaption:
+          'Blender 5.3.0 AgX Punchy 3D Cutaway Dollhouse Perspective — ADA Roll-in Baths A & B, Peninsula Kitchen, Living/Dining & 4 East Bedrooms',
+        polycamTab: 'Polycam Scan (11_25_2026)',
+        polycamAlt: 'Sand 1127 Original Polycam X-Ray Scan',
+        polycamCaption:
+          'Original Polycam 2D X-Ray Wall Trace (11_25_2026.1127.blueprint.png) — Verified 4BR Inline ADA Master confirming the East Wing (21, 26–32)',
+        comparisonFile: 'Sand_1127_Comparison_Sheet.jpg',
+        comparisonAlt: 'Sand 1127 4-Panel Comparison Sheet',
+        comparisonCaption:
+          'Cross-Check Verification: Polycam Scan vs Frame 1 (As-Scanned) vs Ultra-HD Overhead 3D (1127.jpg Clean Standard) vs 3D Dollhouse',
+        glbFile: 'Sand_1127_Clean.glb',
+        dxfFile: 'Sand_1127_2D_Blueprint.dxf',
+        eyeViews: [
+          {
+            file: 'Sand_1127_Eye_Entry_1127.jpg',
+            alt: 'Sand 1127 Eye-Level Entry Foyer 1-127 View',
+            caption: 'Recessed West Entry (1-127): 94.5" Peninsula Bar Counter + 3 Coral Bar Stools & Living/Dining Ahead',
+          },
+          {
+            file: 'Sand_1127_Eye_Galley_Kitchen.jpg',
+            alt: 'Sand 1127 Eye-Level 2-Wall Galley Kitchen',
+            caption: '2-Wall Galley Kitchen: Back Wall (Cabinet → Stove/Micro → Fridge) Opposite 94.5" Granite Peninsula',
+          },
+          {
+            file: 'Sand_1127_Eye_Living_Kitchen.jpg',
+            alt: 'Sand 1127 Eye-Level Living & Dining Room',
+            caption: 'Common Living & Dining: 3-Seat Charcoal Sofa, Armchair, Media Stand (NO TV) & 60"×30" Dining Table',
+          },
+          {
+            file: 'Sand_1127_Eye_Bedroom_D.jpg',
+            alt: 'Sand 1127 Eye-Level Bedroom D Standard',
+            caption: 'East Single-Window Bedroom Standard (C/D/E/F): Full Bed + Bare Navy Mattress, Desk + Coral Chair & Open Closet',
+          },
+        ],
+      }
+    : hasVerified1125Renders
     ? {
         code: '1125',
         dir: '/renders/sand-1125',

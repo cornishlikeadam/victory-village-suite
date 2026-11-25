@@ -69,9 +69,9 @@ YA_1 = YA_0 + BED_ROOM_L                            # 7.597
 Y_NORTH_IN = YA_1                                   # 7.597
 Y_NORTH_OUTER = Y_NORTH_IN + WALL_EXT_T             # 7.747
 
-# Left Wing: Living/Kitchen (South y=0.15..5.10) + NW Two-Zone Bathroom (North y=5.227..7.597)
-Y_BATH_S = 5.100
-Y_BATH_WET_S = 6.077                                # Exact 5'0" wall-to-wall shower wet room (6.077..7.597)
+# Left Wing: Living/Kitchen (South y=0.15..5.82) + NW Single Enclosed Bathroom (North y=5.95..7.597)
+Y_BATH_S = 5.820
+Y_BATH_WET_S = Y_BATH_S + WALL_INT_T                # 5.947 (Fully enclosed single bathroom!)
 X_BATH_DIV = 2.250
 
 UNIT_CX = 0.5 * (X_WEST_OUTER + X_EAST_OUTER)
@@ -356,11 +356,10 @@ def add_door_assembly(name, hx, hy, dir_x, dir_y, width, swing_deg, mats, col):
 def build_architecture_shell(mats, col):
     add_box("Studio_Backdrop_Plane", -3.5, 11.5, -3.5, 11.5, -0.04, -0.002, mats["studio_backdrop"], col)
 
-    # Floors: Wide-plank walnut-oak across Common/Kitchen/Bedrooms + Warm stone-taupe in NW Bath
+    # Floors: Wide-plank walnut-oak across Common/Kitchen/Bedrooms + Warm stone-taupe inside single enclosed NW Bath
     add_box("Floor_Left_Common_Wood", X_WEST_IN, X_SPINE_E, Y_SOUTH_IN, Y_NORTH_IN, -0.08, 0.0, mats["floor_wood"], col)
     add_box("Floor_Right_Bedrooms_Wood", X_SPINE_E, X_EAST_IN, Y_SOUTH_IN, Y_NORTH_IN, -0.08, 0.0, mats["floor_wood"], col)
-    add_box("Floor_Bath_Wet_Stone", X_WEST_IN, X_BATH_DIV + WALL_INT_T, Y_BATH_WET_S - WALL_INT_T, Y_NORTH_IN, -0.075, 0.002, mats["floor_bath_wood"], col)
-    add_box("Floor_Bath_Vanity_Stone", X_BATH_DIV, X_SPINE_W, Y_BATH_S, Y_NORTH_IN, -0.075, 0.002, mats["floor_bath_wood"], col)
+    add_box("Floor_Bath_Enclosed_Stone", X_WEST_IN, X_SPINE_W, Y_BATH_WET_S, Y_NORTH_IN, -0.075, 0.002, mats["floor_bath_wood"], col)
 
     # Exterior Perimeter (Verified 1-to-1 against straightened Polycam 11_23_2026 blueprint!)
     # South Wall (Solid — Sofa sits against South wall in Living Room!)
@@ -409,14 +408,13 @@ def build_architecture_shell(mats, col):
     add_wall_segment("Wall_Closet_Wing_A", X_SPINE_E, X_SPINE_E + closet_depth, YA_1 - closet_span - WALL_INT_T, YA_1 - closet_span, mats, col)
     add_wall_segment("Wall_Spine_Top", X_SPINE_W, X_SPINE_E, da1, Y_NORTH_IN, mats, col)
 
-    # NW Two-Zone Bathroom (Wall-to-Wall 58" Shower Wet Room + Vertical East Vanity Corridor)
-    add_wall_segment("Wall_Bath_Wet_S", X_WEST_IN, X_BATH_DIV + WALL_INT_T, Y_BATH_WET_S - WALL_INT_T, Y_BATH_WET_S, mats, col)
-    b_dy1 = Y_NORTH_IN - 0.36
-    b_dy0 = b_dy1 - DOOR_STD_W
-    add_wall_segment("Wall_Bath_Div_S", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, Y_BATH_WET_S, b_dy0, mats, col)
-    add_wall_segment("Wall_Bath_Div_N", X_BATH_DIV, X_BATH_DIV + WALL_INT_T, b_dy1, Y_NORTH_IN, mats, col)
-    add_door_assembly("Door_Bath_Wet", X_BATH_DIV, b_dy0, 0, 1, DOOR_STD_W, 24, mats, col)
-    add_wall_segment("Wall_Bath_Vanity_NibS", X_SPINE_W - 0.62, X_SPINE_W, Y_BATH_S + 0.30, Y_BATH_S + 0.30 + WALL_INT_T, mats, col)
+    # NW Single Enclosed Bathroom — FULLY CLOSED SOUTH WALL with ONE 34" Door right at the edge of the Vanity/Sink!
+    # Vanity occupies East wall x = X_SPINE_W - 0.56 .. X_SPINE_W (3.29..3.85), so door sits flush at x = 2.38..3.24!
+    b_dx1 = X_SPINE_W - 0.61                            # Right at the West edge of the vanity/sink!
+    b_dx0 = b_dx1 - DOOR_STD_W                          # 34" door opening cleanly clear of vanity & toilet
+    add_wall_segment("Wall_Bath_South_West", X_WEST_IN, b_dx0, Y_BATH_S, Y_BATH_WET_S, mats, col)
+    add_wall_segment("Wall_Bath_South_East", b_dx1, X_SPINE_W, Y_BATH_S, Y_BATH_WET_S, mats, col)
+    add_door_assembly("Door_Bath_Main", b_dx0, Y_BATH_WET_S, 1, 0, DOOR_STD_W, 52, mats, col)
 
 
 # ---------------------------------------------------------------------------

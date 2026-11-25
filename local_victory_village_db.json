@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "updatedAt": "2026-11-25T19:15:44.000Z",
+  "updatedAt": "2026-11-25T19:31:16.000Z",
   "rooms": [
     {
       "id": "sand-1101",
@@ -711,7 +711,7 @@
       "roomNumber": "1107",
       "stackSuffix": "07",
       "status": "cloned_archetype",
-      "archetype": "SAND_4BR_INLINE",
+      "archetype": "SAND_2BR_STD",
       "isFirstFloorUnique": false,
       "isMirroredHorizontally": false,
       "hasCouch": true,
@@ -723,106 +723,76 @@
       "polycamScanned": false,
       "photosUploadedOneDrive": false,
       "fireMapVerified": true,
-      "occupantNote": "Verified clone of Sand 1103 (SAND_4BR_INLINE, Exact Match \u2014 verified via upstairs 207) | Winter Break Stay thru 12/19 (Beds A-1, B-1) \u2014 skip/coordinate",
+      "occupantNote": "Zoom Docs Verified 2BR (Beds A-1, B-1; Winter Break Stay thru 12/19 \u2014 different from 4BR 1207 above due to Floor 1 lobby offset). Clones verified Sand 1125.",
       "subRooms": [
         {
           "id": "living",
           "code": "COMMON",
-          "label": "Common Space (Living, Dining & 2-Wall Galley Kitchen \u2014 Verified 1103)",
-          "lengthFt": 24,
-          "lengthIn": 6,
+          "label": "Common Space (Living & Single-Wall Kitchen \u2014 Verified 1125)",
+          "lengthFt": 16,
+          "lengthIn": 4,
           "widthFt": 12,
-          "widthIn": 4.5,
+          "widthIn": 2,
           "windowVariant": "double_wide",
           "windowWidthIn": 74.5,
-          "windowHeightIn": 58,
           "windowOffsetFromLeftIn": 36,
           "doorWidthIn": 36,
+          "doorSwing": "in_right",
+          "pillarBumpOutIn": 0,
+          "roomNotes": "Verified 1125 Polycam 11_23_2026 scan & 3D video: Single-wall West kitchen (27\" white fridge -> 30\" 4-burner stove & over-range microwave -> stainless sink + 24\" DW granite counter), 3-seat charcoal sofa, coffee table, 2-tier white media stand (NO TV), & bistro dining table + 2 coral chairs."
+        },
+        {
+          "id": "bed-a",
+          "code": "A",
+          "label": "Room A (NE Single-Window Bedroom \u2014 Verified 1125)",
+          "lengthFt": 12,
+          "lengthIn": 0,
+          "widthFt": 11,
+          "widthIn": 4,
+          "closetWall": "left",
+          "closetWidthIn": 68,
+          "closetDepthIn": 30,
+          "windowVariant": "single_std",
+          "windowWidthIn": 37.5,
+          "windowOffsetFromLeftIn": 28,
+          "doorWidthIn": 34,
           "doorSwing": "in_left",
-          "roomNotes": "Verified 1103 Photos (IMG_5742\u20135754, 5762, 5767\u20135769): 148.5\" (12'4.5\") wide Living/Dining + 2-Wall Galley/Peninsula Kitchen (Back wall: cabinet + 30\" 4-burner stove/over-range microwave + 27\" white fridge; North granite peninsula: double sink + 24\" DW + 2 lime-yellow SCAD bar stools), recessed West entry (1-103), 3-seat charcoal sofa, 1-seat charcoal armchair, 2-tier media stand (NO TV), & 60\"x30\" dining table + 4 coral chairs."
+          "pillarBumpOutIn": 0,
+          "roomNotes": "Verified 1125 Polycam 11_23_2026: Single East window, Full/Double white bed + bare naval-blue mattress (headboard East), 48\"x24\" desk + coral chair, & 68\"x30\" open wire-shelf closet."
         },
         {
-          "id": "bed-c",
-          "code": "C",
-          "label": "Room C (SE Single-Window Bedroom \u2014 Verified 1103)",
+          "id": "bed-b",
+          "code": "B",
+          "label": "Room B (SE Single-Window Bedroom \u2014 Verified 1125)",
           "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
-          "closetWall": "left",
-          "closetWidthIn": 68,
-          "closetDepthIn": 30,
-          "windowVariant": "single_std",
-          "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room C Photos (IMG_5763\u20135766): Single East window (37.5\"x58.5\"), door North, 68\"x30\" open wire closet South, Full bed in SE corner (headboard South) + 48\"x24\" desk & coral chair."
-        },
-        {
-          "id": "bed-d",
-          "code": "D",
-          "label": "Room D (Lower-Mid East Bedroom \u2014 Verified 1103)",
-          "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
+          "lengthIn": 0,
+          "widthFt": 11,
+          "widthIn": 4,
           "closetWall": "right",
           "closetWidthIn": 68,
           "closetDepthIn": 30,
           "windowVariant": "single_std",
           "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room D Photos (IMG_5772\u20135773): Single East window (37.5\"x58.5\"), door North, 68\"x30\" open wire closet South, Full bed South (headboard East) + 48\"x24\" desk & coral chair North."
-        },
-        {
-          "id": "bed-e",
-          "code": "E",
-          "label": "Room E (Upper-Mid East Bedroom, Mirrored Hand \u2014 Verified 1103)",
-          "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
-          "closetWall": "left",
-          "closetWidthIn": 68,
-          "closetDepthIn": 30,
-          "windowVariant": "single_std",
-          "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room E Photos (IMG_5774\u20135775): Mirrored hand from D/F \u2014 door South, 68\"x30\" open wire closet North, Full bed North (headboard East) + 48\"x24\" desk & coral chair South."
-        },
-        {
-          "id": "bed-f",
-          "code": "F",
-          "label": "Room F (NE Single-Window Bedroom \u2014 Verified 1103)",
-          "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
-          "closetWall": "right",
-          "closetWidthIn": 68,
-          "closetDepthIn": 30,
-          "windowVariant": "single_std",
-          "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room F Photos (IMG_5776\u20135778): Single East window (37.5\"x58.5\"), door North, 68\"x30\" open wire closet South, Full bed South (headboard East) + 48\"x24\" desk & coral chair North."
+          "windowOffsetFromLeftIn": 28,
+          "doorWidthIn": 34,
+          "doorSwing": "in_right",
+          "pillarBumpOutIn": 0,
+          "roomNotes": "Verified 1125 Polycam 11_23_2026: Mirrored pair with Room A \u2014 single East window, Full/Double white bed + bare naval-blue mattress, 48\"x24\" desk + coral chair, & 68\"x30\" open wire-shelf closet."
         },
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom A (SW Vertical Vanity Corridor + West Wet Room \u2014 Verified 1103)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
-          "lengthIn": 10,
+          "lengthIn": 2,
           "widthFt": 8,
-          "widthIn": 6,
-          "roomNotes": "Verified 1103 Bath A Photos (IMG_5768, 5770\u20135771): Vertical N-S vanity corridor off South hallway (59\" double-sink vanity along East wall backing Bed C, facing West) directly opposite wet-room door on West wall; enclosed West wet room has 58\" walk-in shower spanning West back wall + porcelain toilet on South wall."
-        },
-        {
-          "id": "bath-2",
-          "code": "BATH-2",
-          "label": "Bathroom B (NW Vertical Vanity Corridor + West Wet Room \u2014 Verified 1103)",
-          "lengthFt": 8,
-          "lengthIn": 10,
-          "widthFt": 8,
-          "widthIn": 6,
-          "roomNotes": "Verified 1103 Bath B Photos (IMG_5759\u20135761): Exact N-S mirror of Bath A \u2014 vertical N-S vanity corridor off North hallway (59\" double-sink vanity along East wall backing Bed F, facing West) directly opposite wet-room door on West wall; enclosed West wet room has 58\" walk-in shower spanning West back wall + porcelain toilet on North wall."
+          "widthIn": 2,
+          "doorWidthIn": 34,
+          "doorSwing": "in_right",
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-25T19:15:44.000Z"
+      "updatedAt": "2026-11-25T19:31:16.000Z"
     },
     {
       "id": "sand-1109",
@@ -1016,17 +986,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-25T19:15:44.000Z"
+      "updatedAt": "2026-11-25T19:31:16.000Z"
     },
     {
       "id": "sand-1112",
@@ -1314,17 +1284,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-25T19:15:44.000Z"
+      "updatedAt": "2026-11-25T19:31:16.000Z"
     },
     {
       "id": "sand-1121",
@@ -1525,17 +1495,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-22T00:07:38.271Z",
+      "updatedAt": "2026-11-25T19:31:16.000Z",
       "hasStove": true,
       "hasMicrowave": true,
       "hasFridge": true,
@@ -3556,17 +3526,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-25T19:15:44.000Z"
+      "updatedAt": "2026-11-25T19:31:16.000Z"
     },
     {
       "id": "sand-1212",
@@ -4122,17 +4092,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-25T19:15:44.000Z"
+      "updatedAt": "2026-11-25T19:31:16.000Z"
     },
     {
       "id": "sand-1221",
@@ -4399,17 +4369,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-22T00:07:38.271Z",
+      "updatedAt": "2026-11-25T19:31:16.000Z",
       "hasStove": true,
       "hasMicrowave": true,
       "hasFridge": true,
@@ -6421,8 +6391,8 @@
       "floor": 3,
       "roomNumber": "1307",
       "stackSuffix": "07",
-      "status": "cloned_archetype",
-      "archetype": "SAND_4BR_INLINE",
+      "status": "unvisited",
+      "archetype": "SAND_2BR_STD",
       "isFirstFloorUnique": false,
       "isMirroredHorizontally": false,
       "hasCouch": true,
@@ -6434,106 +6404,76 @@
       "polycamScanned": false,
       "photosUploadedOneDrive": false,
       "fireMapVerified": true,
-      "occupantNote": "Verified clone of Sand 1103/1127 (SAND_4BR_INLINE, Exact Match).",
+      "occupantNote": "Zoom Docs Verified 2BR (1407 note: Bedroom B curtain pull string tied). Spot-check before cloning.",
       "subRooms": [
         {
           "id": "living",
           "code": "COMMON",
-          "label": "Common Space (Living, Dining & 2-Wall Galley Kitchen \u2014 Verified 1103)",
-          "lengthFt": 24,
-          "lengthIn": 6,
+          "label": "Common Space (Living & Single-Wall Kitchen \u2014 Verified 1125)",
+          "lengthFt": 16,
+          "lengthIn": 4,
           "widthFt": 12,
-          "widthIn": 4.5,
+          "widthIn": 2,
           "windowVariant": "double_wide",
           "windowWidthIn": 74.5,
-          "windowHeightIn": 58,
           "windowOffsetFromLeftIn": 36,
           "doorWidthIn": 36,
+          "doorSwing": "in_right",
+          "pillarBumpOutIn": 0,
+          "roomNotes": "Verified 1125 Polycam 11_23_2026 scan & 3D video: Single-wall West kitchen (27\" white fridge -> 30\" 4-burner stove & over-range microwave -> stainless sink + 24\" DW granite counter), 3-seat charcoal sofa, coffee table, 2-tier white media stand (NO TV), & bistro dining table + 2 coral chairs."
+        },
+        {
+          "id": "bed-a",
+          "code": "A",
+          "label": "Room A (NE Single-Window Bedroom \u2014 Verified 1125)",
+          "lengthFt": 12,
+          "lengthIn": 0,
+          "widthFt": 11,
+          "widthIn": 4,
+          "closetWall": "left",
+          "closetWidthIn": 68,
+          "closetDepthIn": 30,
+          "windowVariant": "single_std",
+          "windowWidthIn": 37.5,
+          "windowOffsetFromLeftIn": 28,
+          "doorWidthIn": 34,
           "doorSwing": "in_left",
-          "roomNotes": "Verified 1103 Photos (IMG_5742\u20135754, 5762, 5767\u20135769): 148.5\" (12'4.5\") wide Living/Dining + 2-Wall Galley/Peninsula Kitchen (Back wall: cabinet + 30\" 4-burner stove/over-range microwave + 27\" white fridge; North granite peninsula: double sink + 24\" DW + 2 lime-yellow SCAD bar stools), recessed West entry (1-103), 3-seat charcoal sofa, 1-seat charcoal armchair, 2-tier media stand (NO TV), & 60\"x30\" dining table + 4 coral chairs."
+          "pillarBumpOutIn": 0,
+          "roomNotes": "Verified 1125 Polycam 11_23_2026: Single East window, Full/Double white bed + bare naval-blue mattress (headboard East), 48\"x24\" desk + coral chair, & 68\"x30\" open wire-shelf closet."
         },
         {
-          "id": "bed-c",
-          "code": "C",
-          "label": "Room C (SE Single-Window Bedroom \u2014 Verified 1103)",
+          "id": "bed-b",
+          "code": "B",
+          "label": "Room B (SE Single-Window Bedroom \u2014 Verified 1125)",
           "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
-          "closetWall": "left",
-          "closetWidthIn": 68,
-          "closetDepthIn": 30,
-          "windowVariant": "single_std",
-          "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room C Photos (IMG_5763\u20135766): Single East window (37.5\"x58.5\"), door North, 68\"x30\" open wire closet South, Full bed in SE corner (headboard South) + 48\"x24\" desk & coral chair."
-        },
-        {
-          "id": "bed-d",
-          "code": "D",
-          "label": "Room D (Lower-Mid East Bedroom \u2014 Verified 1103)",
-          "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
+          "lengthIn": 0,
+          "widthFt": 11,
+          "widthIn": 4,
           "closetWall": "right",
           "closetWidthIn": 68,
           "closetDepthIn": 30,
           "windowVariant": "single_std",
           "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room D Photos (IMG_5772\u20135773): Single East window (37.5\"x58.5\"), door North, 68\"x30\" open wire closet South, Full bed South (headboard East) + 48\"x24\" desk & coral chair North."
-        },
-        {
-          "id": "bed-e",
-          "code": "E",
-          "label": "Room E (Upper-Mid East Bedroom, Mirrored Hand \u2014 Verified 1103)",
-          "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
-          "closetWall": "left",
-          "closetWidthIn": 68,
-          "closetDepthIn": 30,
-          "windowVariant": "single_std",
-          "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room E Photos (IMG_5774\u20135775): Mirrored hand from D/F \u2014 door South, 68\"x30\" open wire closet North, Full bed North (headboard East) + 48\"x24\" desk & coral chair South."
-        },
-        {
-          "id": "bed-f",
-          "code": "F",
-          "label": "Room F (NE Single-Window Bedroom \u2014 Verified 1103)",
-          "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
-          "closetWall": "right",
-          "closetWidthIn": 68,
-          "closetDepthIn": 30,
-          "windowVariant": "single_std",
-          "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room F Photos (IMG_5776\u20135778): Single East window (37.5\"x58.5\"), door North, 68\"x30\" open wire closet South, Full bed South (headboard East) + 48\"x24\" desk & coral chair North."
+          "windowOffsetFromLeftIn": 28,
+          "doorWidthIn": 34,
+          "doorSwing": "in_right",
+          "pillarBumpOutIn": 0,
+          "roomNotes": "Verified 1125 Polycam 11_23_2026: Mirrored pair with Room A \u2014 single East window, Full/Double white bed + bare naval-blue mattress, 48\"x24\" desk + coral chair, & 68\"x30\" open wire-shelf closet."
         },
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom A (SW Vertical Vanity Corridor + West Wet Room \u2014 Verified 1103)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
-          "lengthIn": 10,
+          "lengthIn": 2,
           "widthFt": 8,
-          "widthIn": 6,
-          "roomNotes": "Verified 1103 Bath A Photos (IMG_5768, 5770\u20135771): Vertical N-S vanity corridor off South hallway (59\" double-sink vanity along East wall backing Bed C, facing West) directly opposite wet-room door on West wall; enclosed West wet room has 58\" walk-in shower spanning West back wall + porcelain toilet on South wall."
-        },
-        {
-          "id": "bath-2",
-          "code": "BATH-2",
-          "label": "Bathroom B (NW Vertical Vanity Corridor + West Wet Room \u2014 Verified 1103)",
-          "lengthFt": 8,
-          "lengthIn": 10,
-          "widthFt": 8,
-          "widthIn": 6,
-          "roomNotes": "Verified 1103 Bath B Photos (IMG_5759\u20135761): Exact N-S mirror of Bath A \u2014 vertical N-S vanity corridor off North hallway (59\" double-sink vanity along East wall backing Bed F, facing West) directly opposite wet-room door on West wall; enclosed West wet room has 58\" walk-in shower spanning West back wall + porcelain toilet on North wall."
+          "widthIn": 2,
+          "doorWidthIn": 34,
+          "doorSwing": "in_right",
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-25T19:15:44.000Z"
+      "updatedAt": "2026-11-25T19:31:16.000Z"
     },
     {
       "id": "sand-1309",
@@ -6727,17 +6667,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-25T19:15:44.000Z"
+      "updatedAt": "2026-11-25T19:31:16.000Z"
     },
     {
       "id": "sand-1312",
@@ -7293,17 +7233,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-25T19:15:44.000Z"
+      "updatedAt": "2026-11-25T19:31:16.000Z"
     },
     {
       "id": "sand-1321",
@@ -7570,17 +7510,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-22T00:07:38.271Z",
+      "updatedAt": "2026-11-25T19:31:16.000Z",
       "hasStove": true,
       "hasMicrowave": true,
       "hasFridge": true,
@@ -9592,8 +9532,8 @@
       "floor": 4,
       "roomNumber": "1407",
       "stackSuffix": "07",
-      "status": "cloned_archetype",
-      "archetype": "SAND_4BR_INLINE",
+      "status": "unvisited",
+      "archetype": "SAND_2BR_STD",
       "isFirstFloorUnique": false,
       "isMirroredHorizontally": false,
       "hasCouch": true,
@@ -9605,106 +9545,76 @@
       "polycamScanned": false,
       "photosUploadedOneDrive": false,
       "fireMapVerified": true,
-      "occupantNote": "Verified clone of Sand 1103/1127 (SAND_4BR_INLINE, Exact Match).",
+      "occupantNote": "Zoom Docs Verified 2BR (1407 note: Bedroom B curtain pull string tied). Spot-check before cloning.",
       "subRooms": [
         {
           "id": "living",
           "code": "COMMON",
-          "label": "Common Space (Living, Dining & 2-Wall Galley Kitchen \u2014 Verified 1103)",
-          "lengthFt": 24,
-          "lengthIn": 6,
+          "label": "Common Space (Living & Single-Wall Kitchen \u2014 Verified 1125)",
+          "lengthFt": 16,
+          "lengthIn": 4,
           "widthFt": 12,
-          "widthIn": 4.5,
+          "widthIn": 2,
           "windowVariant": "double_wide",
           "windowWidthIn": 74.5,
-          "windowHeightIn": 58,
           "windowOffsetFromLeftIn": 36,
           "doorWidthIn": 36,
+          "doorSwing": "in_right",
+          "pillarBumpOutIn": 0,
+          "roomNotes": "Verified 1125 Polycam 11_23_2026 scan & 3D video: Single-wall West kitchen (27\" white fridge -> 30\" 4-burner stove & over-range microwave -> stainless sink + 24\" DW granite counter), 3-seat charcoal sofa, coffee table, 2-tier white media stand (NO TV), & bistro dining table + 2 coral chairs."
+        },
+        {
+          "id": "bed-a",
+          "code": "A",
+          "label": "Room A (NE Single-Window Bedroom \u2014 Verified 1125)",
+          "lengthFt": 12,
+          "lengthIn": 0,
+          "widthFt": 11,
+          "widthIn": 4,
+          "closetWall": "left",
+          "closetWidthIn": 68,
+          "closetDepthIn": 30,
+          "windowVariant": "single_std",
+          "windowWidthIn": 37.5,
+          "windowOffsetFromLeftIn": 28,
+          "doorWidthIn": 34,
           "doorSwing": "in_left",
-          "roomNotes": "Verified 1103 Photos (IMG_5742\u20135754, 5762, 5767\u20135769): 148.5\" (12'4.5\") wide Living/Dining + 2-Wall Galley/Peninsula Kitchen (Back wall: cabinet + 30\" 4-burner stove/over-range microwave + 27\" white fridge; North granite peninsula: double sink + 24\" DW + 2 lime-yellow SCAD bar stools), recessed West entry (1-103), 3-seat charcoal sofa, 1-seat charcoal armchair, 2-tier media stand (NO TV), & 60\"x30\" dining table + 4 coral chairs."
+          "pillarBumpOutIn": 0,
+          "roomNotes": "Verified 1125 Polycam 11_23_2026: Single East window, Full/Double white bed + bare naval-blue mattress (headboard East), 48\"x24\" desk + coral chair, & 68\"x30\" open wire-shelf closet."
         },
         {
-          "id": "bed-c",
-          "code": "C",
-          "label": "Room C (SE Single-Window Bedroom \u2014 Verified 1103)",
+          "id": "bed-b",
+          "code": "B",
+          "label": "Room B (SE Single-Window Bedroom \u2014 Verified 1125)",
           "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
-          "closetWall": "left",
-          "closetWidthIn": 68,
-          "closetDepthIn": 30,
-          "windowVariant": "single_std",
-          "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room C Photos (IMG_5763\u20135766): Single East window (37.5\"x58.5\"), door North, 68\"x30\" open wire closet South, Full bed in SE corner (headboard South) + 48\"x24\" desk & coral chair."
-        },
-        {
-          "id": "bed-d",
-          "code": "D",
-          "label": "Room D (Lower-Mid East Bedroom \u2014 Verified 1103)",
-          "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
+          "lengthIn": 0,
+          "widthFt": 11,
+          "widthIn": 4,
           "closetWall": "right",
           "closetWidthIn": 68,
           "closetDepthIn": 30,
           "windowVariant": "single_std",
           "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room D Photos (IMG_5772\u20135773): Single East window (37.5\"x58.5\"), door North, 68\"x30\" open wire closet South, Full bed South (headboard East) + 48\"x24\" desk & coral chair North."
-        },
-        {
-          "id": "bed-e",
-          "code": "E",
-          "label": "Room E (Upper-Mid East Bedroom, Mirrored Hand \u2014 Verified 1103)",
-          "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
-          "closetWall": "left",
-          "closetWidthIn": 68,
-          "closetDepthIn": 30,
-          "windowVariant": "single_std",
-          "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room E Photos (IMG_5774\u20135775): Mirrored hand from D/F \u2014 door South, 68\"x30\" open wire closet North, Full bed North (headboard East) + 48\"x24\" desk & coral chair South."
-        },
-        {
-          "id": "bed-f",
-          "code": "F",
-          "label": "Room F (NE Single-Window Bedroom \u2014 Verified 1103)",
-          "lengthFt": 12,
-          "lengthIn": 3,
-          "widthFt": 9,
-          "widthIn": 8,
-          "closetWall": "right",
-          "closetWidthIn": 68,
-          "closetDepthIn": 30,
-          "windowVariant": "single_std",
-          "windowWidthIn": 37.5,
-          "roomNotes": "Verified 1103 Room F Photos (IMG_5776\u20135778): Single East window (37.5\"x58.5\"), door North, 68\"x30\" open wire closet South, Full bed South (headboard East) + 48\"x24\" desk & coral chair North."
+          "windowOffsetFromLeftIn": 28,
+          "doorWidthIn": 34,
+          "doorSwing": "in_right",
+          "pillarBumpOutIn": 0,
+          "roomNotes": "Verified 1125 Polycam 11_23_2026: Mirrored pair with Room A \u2014 single East window, Full/Double white bed + bare naval-blue mattress, 48\"x24\" desk + coral chair, & 68\"x30\" open wire-shelf closet."
         },
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom A (SW Vertical Vanity Corridor + West Wet Room \u2014 Verified 1103)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
-          "lengthIn": 10,
+          "lengthIn": 2,
           "widthFt": 8,
-          "widthIn": 6,
-          "roomNotes": "Verified 1103 Bath A Photos (IMG_5768, 5770\u20135771): Vertical N-S vanity corridor off South hallway (59\" double-sink vanity along East wall backing Bed C, facing West) directly opposite wet-room door on West wall; enclosed West wet room has 58\" walk-in shower spanning West back wall + porcelain toilet on South wall."
-        },
-        {
-          "id": "bath-2",
-          "code": "BATH-2",
-          "label": "Bathroom B (NW Vertical Vanity Corridor + West Wet Room \u2014 Verified 1103)",
-          "lengthFt": 8,
-          "lengthIn": 10,
-          "widthFt": 8,
-          "widthIn": 6,
-          "roomNotes": "Verified 1103 Bath B Photos (IMG_5759\u20135761): Exact N-S mirror of Bath A \u2014 vertical N-S vanity corridor off North hallway (59\" double-sink vanity along East wall backing Bed F, facing West) directly opposite wet-room door on West wall; enclosed West wet room has 58\" walk-in shower spanning West back wall + porcelain toilet on North wall."
+          "widthIn": 2,
+          "doorWidthIn": 34,
+          "doorSwing": "in_right",
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-25T19:15:44.000Z"
+      "updatedAt": "2026-11-25T19:31:16.000Z"
     },
     {
       "id": "sand-1409",
@@ -9898,17 +9808,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-25T19:15:44.000Z"
+      "updatedAt": "2026-11-25T19:31:16.000Z"
     },
     {
       "id": "sand-1412",
@@ -10464,17 +10374,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-25T19:15:44.000Z"
+      "updatedAt": "2026-11-25T19:31:16.000Z"
     },
     {
       "id": "sand-1421",
@@ -10741,17 +10651,17 @@
         {
           "id": "bath-1",
           "code": "BATH-1",
-          "label": "Bathroom (NW Double-Sink Vanity + Wall-to-Wall 58\" Shower Wet Room \u2014 Verified 1125)",
+          "label": "Single Enclosed Bathroom (1 Door at Vanity Edge \u2014 Verified 1125/1211)",
           "lengthFt": 8,
           "lengthIn": 2,
           "widthFt": 8,
           "widthIn": 2,
           "doorWidthIn": 34,
           "doorSwing": "in_right",
-          "roomNotes": "Verified 1125 Polycam 11_23_2026: 59\" cultured-marble double-sink vanity corridor along East spine wall facing West + enclosed West wet room with wall-to-wall 58\" walk-in shower & porcelain toilet."
+          "roomNotes": "Fully enclosed rectangular bathroom with ONE 34\" door right at the edge of the cultured-marble vanity/sink, porcelain toilet, and wall-to-wall 58\" shower."
         }
       ],
-      "updatedAt": "2026-11-22T00:07:38.271Z",
+      "updatedAt": "2026-11-25T19:31:16.000Z",
       "hasStove": true,
       "hasMicrowave": true,
       "hasFridge": true,

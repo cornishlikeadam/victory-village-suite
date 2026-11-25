@@ -80,7 +80,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
   const hasVerified1125Renders =
     room.building === 'sand' &&
     (room.archetype === 'SAND_2BR_STD' &&
-      ['11', '19', '25'].includes(room.roomNumber.slice(-2)));
+      (['11', '19', '25'].includes(room.roomNumber.slice(-2)) || ['1107', '1307', '1407'].includes(room.roomNumber)));
   const hasVerifiedRenders =
     hasVerified1101Renders ||
     hasVerified1102Renders ||
@@ -195,7 +195,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1125',
         dir: '/renders/sand-1125',
-        v: 'v=2',
+        v: 'v=3',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1125.jpg / .png)',
         overheadAlt: 'Sand 1125 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:

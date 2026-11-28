@@ -153,7 +153,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1211',
         dir: '/renders/sand-1211',
-        v: 'v=4',
+        v: 'v=5',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1211.jpg / .png)',
         overheadAlt: 'Sand 1211 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -204,7 +204,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1113',
         dir: '/renders/sand-1113',
-        v: 'v=4',
+        v: 'v=5',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1113.jpg / .png)',
         overheadAlt: 'Sand 1113 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -255,7 +255,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1127',
         dir: '/renders/sand-1127',
-        v: 'v=4',
+        v: 'v=5',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1127.jpg / .png)',
         overheadAlt: 'Sand 1127 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -306,7 +306,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1125',
         dir: '/renders/sand-1125',
-        v: 'v=4',
+        v: 'v=5',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1125.jpg / .png)',
         overheadAlt: 'Sand 1125 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -357,7 +357,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1103',
         dir: '/renders/sand-1103',
-        v: 'v=4',
+        v: 'v=5',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1103.jpg / .png)',
         overheadAlt: 'Sand 1103 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -408,7 +408,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1102',
         dir: '/renders/sand-1102',
-        v: 'v=4',
+        v: 'v=5',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1102.jpg / .png)',
         overheadAlt: 'Sand 1102 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -464,7 +464,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1101',
         dir: '/renders/sand-1101',
-        v: 'v=4',
+        v: 'v=5',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1101.jpg / .png)',
         overheadAlt: 'Sand 1101 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:

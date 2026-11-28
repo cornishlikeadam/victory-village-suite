@@ -1167,6 +1167,26 @@ def setup_cameras_and_lighting(col):
         cams[cname] = co
 
     scene.camera = cam_overhead3d
+    # 2026-11-27: top-down (orthographic) view of each sub-room on its own: (name, x0, x1, y0, y1)
+    for rname, x0, x1, y0, y1 in [
+        ("Common", X_SPINE_E, X_EAST_IN, Y_SOUTH_IN, Y_BATH_SOUTH),
+        ("Room_C", X_WEST_IN, X_SPINE_W, YC_0, YC_1),
+        ("Room_D", X_WEST_IN, X_SPINE_W, YD_0, YD_1),
+        ("Room_E", X_WEST_IN, X_SPINE_W, YE_0, YE_1),
+        ("Room_F", X_WEST_IN, X_SPINE_W, YF_0, YF_1),
+        ("Bath_A", X_SPINE_E, X_BATH_DIV, Y_BATH_SOUTH, YF_1),
+        ("Bath_B", X_BATH_B_W, X_EAST_IN, Y_BATH_SOUTH, YF_1),
+    ]:
+        cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+        cd = bpy.data.cameras.new(f"Cam_Top_{rname}")
+        cd.type = "ORTHO"
+        cd.ortho_scale = 1.12 * max(x1 - x0, y1 - y0)
+        co = bpy.data.objects.new(f"Cam_Top_{rname}", cd)
+        co.location = (cx, cy, 12.0)
+        co.rotation_euler = (0.0, 0.0, 0.0)
+        co["room_aspect"] = (x1 - x0) / (y1 - y0)
+        col.objects.link(co)
+        cams[f"Cam_Top_{rname}"] = co
     return cams
 
 
@@ -1304,6 +1324,12 @@ def main():
         ("Sand_1101_Eye_Entry_1101", cams["Cam_Eye_Entry_1101"], 2, 1600, 1200),
         ("Sand_1101_Eye_Room_F", cams["Cam_Eye_Room_F"], 2, 1600, 1200),
     ]
+
+    for rname in ("Common", "Room_C", "Room_D", "Room_E", "Room_F", "Bath_A", "Bath_B"):
+        c = cams[f"Cam_Top_{rname}"]
+        asp = c["room_aspect"]
+        rx, ry = (1600, max(400, int(1600 / asp))) if asp >= 1 else (max(400, int(1600 * asp)), 1600)
+        render_jobs.append((f"Sand_1101_Top_{rname}", c, 2, rx, ry))
 
     exported_files = []
     for base_name, cam, frame, rx, ry in render_jobs:

@@ -561,15 +561,18 @@ def build_movable_furniture(mats, col):
     media = build_media_stand_asset("MediaStand_Studio_1113", mats, col)
 
     for fr, ang_off in [(1, 10), (2, 0)]:
-        # Full Bed tucked neatly against EAST wall (headboard East, running E-W matching IMG_6007!)
-        set_pose_keyframe(bed, fr, X_NORTH_E_IN - 1.06, 4.65, -90)
+        # 2026-11-27 field QA (IMG_6006/6007): captain's bed runs NORTH-SOUTH with its long side against the
+        # EAST wall, drawers facing West, headboard at the South end (was rotated E-W across the room).
+        set_pose_keyframe(bed, fr, X_NORTH_E_IN - 0.5 * 54.5 * INCH - 0.02, Y_BATH_N_OUT + 0.06 + 0.5 * 80.0 * INCH, 180)
         # Desk + Coral Chair neatly tucked inside WEST closet/study alcove (IMG_6008!)
         set_pose_keyframe(desk, fr, X_ALCOVE_IN + 0.34, 4.78, 90)
         set_pose_keyframe(chair, fr, X_ALCOVE_IN + 0.88, 4.78, -90 + ang_off)
         # Loveseat under North window facing South into studio + Coffee Table + Media Stand on West wall
         set_pose_keyframe(sofa, fr, 2.75, Y_NORTH_IN - 0.48, 0)
-        set_pose_keyframe(coffee, fr, 2.75, Y_NORTH_IN - 1.38, 0)
-        set_pose_keyframe(media, fr, X_NORTH_W_IN + 0.26, 6.85, -90)
+        # 2026-11-27 field QA (IMG_6006/6007): no coffee table in front of the loveseat; the small white table
+        # sits at the loveseat's WEST end against the North wall.
+        set_pose_keyframe(coffee, fr, X_NORTH_W_IN + 0.5 * 21.75 * INCH + 0.10, Y_NORTH_IN - 0.5 * 33.75 * INCH - 0.04, 90)
+        set_pose_keyframe(media, fr, X_NORTH_W_IN + 0.26, 6.55, -90)
 
 
 # ---------------------------------------------------------------------------
@@ -647,6 +650,16 @@ def setup_cameras_and_lighting(col):
     cams["Cam_Eye_Studio"] = add_cam("Cam_Eye_Studio", (1.65, 3.60, 1.38), (3.10, 6.60, 0.78), lens=22.0)
     cams["Cam_Eye_Alcove"] = add_cam("Cam_Eye_Alcove", (3.20, 5.40, 1.35), (0.60, 4.70, 0.78), lens=24.0)
     cams["Cam_Eye_Bath"] = add_cam("Cam_Eye_Bath", (1.85, 0.20, 3.05), (3.45, 2.05, 0.55), lens=26.0)
+    # Top-down (orthographic) view of each sub-room on its own: (name, x0, x1, y0, y1)
+    for rname, x0, x1, y0, y1 in [
+        ("Studio", X_ALCOVE_IN, X_NORTH_E_IN, Y_BATH_N_OUT, Y_NORTH_IN),
+        ("Kitchen", X_KITCH_IN, X_BATH_W, Y_SOUTH_IN, Y_KITCH_N),
+        ("Bath_1", X_BATH_W_IN, X_BATH_E_IN, Y_BATH_S_IN, Y_BATH_N_IN),
+    ]:
+        cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+        c = add_cam(f"Cam_Top_{rname}", (cx, cy, 19.0), (cx, cy, 0.0), ortho=True, ortho_scale=1.12 * max(x1 - x0, y1 - y0))
+        c["room_aspect"] = (x1 - x0) / (y1 - y0)
+        cams[f"Cam_Top_{rname}"] = c
     return cams
 
 
@@ -732,6 +745,11 @@ def main():
         ("Sand_1113_Eye_Alcove", cams["Cam_Eye_Alcove"], 2, 1600, 1200),
         ("Sand_1113_Eye_Bath", cams["Cam_Eye_Bath"], 2, 1600, 1200),
     ]
+    for rname in ("Studio", "Kitchen", "Bath_1"):
+        c = cams[f"Cam_Top_{rname}"]
+        asp = c["room_aspect"]
+        rx, ry = (1600, max(400, int(1600 / asp))) if asp >= 1 else (max(400, int(1600 * asp)), 1600)
+        render_jobs.append((f"Sand_1113_Top_{rname}", c, 2, rx, ry))
     for base_name, cam, frame, rx, ry in render_jobs:
         render_png(cam, frame, rx, ry, os.path.join(REPO_RENDERS, base_name))
 

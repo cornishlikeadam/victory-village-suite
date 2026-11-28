@@ -685,6 +685,17 @@ def setup_cameras_and_lighting(col):
     cams["Cam_Eye_Kitchen"] = add_cam("Cam_Eye_Kitchen", (2.9, 3.6, 1.38), (0.5, 2.2, 0.85), lens=24.0)
     cams["Cam_Eye_Bedroom_B"] = add_cam("Cam_Eye_Bedroom_B", (4.70, 2.70, 1.42), (6.50, 1.40, 0.72), lens=22.0)
     cams["Cam_Eye_Bath"] = add_cam("Cam_Eye_Bath", (2.15, 4.15, 3.15), (1.95, 6.75, 0.55), lens=24.0)
+    # 2026-11-27: top-down (orthographic) view of each sub-room on its own: (name, x0, x1, y0, y1)
+    for rname, x0, x1, y0, y1 in [
+        ("Common", X_WEST_IN, X_SPINE_W, Y_SOUTH_IN, Y_BATH_S),
+        ("Room_A", X_SPINE_E, X_EAST_IN, YA_0, YA_1),
+        ("Room_B", X_SPINE_E, X_EAST_IN, YB_0, YB_1),
+        ("Bath_1", X_WEST_IN, X_SPINE_W, Y_BATH_WET_S, Y_NORTH_IN),
+    ]:
+        cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+        c = add_cam(f"Cam_Top_{rname}", (cx, cy, 19.0), (cx, cy, 0.0), ortho=True, ortho_scale=1.12 * max(x1 - x0, y1 - y0))
+        c["room_aspect"] = (x1 - x0) / (y1 - y0)
+        cams[f"Cam_Top_{rname}"] = c
     return cams
 
 
@@ -770,6 +781,11 @@ def main():
         ("Sand_1125_Eye_Bedroom_B", cams["Cam_Eye_Bedroom_B"], 2, 1600, 1200),
         ("Sand_1125_Eye_Bath", cams["Cam_Eye_Bath"], 2, 1600, 1200),
     ]
+    for rname in ("Common", "Room_A", "Room_B", "Bath_1"):
+        c = cams[f"Cam_Top_{rname}"]
+        asp = c["room_aspect"]
+        rx, ry = (1600, max(400, int(1600 / asp))) if asp >= 1 else (max(400, int(1600 * asp)), 1600)
+        render_jobs.append((f"Sand_1125_Top_{rname}", c, 2, rx, ry))
     for base_name, cam, frame, rx, ry in render_jobs:
         render_png(cam, frame, rx, ry, os.path.join(REPO_RENDERS, base_name))
 

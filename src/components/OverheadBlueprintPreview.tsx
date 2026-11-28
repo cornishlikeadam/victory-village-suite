@@ -16,6 +16,17 @@ interface Props {
 
 // Top-down room-by-room renders per master (file suffix after `Sand_<code>_Top_`, label)
 const TOP_VIEWS: Record<string, Array<[string, string]>> = {
+  '1113': [
+    ['Studio', 'Studio (bed, desk, loveseat)'],
+    ['Kitchen', 'Kitchen'],
+    ['Bath_1', 'Bathroom'],
+  ],
+  '1125': [
+    ['Common', 'Common space (living, kitchen, dining)'],
+    ['Room_A', 'Room A'],
+    ['Room_B', 'Room B'],
+    ['Bath_1', 'Bathroom'],
+  ],
   '1103': [
     ['Common', 'Common space (living, kitchen, dining)'],
     ['Room_C', 'Room C'],
@@ -178,7 +189,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1113',
         dir: '/renders/sand-1113',
-        v: 'v=1',
+        v: 'v=3',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1113.jpg / .png)',
         overheadAlt: 'Sand 1113 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:

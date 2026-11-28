@@ -23,19 +23,19 @@ export const BUILDINGS: Record<'sand' | 'sail' | 'surf', BuildingMetadata> = {
     id: 'sail',
     name: 'Sail at Victory Village',
     address: '201 W. Victory Drive, Savannah, GA',
-    style: 'Suite-Style (1BR Singles, 1BR Doubles, & 2BR Double Suites)',
-    floors: 4,
-    roomNumberingFormat: 'Floors 1–4: 2103–2133 (Fl 1: 25 suites) & 2201–2433 (Fl 2–4: 30 suites/floor)',
-    bedroomLettersRule: '1BR Single = -1 | 1BR Double = -1, -2 (2 Twin XL) | 2BR Double Suite = A-1, A-2 & B-1, B-2 (4 Twin XL)',
-    totalUnitsEstimate: 115,
-    totalBedsEstimate: 410,
+    style: 'Suite-Style (1BR Doubles & 2BR Double Suites)',
+    floors: 5,
+    roomNumberingFormat: 'Floors 1–5: Fl 1 = 2106, 2107, 2109–2112, 2114, 2115 | Fl 2–5 = x01–x15 (no 2504/2505)',
+    bedroomLettersRule: '1BR Double = -1, -2 (2 Twin XL) | 2BR Double Suite = A-1, A-2 & B-1, B-2 (4 Twin XL)',
+    totalUnitsEstimate: 66,
+    totalBedsEstimate: 240,
     bedType: 'Twin XL Bed (36" × 80") — Bare Navy-Blue Mattress',
-    kitchenType: 'Suite Living Area + Kitchenette/Sink (No full range in suites; wet-bar cabinet with sink & fridge)',
-    floorStackRule: 'Suite mirror of Surf across Floors 1–4 (21xx–24xx): 1BR Singles (-1), 1BR Doubles (-1/-2), and 2BR Double Suites (A & B). Zoom Docs share pending.',
+    kitchenType: 'Suite Living Area + Kitchenette (to verify per layout from Zoom photos / field visit)',
+    floorStackRule: 'From Sail Zoom Docs (Nov 27, 2026): Fl 2–4 = 15 2BR Double Suites each; Fl 1 = 7 2BR Double Suites + 2114 (1BR Double); Fl 5 = 2502, 2503 (2BR Double Suites) + 11 1BR Doubles.',
     architectContractor: 'Clayco (Design-Builder) / LJC (Architect)',
     scadUrl: 'https://www.scad.edu/life/buildings-and-facilities/sail-victory-village',
     summary:
-      'Sail at Victory Village (~115 suites, ~410 beds across Floors 1–4, 2100–2400 series). Mirrors Surf suite architecture: 2BR Double Suites (2 double bedrooms A & B with 2 Twin XL beds each + shared living room + 2 baths), 1BR Double Suites, and 1BR Single Studios.',
+      'Sail at Victory Village (66 suites, 240 beds across Floors 1–5, verified from Sail Zoom Docs closing-inspection table). 54 2BR Double Suites (Rooms A & B, 2 Twin XL each) and 12 1BR Double Suites (2 Twin XL).',
   },
   surf: {
     id: 'surf',
@@ -1171,7 +1171,7 @@ const WINTER_BREAK_OCCUPIED_IDS = new Set([
   'surf-3431',
 ]);
 
-// Exact Verified Victory Village Roster from Zoom Docs: Sand (114 units, 337 beds), Surf (115 units, 410 beds), Sail (115 units, 410 beds)
+// Exact Verified Victory Village Roster from Zoom Docs (re-verified Nov 27, 2026): Sand (114 units, 337 beds), Surf (115 units, 410 beds), Sail (66 units, 240 beds, 5 floors)
 export function generateInitialRooms(): RoomRecord[] {
   const rooms: RoomRecord[] = [];
   const nowIso = new Date().toISOString();
@@ -1357,7 +1357,7 @@ export function generateInitialRooms(): RoomRecord[] {
     }
   }
 
-  // 2. SAIL & SURF SHARED SUITE ROSTER (Floors 1–4: 115 Suites, 410 Beds per building)
+  // 2. SURF SUITE ROSTER (Floors 1–4: 115 Suites, 410 Beds) — verified against Surf Zoom Docs Nov 27, 2026
   const suiteFloor1Suffixes: Array<{ suffix: string; type: 'SINGLE' | 'DOUBLE_1BR' | 'DOUBLE_2BR'; uniqueFl1?: boolean }> = [
     { suffix: '03', type: 'DOUBLE_1BR', uniqueFl1: true }, // 1BR Double on Fl 1, 2BR Double Suite on Fl 2-4
     { suffix: '04', type: 'DOUBLE_1BR', uniqueFl1: true }, // 1BR Double on Fl 1, 2BR Double Suite on Fl 2-4
@@ -1419,11 +1419,86 @@ export function generateInitialRooms(): RoomRecord[] {
     { suffix: '33', type: 'DOUBLE_2BR' },
   ];
 
+  // SAIL roster read directly from Zoom Docs "Fall 2026 Closing Inspections Sail at Victory" (Nov 27, 2026):
+  // 5 floors, 66 suites, 240 beds. (Previously Sail was wrongly copied from Surf's 115-suite list.)
+  const SAIL_ZOOM_ROSTER: Array<{ floor: number; suffix: string; type: 'SINGLE' | 'DOUBLE_1BR' | 'DOUBLE_2BR' }> = [
+  { floor: 1, suffix: '06', type: 'DOUBLE_2BR' },
+  { floor: 1, suffix: '07', type: 'DOUBLE_2BR' },
+  { floor: 1, suffix: '09', type: 'DOUBLE_2BR' },
+  { floor: 1, suffix: '10', type: 'DOUBLE_2BR' },
+  { floor: 1, suffix: '11', type: 'DOUBLE_2BR' },
+  { floor: 1, suffix: '12', type: 'DOUBLE_2BR' },
+  { floor: 1, suffix: '14', type: 'DOUBLE_1BR' },
+  { floor: 1, suffix: '15', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '01', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '02', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '03', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '04', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '05', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '06', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '07', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '08', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '09', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '10', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '11', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '12', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '13', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '14', type: 'DOUBLE_2BR' },
+  { floor: 2, suffix: '15', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '01', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '02', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '03', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '04', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '05', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '06', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '07', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '08', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '09', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '10', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '11', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '12', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '13', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '14', type: 'DOUBLE_2BR' },
+  { floor: 3, suffix: '15', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '01', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '02', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '03', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '04', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '05', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '06', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '07', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '08', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '09', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '10', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '11', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '12', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '13', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '14', type: 'DOUBLE_2BR' },
+  { floor: 4, suffix: '15', type: 'DOUBLE_2BR' },
+  { floor: 5, suffix: '01', type: 'DOUBLE_1BR' },
+  { floor: 5, suffix: '02', type: 'DOUBLE_2BR' },
+  { floor: 5, suffix: '03', type: 'DOUBLE_2BR' },
+  { floor: 5, suffix: '06', type: 'DOUBLE_1BR' },
+  { floor: 5, suffix: '07', type: 'DOUBLE_1BR' },
+  { floor: 5, suffix: '08', type: 'DOUBLE_1BR' },
+  { floor: 5, suffix: '09', type: 'DOUBLE_1BR' },
+  { floor: 5, suffix: '10', type: 'DOUBLE_1BR' },
+  { floor: 5, suffix: '11', type: 'DOUBLE_1BR' },
+  { floor: 5, suffix: '12', type: 'DOUBLE_1BR' },
+  { floor: 5, suffix: '13', type: 'DOUBLE_1BR' },
+  { floor: 5, suffix: '14', type: 'DOUBLE_1BR' },
+  { floor: 5, suffix: '15', type: 'DOUBLE_1BR' },
+  ];
+
   for (const building of ['sail', 'surf'] as const) {
     const bldgDigit = building === 'sail' ? '2' : '3';
-    for (let floor = 1; floor <= 4; floor++) {
-      const floorList = floor === 1 ? suiteFloor1Suffixes : suiteUpperFloorSuffixes;
-      for (const item of floorList) {
+    const unitList: Array<{ floor: number; suffix: string; type: 'SINGLE' | 'DOUBLE_1BR' | 'DOUBLE_2BR'; uniqueFl1?: boolean }> =
+      building === 'sail'
+        ? SAIL_ZOOM_ROSTER
+        : [1, 2, 3, 4].flatMap((fl) => (fl === 1 ? suiteFloor1Suffixes : suiteUpperFloorSuffixes).map((it) => ({ ...it, floor: fl })));
+    {
+      for (const item of unitList) {
+        const floor = item.floor;
         const suffix = item.suffix;
         const roomNumber = `${bldgDigit}${floor}${suffix}`;
         const id = `${building}-${roomNumber}`;

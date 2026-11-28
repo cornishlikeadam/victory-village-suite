@@ -23,7 +23,8 @@ type PreviewMode =
   | 'blender_closeup_fix'
   | 'blender_eye'
   | 'polycam_xray'
-  | 'comparison_sheet';
+  | 'comparison_sheet'
+  | 'blender_tops';
 
 export const OverheadBlueprintPreview: React.FC<Props> = ({
   room,
@@ -98,20 +99,20 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1211',
         dir: '/renders/sand-1211',
-        v: 'v=1',
+        v: 'v=2',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1211.jpg / .png)',
         overheadAlt: 'Sand 1211 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
-          'Ultra-HD (2400×3200) AgX Punchy + EEVEE Next Raytraced GI/AO — Sand 2BR Left Side-Wall Kitchen Master (1211/1111 Exact; 1119/1219 Flip-X), Two Side-by-Side North Bedrooms (A & B), & Single-Door Enclosed SE Bathroom',
-        closeupTab: '3D Left-Wall Kitchen + SE Bath Closeup',
+          'Sand 2BR Front-Wall Kitchen Master (rebuilt Nov 27 from IMG_6049/6050): kitchen along the entry wall with fridge in the corner, sofa on the side wall, two side-by-side bedrooms (A & B), single-door enclosed bathroom',
+        closeupTab: '3D Front-Wall Kitchen + Bath Closeup',
         closeupFile: 'Sand_1211_Closeup_Kitchen_Bath.jpg',
         closeupAlt: 'Sand 1211 Closeup of Left Side-Wall Kitchen and SE Single-Door Bathroom',
         closeupCaption:
-          'Verified Polycam 11_25_2026: Left Side-Wall Kitchen (Sink/DW → Stove/Micro → Fridge), Living/Dining Foyer, & SE Single-Door Bathroom at Vanity Edge',
+          'Front (entry) wall kitchen: Sink/DW → Stove/Micro → Fridge in the corner; living/dining; single-door bathroom',
         dollhouseFile: 'Sand_1211_Dollhouse_3D.jpg',
         dollhouseAlt: 'Sand 1211 Blender 3D Dollhouse Cutaway',
         dollhouseCaption:
-          'Blender 5.3.0 AgX Punchy 3D Cutaway Dollhouse Perspective — Left Side-Wall Kitchen, Dining & SE Enclosed Bath, & 2 Side-by-Side North Bedrooms',
+          '3D cutaway: front-wall kitchen, living/dining, enclosed bath and 2 side-by-side bedrooms',
         polycamTab: 'Polycam Scan (11_25_2026)',
         polycamAlt: 'Sand 1211 Original Polycam X-Ray Scan',
         polycamCaption:
@@ -126,12 +127,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           {
             file: 'Sand_1211_Eye_Living.jpg',
             alt: 'Sand 1211 Eye-Level Living & Side-by-Side Doors',
-            caption: 'Common Living & Dining looking toward the two side-by-side Bedroom A & B doors',
+            caption: 'Living room: sofa on the side wall, coffee table, media stand by the bedroom doors',
           },
           {
             file: 'Sand_1211_Eye_Kitchen.jpg',
-            alt: 'Sand 1211 Eye-Level Left Side-Wall Kitchen',
-            caption: 'Left Side-Wall Kitchen Row: Granite Sink/DW → 30" Stove & Over-Range Microwave → 27" White Fridge',
+            alt: 'Sand 1211 Eye-Level Front-Wall Kitchen',
+            caption: 'Front-wall kitchen row: granite sink/DW → 30" stove + over-range microwave → 27" fridge in the corner',
           },
           {
             file: 'Sand_1211_Eye_Bedroom_A.jpg',
@@ -465,6 +466,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     if (!hasVerifiedRenders && (previewMode.startsWith('blender_') || previewMode === 'polycam_xray' || previewMode === 'comparison_sheet')) {
       setPreviewMode('interactive_after');
     }
+    if (!hasVerifiedRenders && previewMode === 'interactive_before') {
+      setPreviewMode('interactive_after');
+    }
     if (hasVerifiedRenders && previewMode === 'suite_3d_placeholder') {
       setPreviewMode('blender_ortho');
     }
@@ -521,14 +525,19 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
       <div className="px-4 py-2.5 bg-[#161618] border-b hairline-border flex flex-wrap items-center gap-1.5">
         <span className="text-[11px] font-mono text-[#85858b] mr-1">View Mode:</span>
         {[
-          { id: 'interactive_after', label: '2D Floor Plan (Clean Standard)' },
-          { id: 'interactive_before', label: '2D Plan (Before — As-Scanned)' },
+          ...(renderPack
+            ? [
+                { id: 'interactive_after', label: `2D Floor Plan (Real Render — ${renderPack.code})` },
+                { id: 'interactive_before', label: '2D Plan (Before — As-Scanned)' },
+              ]
+            : [{ id: 'interactive_after', label: 'Generic Type Sketch (not built yet)' }]),
           ...(renderPack
             ? [
                 { id: 'blender_ortho', label: renderPack.overheadTab },
                 { id: 'blender_closeup_fix', label: renderPack.closeupTab },
                 { id: 'blender_dollhouse', label: 'Blender 3D Dollhouse' },
                 { id: 'blender_eye', label: 'Eye-Level 3D Views' },
+                ...(renderPack.code === '1211' ? [{ id: 'blender_tops', label: 'Top-Down Room-by-Room' }] : []),
                 { id: 'polycam_xray', label: renderPack.polycamTab },
                 { id: 'comparison_sheet', label: '4-Panel Comparison' },
               ]
@@ -636,6 +645,27 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   {ev.caption}
                 </span>
               </div>
+            ))}
+          </div>
+        )}
+
+        {previewMode === 'blender_tops' && renderPack && (
+          <div className="w-full grid grid-cols-2 gap-3">
+            {[
+              ['Common', 'Common space (living, dining, kitchen)'],
+              ['Room_A', 'Room A'],
+              ['Room_B', 'Room B'],
+              ['Bath_1', 'Bathroom'],
+            ].map(([f, label]) => (
+              <figure key={f} className="flex flex-col items-center">
+                <img
+                  src={`${renderPack.dir}/Sand_${renderPack.code}_Top_${f}.jpg?${renderPack.v}`}
+                  alt={`Sand ${renderPack.code} top-down ${label}`}
+                  className="w-full h-auto rounded border border-[#cfc9be]"
+                  style={{ transform: isMirrored && room.roomNumber !== renderPack.code ? 'scaleX(-1)' : undefined }}
+                />
+                <figcaption className="mt-1 text-[11px] font-mono text-[#525252]">{label}</figcaption>
+              </figure>
             ))}
           </div>
         )}
@@ -811,8 +841,30 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           </div>
         )}
 
-        {(previewMode === 'interactive_after' || previewMode === 'interactive_before') && (
+        {(previewMode === 'interactive_after' || previewMode === 'interactive_before') && renderPack && (
+          <div className="w-full max-w-[680px] flex flex-col items-center">
+            {room.roomNumber !== renderPack.code && (
+              <span className="mb-2 px-2.5 py-0.5 rounded bg-[#18181b] text-[#38bdf8] text-[10px] font-mono font-semibold">
+                {isMirrored ? `FLIP-X MIRROR OF MASTER SAND ${renderPack.code}` : `SAME LAYOUT AS MASTER SAND ${renderPack.code}`} — VERIFY ON SITE
+              </span>
+            )}
+            <img
+              src={`${renderPack.dir}/Sand_${renderPack.code}_${isBefore ? 'TopDown_Before' : 'Ortho_2D'}.jpg?${renderPack.v}`}
+              alt={`Sand ${renderPack.code} ${isBefore ? 'as-scanned' : 'clean'} 2D floor plan`}
+              className="w-full max-w-[560px] h-auto rounded-lg border border-[#cfc9be]"
+              style={{ transform: isMirrored && room.roomNumber !== renderPack.code ? 'scaleX(-1)' : undefined }}
+            />
+            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+              Real Blender 2D render of master Sand {renderPack.code} ({isBefore ? 'before furniture clean-up' : 'clean standard'}).
+            </p>
+          </div>
+        )}
+
+        {(previewMode === 'interactive_after' || previewMode === 'interactive_before') && !renderPack && (
           <div className="w-full max-w-[680px]">
+            <p className="mb-2 px-2.5 py-1 rounded bg-[#7c2d12] text-[#fed7aa] text-[11px] font-mono text-center">
+              GENERIC {room.archetype} SKETCH — NOT THIS UNIT'S REAL LAYOUT. No 3D build for this unit yet.
+            </p>
             {hasVerified1102Renders ? (
               /* TRUE FIELD-VERIFIED SAND 1102 1BR CORNER FLOOR PLAN (20'1" W × 25'9" L — Exact Match to 1102.jpg, Sand_1102_TopDown_Before.jpg, & Polycam Scan) */
               <svg

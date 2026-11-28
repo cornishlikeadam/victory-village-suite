@@ -355,12 +355,13 @@ def build_architecture_shell(mats, col):
     # --- SOUTH EXTERIOR WALL (with 36" Front Entry Door 1-211 right of center) ---
     entry_x0 = 3.45
     entry_x1 = entry_x0 + DOOR_ENTRY_W
-    add_wall_segment("Wall_South_West", X_WEST_OUT, entry_x0, Y_SOUTH_OUT, Y_SOUTH_IN, mats, col)
+    add_wall_segment("Wall_South_West", X_WEST_OUT, entry_x0, Y_SOUTH_OUT, Y_SOUTH_IN, mats, col, h=WALL_H_KITCHEN)
     add_wall_segment("Wall_South_East", entry_x1, X_EAST_OUT, Y_SOUTH_OUT, Y_SOUTH_IN, mats, col)
     add_door_assembly("Door_Front_Entry_1211", entry_x1, Y_SOUTH_IN, -1, 0, DOOR_ENTRY_W, -52, mats, col)
 
     # --- WEST EXTERIOR WALL (Left-Wall Kitchen South y=0..4.8 + Bedroom A West) ---
-    add_wall_segment("Wall_West_Kitchen", X_WEST_OUT, X_WEST_IN, Y_SOUTH_OUT, Y_BED_S, mats, col, h=WALL_H_KITCHEN)
+    # 2026-11-27 field QA: kitchen runs along the FRONT (South/entry) wall, not this West wall.
+    add_wall_segment("Wall_West_Kitchen", X_WEST_OUT, X_WEST_IN, Y_SOUTH_OUT, Y_BED_S, mats, col)
     add_wall_segment("Wall_West_BedA", X_WEST_OUT, X_WEST_IN, Y_BED_S, Y_NORTH_OUT, mats, col)
 
     # --- EAST EXTERIOR WALL (SE Bathroom + Bedroom B) ---
@@ -412,31 +413,36 @@ def build_architecture_shell(mats, col):
 # ---------------------------------------------------------------------------
 def build_fixtures(mats, col):
     # 1. LEFT (WEST) SIDE-WALL KITCHEN ROW (IMG_6050: Sink/DW South -> 30" Stove/Micro -> 27" Fridge North)
+    # 2026-11-27 field QA (IMG_6049 from entry shows no kitchen; IMG_6050 looks along the FRONT wall):
+    # single-row kitchen on the SOUTH (entry) wall, running West from the entry door:
+    # Sink/DW nearest the entry -> 30" Stove + over-range Micro -> 27" Fridge in the SW corner.
     ctr_h = 34.5 * INCH
     ctr_d = 26.5 * INCH
-    kx0, kx1 = X_WEST_IN, X_WEST_IN + ctr_d
+    ky0, ky1 = Y_SOUTH_IN, Y_SOUTH_IN + ctr_d
 
-    # Granite Counter + Stainless Sink + 24" DW (y=0.20..2.02)
-    add_box("Kitchen_Base_Cab", kx0, kx1 - 0.03, 0.20, 2.02, 0.0, ctr_h - 0.04, mats["furn_white"], col, bevel=0.006)
-    add_box("Kitchen_Granite_Top", kx0, kx1 + 0.02, 0.20, 2.02, ctr_h - 0.04, ctr_h, mats["granite"], col, bevel=0.008)
-    add_box("Kitchen_Sink_Rim", kx0 + 0.10, kx1 - 0.10, 0.92, 1.56, ctr_h, ctr_h + 0.016, mats["stainless"], col, bevel=0.005)
-    add_box("Kitchen_Sink_Well", kx0 + 0.14, kx1 - 0.14, 0.96, 1.52, ctr_h + 0.014, ctr_h + 0.020, mats["basin_shadow"], col)
-    add_cylinder("Kitchen_Faucet", kx0 + 0.06, 1.24, ctr_h + 0.015, 0.018, 0.24, 14, mats["stainless"], col)
-    add_box("Kitchen_DW_Front", kx1 - 0.02, kx1 + 0.01, 0.24, 0.86, 0.02, ctr_h - 0.05, mats["appliance_white"], col, bevel=0.004)
-    add_box("Kitchen_Upper_Cab", kx0, kx0 + 0.34, 0.22, 2.00, 1.44, 2.24, mats["furn_white"], col, bevel=0.006)
+    # 27" White Fridge in SW corner (x=0.15..0.87)
+    add_box("Kitchen_Fridge_Body", X_WEST_IN, X_WEST_IN + 0.72, ky0, ky0 + 0.72, 0.0, 1.62, mats["appliance_white"], col, bevel=0.012)
+    add_box("Kitchen_Fridge_Handle", X_WEST_IN + 0.60, X_WEST_IN + 0.64, ky0 + 0.72, ky0 + 0.75, 0.72, 1.42, mats["stainless"], col, bevel=0.004)
 
-    # 30" 4-Burner Stove + Over-Range Microwave (y=2.06..2.82)
-    add_box("Kitchen_Stove_Body", kx0, kx1, 2.06, 2.82, 0.0, ctr_h + 0.01, mats["appliance_white"], col, bevel=0.008)
-    add_box("Kitchen_Stove_Top", kx0 + 0.02, kx1 - 0.02, 2.08, 2.80, ctr_h + 0.01, ctr_h + 0.025, mats["stove_dark"], col)
-    for bx in (kx0 + 0.20, kx1 - 0.18):
-        for by in (2.26, 2.62):
+    # 30" 4-Burner Stove + Over-Range Microwave (x=0.90..1.66)
+    sx0, sx1 = 0.90, 1.66
+    add_box("Kitchen_Stove_Body", sx0, sx1, ky0, ky1, 0.0, ctr_h + 0.01, mats["appliance_white"], col, bevel=0.008)
+    add_box("Kitchen_Stove_Top", sx0 + 0.02, sx1 - 0.02, ky0 + 0.02, ky1 - 0.02, ctr_h + 0.01, ctr_h + 0.025, mats["stove_dark"], col)
+    for bx in (sx0 + 0.20, sx1 - 0.20):
+        for by in (ky0 + 0.20, ky1 - 0.18):
             add_cylinder(f"Stove_Burner_{bx:.2f}_{by:.2f}", bx, by, ctr_h + 0.02, 0.08, 0.012, 20, mats["metal_frame"], col)
-    add_box("Kitchen_Microwave", kx0, kx0 + 0.42, 2.06, 2.82, 1.50, 1.92, mats["appliance_white"], col, bevel=0.008)
-    add_box("Kitchen_Micro_Glass", kx0 + 0.42, kx0 + 0.43, 2.14, 2.66, 1.58, 1.84, mats["stove_dark"], col)
+    add_box("Kitchen_Microwave", sx0, sx1, ky0, ky0 + 0.42, 1.50, 1.92, mats["appliance_white"], col, bevel=0.008)
+    add_box("Kitchen_Micro_Glass", sx0 + 0.08, sx1 - 0.22, ky0 + 0.42, ky0 + 0.43, 1.58, 1.84, mats["stove_dark"], col)
 
-    # 27" White Fridge (y=2.88..3.58)
-    add_box("Kitchen_Fridge_Body", kx0, kx0 + 0.72, 2.88, 3.58, 0.0, 1.62, mats["appliance_white"], col, bevel=0.012)
-    add_box("Kitchen_Fridge_Handle", kx0 + 0.72, kx0 + 0.75, 3.46, 3.50, 0.72, 1.42, mats["stainless"], col, bevel=0.004)
+    # Granite Counter + Stainless Sink + 24" DW (x=1.66..3.40, stops short of the entry door)
+    cx0, cx1 = 1.66, 3.40
+    add_box("Kitchen_Base_Cab", cx0, cx1, ky0, ky1 - 0.03, 0.0, ctr_h - 0.04, mats["furn_white"], col, bevel=0.006)
+    add_box("Kitchen_Granite_Top", cx0, cx1, ky0, ky1 + 0.02, ctr_h - 0.04, ctr_h, mats["granite"], col, bevel=0.008)
+    add_box("Kitchen_Sink_Rim", 2.16, 2.80, ky0 + 0.10, ky1 - 0.10, ctr_h, ctr_h + 0.016, mats["stainless"], col, bevel=0.005)
+    add_box("Kitchen_Sink_Well", 2.20, 2.76, ky0 + 0.14, ky1 - 0.14, ctr_h + 0.014, ctr_h + 0.020, mats["basin_shadow"], col)
+    add_cylinder("Kitchen_Faucet", 2.48, ky0 + 0.06, ctr_h + 0.015, 0.018, 0.24, 14, mats["stainless"], col)
+    add_box("Kitchen_DW_Front", 2.80, 3.40, ky1 - 0.02, ky1 + 0.01, 0.02, ctr_h - 0.05, mats["appliance_white"], col, bevel=0.004)
+    add_box("Kitchen_Upper_Cab", cx0, cx1, ky0, ky0 + 0.34, 1.44, 2.24, mats["furn_white"], col, bevel=0.006)
 
     # 2. SE ENCLOSED BATHROOM FIXTURES (Single Vanity + Toilet on North/East, Zero-Curb ADA Roll-in Shower South)
     # Cultured-marble vanity on North bath wall (x=5.02..6.12, y=4.22..4.77) right at edge of door!
@@ -578,9 +584,12 @@ def build_movable_furniture(mats, col):
         set_pose_keyframe(ch_b, fr, X_EAST_IN - 0.90, 7.60, -90 - ang)
 
         # Living Area (NW of Common Space, facing East/North — IMG_6048..6050!)
-        set_pose_keyframe(sofa, fr, 1.45, 4.18, 180)
-        set_pose_keyframe(coffee, fr, 1.45, 3.22, 0)
-        set_pose_keyframe(media, fr, 2.20, 1.50, 0)
+        # 2026-11-27 field QA (IMG_6049/6050): sofa back flush on the WEST side wall facing East, past the
+        # SW-corner fridge; coffee table in front; white media stand along the North (bedroom) wall in the NW corner.
+        sofa_d = 32.5 * INCH
+        set_pose_keyframe(sofa, fr, X_WEST_IN + sofa_d * 0.5 + 0.01, 2.75, -90)
+        set_pose_keyframe(coffee, fr, X_WEST_IN + sofa_d + 0.62, 2.75, 90)
+        set_pose_keyframe(media, fr, X_WEST_IN + 0.72, Y_BED_S - 0.24, 180)
 
         # Dining Table + 2 Coral Chairs along East Bath partition wall (IMG_6047, 6049, 6051 — clear of entry & bath door!)
         set_pose_keyframe(dining, fr, X_BATH_W - 0.44, 2.20, 90)
@@ -659,8 +668,19 @@ def setup_cameras_and_lighting(col):
     cams["ortho"] = add_cam("Cam_Ortho_2D", (UNIT_CX, UNIT_CY, 19.0), (UNIT_CX, UNIT_CY, 0.0), ortho=True, ortho_scale=11.5)
     cams["dollhouse"] = add_cam("Cam_Dollhouse_3D", (-4.8, -5.2, 9.2), (UNIT_CX, UNIT_CY, 0.5), lens=34.0)
     cams["closeup_fix"] = add_cam("Cam_Closeup_Kitchen_Bath", (3.6, -1.0, 5.4), (3.2, 2.8, 0.6), lens=30.0)
-    cams["Cam_Eye_Living"] = add_cam("Cam_Eye_Living", (3.6, 0.6, 1.38), (2.2, 4.6, 0.85), lens=22.0)
-    cams["Cam_Eye_Kitchen"] = add_cam("Cam_Eye_Kitchen", (3.2, 2.2, 1.38), (0.5, 2.0, 0.85), lens=24.0)
+    cams["Cam_Eye_Living"] = add_cam("Cam_Eye_Living", (4.2, 1.2, 1.38), (0.6, 3.4, 0.70), lens=22.0)
+    cams["Cam_Eye_Kitchen"] = add_cam("Cam_Eye_Kitchen", (3.9, 1.0, 1.45), (0.4, 0.9, 0.85), lens=22.0)
+    # Top-down (orthographic) view of each sub-room on its own: (name, x0, x1, y0, y1)
+    for rname, x0, x1, y0, y1 in [
+        ("Common", X_WEST_IN, X_BATH_W, Y_SOUTH_IN, Y_BED_S),
+        ("Room_A", X_WEST_IN, X_MID_W, Y_BED_N_START, Y_NORTH_IN),
+        ("Room_B", X_MID_E, X_EAST_IN, Y_BED_N_START, Y_NORTH_IN),
+        ("Bath_1", X_BATH_W_IN, X_EAST_IN, Y_SOUTH_IN, Y_BED_S),
+    ]:
+        cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+        c = add_cam(f"Cam_Top_{rname}", (cx, cy, 19.0), (cx, cy, 0.0), ortho=True, ortho_scale=1.12 * max(x1 - x0, y1 - y0))
+        c["room_aspect"] = (x1 - x0) / (y1 - y0)
+        cams[f"Cam_Top_{rname}"] = c
     cams["Cam_Eye_Bedroom_A"] = add_cam("Cam_Eye_Bedroom_A", (2.6, 5.3, 1.35), (1.4, 8.4, 0.72), lens=24.0)
     cams["Cam_Eye_Bath"] = add_cam("Cam_Eye_Bath", (3.55, 2.25, 3.35), (5.90, 2.45, 0.50), lens=22.0)
     return cams
@@ -748,6 +768,11 @@ def main():
         ("Sand_1211_Eye_Bedroom_A", cams["Cam_Eye_Bedroom_A"], 2, 1600, 1200),
         ("Sand_1211_Eye_Bath", cams["Cam_Eye_Bath"], 2, 1600, 1200),
     ]
+    for rname in ("Common", "Room_A", "Room_B", "Bath_1"):
+        c = cams[f"Cam_Top_{rname}"]
+        asp = c["room_aspect"]
+        rx, ry = (1600, max(400, int(1600 / asp))) if asp >= 1 else (max(400, int(1600 * asp)), 1600)
+        render_jobs.append((f"Sand_1211_Top_{rname}", c, 2, rx, ry))
     for base_name, cam, frame, rx, ry in render_jobs:
         render_png(cam, frame, rx, ry, os.path.join(REPO_RENDERS, base_name))
 

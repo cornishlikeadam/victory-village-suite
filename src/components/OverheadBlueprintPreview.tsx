@@ -14,6 +14,34 @@ interface Props {
   onSelectSubRoomCode?: (code: string) => void;
 }
 
+// Top-down room-by-room renders per master (file suffix after `Sand_<code>_Top_`, label)
+const TOP_VIEWS: Record<string, Array<[string, string]>> = {
+  '1103': [
+    ['Common', 'Common space (living, kitchen, dining)'],
+    ['Room_C', 'Room C'],
+    ['Room_D', 'Room D'],
+    ['Room_E', 'Room E'],
+    ['Room_F', 'Room F'],
+    ['Bath_A', 'Bathroom A'],
+    ['Bath_B', 'Bathroom B'],
+  ],
+  '1127': [
+    ['Common', 'Common space (living, kitchen, dining)'],
+    ['Room_C', 'Room C'],
+    ['Room_D', 'Room D'],
+    ['Room_E', 'Room E'],
+    ['Room_F', 'Room F'],
+    ['Bath_A', 'Bathroom A'],
+    ['Bath_B', 'Bathroom B'],
+  ],
+  '1211': [
+    ['Common', 'Common space (living, dining, kitchen)'],
+    ['Room_A', 'Room A'],
+    ['Room_B', 'Room B'],
+    ['Bath_1', 'Bathroom'],
+  ],
+};
+
 type PreviewMode =
   | 'interactive_after'
   | 'interactive_before'
@@ -201,7 +229,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1127',
         dir: '/renders/sand-1127',
-        v: 'v=1',
+        v: 'v=3',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1127.jpg / .png)',
         overheadAlt: 'Sand 1127 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -303,7 +331,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     ? {
         code: '1103',
         dir: '/renders/sand-1103',
-        v: 'v=6',
+        v: 'v=3',
         overheadTab: 'Overhead 3D Realistic Floor Plan (1103.jpg / .png)',
         overheadAlt: 'Sand 1103 Ultra-HD Rich Color Overhead 3D Floor Plan',
         overheadCaption:
@@ -537,7 +565,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                 { id: 'blender_closeup_fix', label: renderPack.closeupTab },
                 { id: 'blender_dollhouse', label: 'Blender 3D Dollhouse' },
                 { id: 'blender_eye', label: 'Eye-Level 3D Views' },
-                ...(renderPack.code === '1211' ? [{ id: 'blender_tops', label: 'Top-Down Room-by-Room' }] : []),
+                ...(TOP_VIEWS[renderPack.code] ? [{ id: 'blender_tops', label: 'Top-Down Room-by-Room' }] : []),
                 { id: 'polycam_xray', label: renderPack.polycamTab },
                 { id: 'comparison_sheet', label: '4-Panel Comparison' },
               ]
@@ -649,14 +677,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           </div>
         )}
 
-        {previewMode === 'blender_tops' && renderPack && (
+        {previewMode === 'blender_tops' && renderPack && TOP_VIEWS[renderPack.code] && (
           <div className="w-full grid grid-cols-2 gap-3">
-            {[
-              ['Common', 'Common space (living, dining, kitchen)'],
-              ['Room_A', 'Room A'],
-              ['Room_B', 'Room B'],
-              ['Bath_1', 'Bathroom'],
-            ].map(([f, label]) => (
+            {TOP_VIEWS[renderPack.code].map(([f, label]) => (
               <figure key={f} className="flex flex-col items-center">
                 <img
                   src={`${renderPack.dir}/Sand_${renderPack.code}_Top_${f}.jpg?${renderPack.v}`}

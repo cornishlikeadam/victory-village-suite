@@ -932,6 +932,27 @@ def setup_cameras_and_lighting(col):
         aim_camera_at(co, tgt); col.objects.link(co)
         cams[cname] = co
 
+    # 2026-11-27: top-down orthographic view of each sub-room on its own (name, x0, x1, y0, y1)
+    for rname, x0, x1, y0, y1 in [
+        ("Common", X_WEST_IN, X_SPINE_W, Y_KITCH_BACK_S, Y_BATHB_S),
+        ("Room_C", X_SPINE_E, X_EAST_IN, YC_0, YC_1),
+        ("Room_D", X_SPINE_E, X_EAST_IN, YD_0, YD_1),
+        ("Room_E", X_SPINE_E, X_EAST_IN, YE_0, YE_1),
+        ("Room_F", X_SPINE_E, X_EAST_IN, YF_0, YF_1),
+        ("Bath_A", X_WEST_IN, X_SPINE_E + 0.30, Y_SOUTH_IN, Y_BATHA_N + 0.15),
+        ("Bath_B", X_WEST_IN, X_SPINE_E + 0.30, Y_BATHB_S - 0.15, Y_NORTH_IN),
+    ]:
+        cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+        td = bpy.data.cameras.new(f"Cam_Top_{rname}")
+        td.type = "ORTHO"
+        td.ortho_scale = 1.12 * max(x1 - x0, y1 - y0)
+        to = bpy.data.objects.new(f"Cam_Top_{rname}", td)
+        to.location = (cx, cy, 12.0)
+        to.rotation_euler = (0.0, 0.0, 0.0)
+        to["room_aspect"] = (x1 - x0) / (y1 - y0)
+        col.objects.link(to)
+        cams[f"Cam_Top_{rname}"] = to
+
     scene.camera = cam_ov
     return cams
 
@@ -1023,6 +1044,11 @@ def main():
         ("Sand_1127_Eye_Entry_1103", cams["Cam_Eye_Entry_1103"], 2, 1600, 1200),
         ("Sand_1127_Eye_Bedroom_D", cams["Cam_Eye_Bedroom_D"], 2, 1600, 1200),
     ]
+    for rname in ("Common", "Room_C", "Room_D", "Room_E", "Room_F", "Bath_A", "Bath_B"):
+        c = cams[f"Cam_Top_{rname}"]
+        asp = c["room_aspect"]
+        rx, ry = (1600, max(400, int(1600 / asp))) if asp >= 1 else (max(400, int(1600 * asp)), 1600)
+        render_jobs.append((f"Sand_1127_Top_{rname}", c, 2, rx, ry))
     for base_name, cam, frame, rx, ry in render_jobs:
         render_png(cam, frame, rx, ry, os.path.join(REPO_RENDERS, base_name))
 

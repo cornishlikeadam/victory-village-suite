@@ -7,6 +7,7 @@ import {
   computeSubRoomMetrics,
   getSuiteFurnitureManifest,
 } from '../utils/spatialCalculators';
+import { SAND_OWN_RENDER_PACKS, SAND_OWN_TOP_VIEWS } from '../data/sandOwnRenders';
 
 interface Props {
   room: RoomRecord;
@@ -16,6 +17,7 @@ interface Props {
 
 // Top-down room-by-room renders per master (file suffix after `Sand_<code>_Top_`, label)
 const TOP_VIEWS: Record<string, Array<[string, string]>> = {
+  ...SAND_OWN_TOP_VIEWS,
   '1101': [
     ['Common', 'Common space (living, kitchen, dining)'],
     ['Room_C', 'Room C'],
@@ -140,7 +142,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     !hasVerified1211Renders &&
     (room.archetype === 'SAND_2BR_STD' &&
       (['25'].includes(room.roomNumber.slice(-2)) || ['1107', '1207'].includes(room.roomNumber)));
+  const ownRenderPack = room.building === 'sand' ? SAND_OWN_RENDER_PACKS[room.roomNumber] : undefined;
   const hasVerifiedRenders =
+    !!ownRenderPack ||
     hasVerified1101Renders ||
     hasVerified1102Renders ||
     hasVerified1113Renders ||
@@ -149,7 +153,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
     hasVerified1211Renders ||
     hasVerified1125Renders;
 
-  const renderPack = hasVerified1211Renders
+  const renderPack = ownRenderPack
+    ? ownRenderPack
+    : hasVerified1211Renders
     ? {
         code: '1211',
         dir: '/renders/sand-1211',

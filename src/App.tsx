@@ -785,14 +785,14 @@ export function App() {
                   <Info className="w-3.5 h-3.5 text-[#f59e0b]" />
                   How bedrooms get their letters
                 </h3>
-                <span className="text-[11px] font-mono text-[#85858b]">From the Zoom Docs roster: Sand 114 · Surf 115 · Sail 115</span>
+                <span className="text-[11px] font-mono text-[#85858b]">From the Zoom Docs roster: Sand 114 · Surf 115 · Sail 66</span>
               </div>
               <p className="text-[13px] leading-[21px] text-[#ededed]">
                 <strong>Sand</strong> (114 apartments, 337 beds): a 1-bedroom uses{' '}
                 <code className="font-mono text-[#f59e0b]">-1</code>. A 2-bedroom uses{' '}
                 <code className="font-mono text-[#f59e0b]">A-1, B-1</code>. A 4-bedroom uses{' '}
                 <code className="font-mono text-[#f59e0b]">C-1, D-1, E-1, F-1</code>.{' '}
-                <strong>Surf and Sail</strong> (115 suites and 410 beds each): a single uses{' '}
+                <strong>Surf</strong> (115 suites, 410 beds) <strong>and Sail</strong> (66 suites, 240 beds): a single uses{' '}
                 <code className="font-mono text-[#f59e0b]">-1</code>, a double uses{' '}
                 <code className="font-mono text-[#f59e0b]">-1, -2</code>, and a 2-bedroom double suite has two Twin XL
                 beds in <code className="font-mono text-[#f59e0b]">Room A (A-1/A-2)</code> and two in{' '}
@@ -828,93 +828,10 @@ export function App() {
                 <dt className="col-span-4 text-[#85858b]">How floors stack</dt>
                 <dd className="col-span-8 text-[#ededed]">{currentBuildingMeta.floorStackRule}</dd>
               </div>
-              <div className="py-2 grid grid-cols-12 gap-2">
-                <dt className="col-span-4 text-[#85858b]">Weekend hours</dt>
-                <dd className="col-span-8 flex items-center justify-between font-mono text-[12px] tabular-nums">
-                  <span className="text-[#ededed]">
-                    Logged <strong>{weekendTotalHours}h</strong> / 20.0h (Fri+Sat)
-                  </span>
-                  <span className="text-[#4cc38a]">{weekendRemainingHours}h left</span>
-                </dd>
-              </div>
             </dl>
           </div>
         </section>
 
-        {/* ROOM TABS BAR FOR SELECTED UNIT (Always visible at top so KJ can jump straight to Room C, D, E, F) */}
-        <section className="p-4 rounded-[12px] bg-[#19191b] border hairline-border flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2 min-w-0 w-full sm:w-auto">
-            <label htmlFor="active-unit" className="text-[12px] font-mono text-[#85858b]">Open room</label>
-            <select
-              id="active-unit"
-              value={selectedRoom.id}
-              onChange={(e) => {
-                setSelectedRoomId(e.target.value);
-                setActiveSubRoomCode('ALL');
-              }}
-              className="min-h-11 md:h-8 w-full sm:w-auto max-w-full min-w-0 truncate px-2.5 rounded-[8px] bg-[#141415] border border-[#f59e0b]/50 font-mono text-[16px] md:text-[13px] font-semibold text-[#f59e0b]"
-            >
-              {rooms
-                .filter((r) => r.building === activeBuilding)
-                .map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.building.toUpperCase()} {r.roomNumber} — {ARCHETYPE_CATALOG[r.archetype]?.title}
-                  </option>
-                ))}
-            </select>
-
-            {/* Sub-Room Tabs: ALL, COMMON, Room C, Room D, Room E, Room F, BATH-1, BATH-2 */}
-            <div className="flex flex-wrap items-center gap-1 bg-[#141415] p-1 rounded-[8px] border hairline-border">
-              <button
-                onClick={() => {
-                  setActiveSubRoomCode('ALL');
-                  setActiveTab('field_calculator');
-                }}
-                className={`px-2.5 py-1 rounded-[6px] text-[12px] font-mono transition-colors ${
-                  activeSubRoomCode === 'ALL'
-                    ? 'bg-[#232325] text-[#ededed] font-medium'
-                    : 'text-[#85858b] hover:text-[#ededed]'
-                }`}
-              >
-                All spaces ({selectedRoom.subRooms.length})
-              </button>
-              {selectedRoom.subRooms.map((sr) => {
-                const isRoomLetter = ['A', 'B', 'C', 'D', 'E', 'F', '-1'].includes(sr.code);
-                return (
-                  <button
-                    key={sr.id}
-                    onClick={() => {
-                      setActiveSubRoomCode(sr.code);
-                      setActiveTab('field_calculator');
-                    }}
-                    className={`px-2.5 py-1 rounded-[6px] text-[12px] font-mono transition-colors flex items-center gap-1 ${
-                      activeSubRoomCode === sr.code
-                        ? 'bg-[#f59e0b] text-[#141415] font-semibold'
-                        : isRoomLetter
-                        ? 'bg-[#232325]/60 text-[#fbbf24] hover:bg-[#232325]'
-                        : 'text-[#a1a1a6] hover:text-[#ededed]'
-                    }`}
-                  >
-                    <span>{isRoomLetter ? `Room ${sr.code}` : sr.code}</span>
-                    <span className="text-[10px] opacity-80">
-                      ({sr.lengthFt}'{sr.lengthIn}"×{sr.widthFt}'{sr.widthIn}")
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => addSubRoomTab()}
-              className="h-8 px-2.5 rounded-[7px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-mono text-[#ededed] flex items-center gap-1"
-            >
-              <Plus className="w-3.5 h-3.5 text-[#f59e0b]" />
-              <span>Add a space</span>
-            </button>
-          </div>
-        </section>
 
         {/* ===================================================================== */}
         {/* TAB 1: INTERACTIVE FLOOR MATRIX & FIELD INSPECTOR SPLIT               */}
@@ -1266,6 +1183,26 @@ export function App() {
                     <h2 className="text-[24px] font-medium text-[#ededed] mt-0.5">
                       {selectedRoom.building.toUpperCase()} {selectedRoom.roomNumber}: measurements
                     </h2>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 min-w-0">
+                      <label htmlFor="active-unit" className="text-[12px] text-[#85858b]">Switch room</label>
+                      <select
+              id="active-unit"
+              value={selectedRoom.id}
+              onChange={(e) => {
+                setSelectedRoomId(e.target.value);
+                setActiveSubRoomCode('ALL');
+              }}
+              className="min-h-11 md:h-8 w-full sm:w-auto max-w-full min-w-0 truncate px-2.5 rounded-[8px] bg-[#141415] border border-[#f59e0b]/50 font-mono text-[16px] md:text-[13px] font-semibold text-[#f59e0b]"
+            >
+              {rooms
+                .filter((r) => r.building === activeBuilding)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.building.toUpperCase()} {r.roomNumber} — {ARCHETYPE_CATALOG[r.archetype]?.title}
+                  </option>
+                ))}
+            </select>
+                    </div>
                   </div>
 
                   {/* Quick Preset Buttons for 1BR (C), 2BR (C, D), or 4BR (C, D, E, F) */}

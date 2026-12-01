@@ -30,3 +30,10 @@ The dashboard holds room records and finished views. Room Check helps a person w
 - A cloud save and a device-only save use different words. A failed cloud save stays visible until a later save works.
 - On the Room Check Mac app, Orgo includes the private GitHub handoff. The hosted site can send Orgo on its own.
 - The sending panel lists only a batch that is still going out, waiting, or needs a retry. Finished batches are not listed there. Saved files stay at the bottom.
+
+## Dashboard changes, 12/1 (from the dashboard audit)
+- Status colors are fixed: green = 3D done, orange = measured, warm gray (#cfc9be) = copy of a room with the same layout, red = occupied, dark gray = to do. Blue is gone from page controls (it was on "Stack Clone" chips, piece counts and the copy button on the Rooms page). Room drawings keep their own colors.
+- The page opens with one line saying what the site does and one card per building with a progress bar in the status colors. Before, the first thing on screen was a long room dropdown with no focal point (Rooms page, desktop).
+- Status names are words a new student would use: To do, Occupied, Measured, Copy, 3D done.
+- Every focusable control shows an orange outline. On phones, every control is at least 44 px tall (43 were smaller on the Rooms page).
+- Page title, description and favicon are set.

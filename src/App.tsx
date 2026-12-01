@@ -667,9 +667,183 @@ export function App() {
 
       {/* Main Content Container */}
       <main className="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 min-w-0">
+        {/* Opening: what this site is, and how far each building has come */}
+        <section
+          aria-labelledby="hero-title"
+          className="relative overflow-hidden rounded-[16px] border border-[#f59e0b]/25 bg-[#0f0f10] p-5 sm:p-8"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-60"
+            style={{
+              backgroundImage:
+                'linear-gradient(rgba(245,158,11,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,0.07) 1px, transparent 1px)',
+              backgroundSize: '28px 28px',
+              maskImage: 'linear-gradient(115deg, black 0%, transparent 70%)',
+              WebkitMaskImage: 'linear-gradient(115deg, black 0%, transparent 70%)',
+            }}
+          />
+          <div className="relative space-y-6">
+            <div className="space-y-3 max-w-[52rem]">
+              <p className="text-[12px] font-mono uppercase tracking-[0.14em] text-[#f59e0b]">SCADhome · Victory Village</p>
+              <h1 id="hero-title" className="font-serif text-[30px] sm:text-[44px] leading-[1.08] tracking-[-0.02em] text-[#ededed]">
+                Every room at Victory Village, measured and built in 3D.
+              </h1>
+              <p className="text-[15px] sm:text-[16px] leading-[25px] text-[#a1a1a6]">
+                Pick a building, then tap a room to see its sizes, its furniture and its 3D views. The StarRez tab
+                lists the picture files each room needs.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {(['sand', 'sail', 'surf'] as BuildingId[]).map((bId) => {
+                const b = BUILDINGS[bId];
+                const isSelected = activeBuilding === bId;
+                const inB = rooms.filter((r) => r.building === bId);
+                const count = (st: RoomStatus) => inB.filter((r) => r.status === st).length;
+                const parts: Array<[RoomStatus, string]> = [
+                  ['rendered_uploaded', '#4cc38a'],
+                  ['measured', '#f59e0b'],
+                  ['cloned_archetype', '#cfc9be'],
+                  ['occupied_skip', '#e5484d'],
+                  ['unvisited', '#2e2e32'],
+                ];
+                const done = count('rendered_uploaded') + count('measured') + count('cloned_archetype');
+                const pct = inB.length ? Math.round((done / inB.length) * 100) : 0;
+                return (
+                  <button
+                    key={bId}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setActiveBuilding(bId);
+                      const firstInB = rooms.find((r) => r.building === bId);
+                      if (firstInB) setSelectedRoomId(firstInB.id);
+                      setActiveSubRoomCode('ALL');
+                    }}
+                    className={`group text-left rounded-[12px] border p-4 transition-all duration-150 hover:-translate-y-0.5 ${
+                      isSelected
+                        ? 'bg-[#19191b] border-[#f59e0b] shadow-[0_0_0_1px_rgba(245,158,11,0.35)]'
+                        : 'bg-[#141415] border-[#ededed]/10 hover:border-[#f59e0b]/50'
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-[15px] font-semibold text-[#ededed]">{b.name.replace(' at Victory Village', '')}</span>
+                      <span className="font-mono text-[12px] text-[#85858b] tabular-nums">{inB.length} rooms</span>
+                    </div>
+                    <div className="mt-2 flex items-baseline gap-2">
+                      <span className={`font-mono text-[34px] leading-none font-semibold tabular-nums ${isSelected ? 'text-[#f59e0b]' : 'text-[#ededed]'}`}>
+                        {pct}%
+                      </span>
+                      <span className="text-[12px] text-[#a1a1a6]">{done} of {inB.length} done</span>
+                    </div>
+                    <div className="mt-3 flex h-2 w-full overflow-hidden rounded-full bg-[#232325]" aria-hidden="true">
+                      {parts.map(([st, color]) =>
+                        count(st) > 0 ? (
+                          <span key={st} style={{ width: `${(count(st) / inB.length) * 100}%`, background: color }} />
+                        ) : null
+                      )}
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-mono text-[#a1a1a6]">
+                      {parts.map(([st, color]) =>
+                        count(st) > 0 ? (
+                          <span key={st} className="flex items-center gap-1">
+                            <span className="h-2 w-2 rounded-full" style={{ background: color === '#2e2e32' ? '#85858b' : color }} />
+                            {count(st)} {STATUS_META[st].shortLabel.toLowerCase()}
+                          </span>
+                        ) : null
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="font-serif text-[26px] sm:text-[32px] leading-[1.1] tracking-[-0.01em] text-[#ededed]">
+                {currentBuildingMeta.name}
+              </h2>
+              <a
+                href={currentBuildingMeta.scadUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[12px] font-mono text-[#a1a1a6] hover:text-[#ededed] border hairline-border px-2.5 py-1 rounded-[6px] bg-[#19191b] flex items-center gap-1"
+              >
+                <span>scad.edu</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <p className="text-[15px] leading-[24px] text-[#a1a1a6] max-w-[46rem]">{currentBuildingMeta.summary}</p>
+
+            <div className="p-4 rounded-[12px] bg-[#19191b] border hairline-border space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[13px] font-semibold text-[#ededed] flex items-center gap-1.5">
+                  <Info className="w-3.5 h-3.5 text-[#f59e0b]" />
+                  How bedrooms get their letters
+                </h3>
+                <span className="text-[11px] font-mono text-[#85858b]">From the Zoom Docs roster: Sand 114 · Surf 115 · Sail 115</span>
+              </div>
+              <p className="text-[13px] leading-[21px] text-[#ededed]">
+                <strong>Sand</strong> (114 apartments, 337 beds): a 1-bedroom uses{' '}
+                <code className="font-mono text-[#f59e0b]">-1</code>. A 2-bedroom uses{' '}
+                <code className="font-mono text-[#f59e0b]">A-1, B-1</code>. A 4-bedroom uses{' '}
+                <code className="font-mono text-[#f59e0b]">C-1, D-1, E-1, F-1</code>.{' '}
+                <strong>Surf and Sail</strong> (115 suites and 410 beds each): a single uses{' '}
+                <code className="font-mono text-[#f59e0b]">-1</code>, a double uses{' '}
+                <code className="font-mono text-[#f59e0b]">-1, -2</code>, and a 2-bedroom double suite has two Twin XL
+                beds in <code className="font-mono text-[#f59e0b]">Room A (A-1/A-2)</code> and two in{' '}
+                <code className="font-mono text-[#f59e0b]">Room B (B-1/B-2)</code>.
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-[#19191b] rounded-[12px] border hairline-border p-5">
+            <h3 className="text-[13px] font-semibold text-[#ededed] pb-2.5 mb-1 border-b hairline-border">Building facts</h3>
+            <dl className="divide-y divide-[#ededed]/[0.07] text-[13px]">
+              <div className="py-2 grid grid-cols-12 gap-2">
+                <dt className="col-span-4 text-[#85858b]">Room numbers</dt>
+                <dd className="col-span-8 text-[#ededed] font-mono text-[12px]">
+                  {currentBuildingMeta.roomNumberingFormat}
+                </dd>
+              </div>
+              <div className="py-2 grid grid-cols-12 gap-2">
+                <dt className="col-span-4 text-[#85858b]">Bedroom letters</dt>
+                <dd className="col-span-8 text-[#f59e0b] font-mono text-[12px]">
+                  {currentBuildingMeta.bedroomLettersRule}
+                </dd>
+              </div>
+              <div className="py-2 grid grid-cols-12 gap-2">
+                <dt className="col-span-4 text-[#85858b]">Beds</dt>
+                <dd className="col-span-8 text-[#ededed]">{currentBuildingMeta.bedType}</dd>
+              </div>
+              <div className="py-2 grid grid-cols-12 gap-2">
+                <dt className="col-span-4 text-[#85858b]">Kitchen and living room</dt>
+                <dd className="col-span-8 text-[#a1a1a6]">{currentBuildingMeta.kitchenType}</dd>
+              </div>
+              <div className="py-2 grid grid-cols-12 gap-2">
+                <dt className="col-span-4 text-[#85858b]">How floors stack</dt>
+                <dd className="col-span-8 text-[#ededed]">{currentBuildingMeta.floorStackRule}</dd>
+              </div>
+              <div className="py-2 grid grid-cols-12 gap-2">
+                <dt className="col-span-4 text-[#85858b]">Weekend hours</dt>
+                <dd className="col-span-8 flex items-center justify-between font-mono text-[12px] tabular-nums">
+                  <span className="text-[#ededed]">
+                    Logged <strong>{weekendTotalHours}h</strong> / 20.0h (Fri+Sat)
+                  </span>
+                  <span className="text-[#4cc38a]">{weekendRemainingHours}h left</span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
         {/* ROOM TABS BAR FOR SELECTED UNIT (Always visible at top so KJ can jump straight to Room C, D, E, F) */}
         <section className="p-4 rounded-[12px] bg-[#19191b] border hairline-border flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 w-full sm:w-auto">
             <label htmlFor="active-unit" className="text-[12px] font-mono text-[#85858b]">Open room</label>
             <select
               id="active-unit"
@@ -678,7 +852,7 @@ export function App() {
                 setSelectedRoomId(e.target.value);
                 setActiveSubRoomCode('ALL');
               }}
-              className="min-h-11 md:h-8 px-2.5 rounded-[8px] bg-[#141415] border border-[#f59e0b]/50 font-mono text-[16px] md:text-[13px] font-semibold text-[#f59e0b]"
+              className="min-h-11 md:h-8 w-full sm:w-auto max-w-full min-w-0 truncate px-2.5 rounded-[8px] bg-[#141415] border border-[#f59e0b]/50 font-mono text-[16px] md:text-[13px] font-semibold text-[#f59e0b]"
             >
               {rooms
                 .filter((r) => r.building === activeBuilding)
@@ -742,137 +916,6 @@ export function App() {
           </div>
         </section>
 
-        {/* RADIANCEFIELDS.COM / PLATFORMS / ADOBE STYLE EDITORIAL HEADER & METADATA TABLE */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-6 border-b hairline-border">
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {(['sand', 'sail', 'surf'] as BuildingId[]).map((bId) => {
-                const b = BUILDINGS[bId];
-                const isSelected = activeBuilding === bId;
-                const bCount = rooms.filter((r) => r.building === bId).length;
-                const bDone = rooms.filter(
-                  (r) =>
-                    r.building === bId &&
-                    (r.status === 'measured' || r.status === 'cloned_archetype' || r.status === 'rendered_uploaded')
-                ).length;
-                return (
-                  <button
-                    key={bId}
-                    onClick={() => {
-                      setActiveBuilding(bId);
-                      const firstInB = rooms.find((r) => r.building === bId);
-                      if (firstInB) setSelectedRoomId(firstInB.id);
-                      setActiveSubRoomCode('ALL');
-                    }}
-                    className={`px-3.5 py-2 rounded-[8px] border text-left transition-colors flex items-center gap-3 ${
-                      isSelected
-                        ? 'bg-[#232325] border-[#ededed]/25 text-[#ededed] surface-inset'
-                        : 'bg-[#19191b] hairline-border text-[#a1a1a6] hover:text-[#ededed]'
-                    }`}
-                  >
-                    <div>
-                      <div className="text-[13px] font-medium flex items-center gap-2">
-                        <span>{b.name}</span>
-                        <span className="font-mono text-[11px] px-1.5 py-0.2 rounded bg-[#141415] text-[#f59e0b] tabular-nums">
-                          {bDone}/{bCount}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-[#85858b] font-mono">{b.roomNumberingFormat.split(',')[0]}</div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <h1 className="font-serif text-[32px] sm:text-[40px] leading-[1.08] tracking-[-0.02em] text-[#ededed]">
-                  {currentBuildingMeta.name}
-                </h1>
-                <a
-                  href={currentBuildingMeta.scadUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[12px] font-mono text-[#a1a1a6] hover:text-[#ededed] border hairline-border px-2.5 py-1 rounded-[6px] bg-[#19191b] flex items-center gap-1"
-                >
-                  <span>scad.edu</span>
-                  <span>↗</span>
-                </a>
-              </div>
-              <p className="text-[15px] leading-[24px] text-[#a1a1a6] max-w-[46rem]">
-                {currentBuildingMeta.summary}
-              </p>
-            </div>
-
-            {/* Zoom Docs Verified Building Room System Banner */}
-            <div className="p-4 rounded-[12px] bg-[#19191b] border hairline-border space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-mono text-[#f59e0b] flex items-center gap-1.5">
-                  <Info className="w-3.5 h-3.5" />
-                  <span>ZOOM DOCS VERIFIED ROOM ROSTER • SAND (114) / SURF (115) / SAIL (115)</span>
-                </span>
-                <span className="text-[11px] font-mono text-[#4cc38a]">Cloud Sync Active</span>
-              </div>
-              <p className="text-[13px] leading-[20px] text-[#ededed]">
-                At <strong>Sand</strong> (`114 units, 337 beds`): <strong>1BRs</strong> use{' '}
-                <code className="font-mono text-[#f59e0b]">-1</code>, <strong>2BRs</strong> use{' '}
-                <code className="font-mono text-[#f59e0b]">A-1, B-1</code>, and <strong>4BRs</strong> use{' '}
-                <code className="font-mono text-[#f59e0b]">C-1, D-1, E-1, F-1</code>. At{' '}
-                <strong>Surf &amp; Sail</strong> (`115 suites, 410 beds` each): <strong>1BR Singles</strong> use{' '}
-                <code className="font-mono text-[#f59e0b]">-1</code>, <strong>1BR Doubles</strong> use{' '}
-                <code className="font-mono text-[#f59e0b]">-1, -2</code>, and{' '}
-                <strong>2BR Double Suites</strong> have 2 Twin XL beds each in{' '}
-                <code className="font-mono text-[#f59e0b]">Room A (A-1/A-2)</code> &amp;{' '}
-                <code className="font-mono text-[#f59e0b]">Room B (B-1/B-2)</code>.
-              </p>
-            </div>
-          </div>
-
-          {/* Right 5 Columns: RadianceFields-style Structured Specification Table */}
-          <div className="lg:col-span-5 bg-[#19191b] rounded-[12px] border hairline-border p-5 flex flex-col justify-between">
-            <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b hairline-border">
-              <span className="text-[13px] font-medium text-[#ededed]">Platform & Architectural Specifications</span>
-              <span className="text-[12px] font-mono text-[#85858b]">Auto-Saved to Cloud</span>
-            </div>
-
-            <dl className="divide-y divide-[#ededed]/[0.07] text-[13px]">
-              <div className="py-2 grid grid-cols-12 gap-2">
-                <dt className="col-span-4 text-[#85858b]">Room Numbers</dt>
-                <dd className="col-span-8 text-[#ededed] font-mono text-[12px]">
-                  {currentBuildingMeta.roomNumberingFormat}
-                </dd>
-              </div>
-              <div className="py-2 grid grid-cols-12 gap-2">
-                <dt className="col-span-4 text-[#85858b]">Bedroom Tabs</dt>
-                <dd className="col-span-8 text-[#f59e0b] font-mono text-[12px]">
-                  {currentBuildingMeta.bedroomLettersRule}
-                </dd>
-              </div>
-              <div className="py-2 grid grid-cols-12 gap-2">
-                <dt className="col-span-4 text-[#85858b]">Bed Spec</dt>
-                <dd className="col-span-8 text-[#ededed]">{currentBuildingMeta.bedType}</dd>
-              </div>
-              <div className="py-2 grid grid-cols-12 gap-2">
-                <dt className="col-span-4 text-[#85858b]">Kitchen / Living</dt>
-                <dd className="col-span-8 text-[#a1a1a6]">{currentBuildingMeta.kitchenType}</dd>
-              </div>
-              <div className="py-2 grid grid-cols-12 gap-2">
-                <dt className="col-span-4 text-[#85858b]">Vertical Stacking</dt>
-                <dd className="col-span-8 text-[#ededed]">{currentBuildingMeta.floorStackRule}</dd>
-              </div>
-              <div className="py-2 grid grid-cols-12 gap-2">
-                <dt className="col-span-4 text-[#85858b]">Weekend Shift Cap</dt>
-                <dd className="col-span-8 flex items-center justify-between font-mono text-[12px] tabular-nums">
-                  <span className="text-[#ededed]">
-                    Logged: <strong>{weekendTotalHours}h</strong> / 20.0h (Fri+Sat)
-                  </span>
-                  <span className="text-[#4cc38a]">{weekendRemainingHours}h left today</span>
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-
         {/* ===================================================================== */}
         {/* TAB 1: INTERACTIVE FLOOR MATRIX & FIELD INSPECTOR SPLIT               */}
         {/* ===================================================================== */}
@@ -881,7 +924,7 @@ export function App() {
             <div className="lg:col-span-7 space-y-5">
               {/* Filter Bar */}
               <div className="p-4 rounded-[12px] bg-[#19191b] border hairline-border flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     onClick={() => setFloorFilter('all')}
                     className={`px-2.5 py-1 rounded-[6px] text-[12px] font-mono transition-colors ${
@@ -1007,7 +1050,9 @@ export function App() {
                               setSelectedRoomId(room.id);
                               setActiveSubRoomCode('ALL');
                             }}
-                            className={`p-3 rounded-[10px] border text-left transition-colors flex flex-col justify-between gap-2 ${
+                            aria-pressed={isSelected}
+                            aria-label={`Room ${room.roomNumber}, ${st.label}`}
+                            className={`p-3 rounded-[10px] border text-left transition-all duration-150 hover:-translate-y-0.5 flex flex-col justify-between gap-2 ${
                               isSelected
                                 ? 'bg-[#232325] border-[#f59e0b] ring-1 ring-[#f59e0b]/40'
                                 : `bg-[#141415] hover:bg-[#232325]/60 ${st.border}`
@@ -1216,10 +1261,10 @@ export function App() {
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b hairline-border pb-4">
                   <div>
                     <span className="text-[12px] font-mono text-[#f59e0b]">
-                      AUTO-SAVING ROOM TABS • SAND C / D / E / F SYSTEM
+                      EACH SPACE SAVES AS YOU TYPE
                     </span>
                     <h2 className="text-[24px] font-medium text-[#ededed] mt-0.5">
-                      {selectedRoom.building.toUpperCase()} Unit {selectedRoom.roomNumber} — Measurements & Specs
+                      {selectedRoom.building.toUpperCase()} {selectedRoom.roomNumber}: measurements
                     </h2>
                   </div>
 
@@ -1665,10 +1710,10 @@ export function App() {
                   <div className="flex items-center gap-2">
                     <Calculator className="w-4 h-4 text-[#f59e0b]" />
                     <h3 className="text-[15px] font-medium text-[#ededed]">
-                      Automatic Spatial & Blender Backend Calculators
+                      Numbers worked out for you
                     </h3>
                   </div>
-                  <span className="text-[11px] font-mono text-[#4cc38a]">Auto-Saving</span>
+                  <span className="text-[11px] font-mono text-[#4cc38a]">Updates as you type</span>
                 </div>
 
                 {/* Calculator 1: Polycam LiDAR Drift Calibration */}
@@ -1800,10 +1845,10 @@ export function App() {
             <div className="p-6 rounded-[12px] bg-[#19191b] border hairline-border flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="text-[12px] font-mono text-[#f59e0b]">
-                  STARREZ PORTAL MASS-UPLOAD DEDUPLICATION ENGINE
+                  STARREZ UPLOAD LIST
                 </div>
                 <h2 className="text-[24px] font-medium text-[#ededed]">
-                  {stats.uniqueFilesNeeded} Master Floor Plan Files Cover All {stats.totalUnits} Suites ({stats.totalBeds} Beds)
+                  {stats.uniqueFilesNeeded} floor plan files cover all {stats.totalUnits} rooms ({stats.totalBeds} beds)
                 </h2>
               </div>
               <button
@@ -1894,10 +1939,10 @@ export function App() {
               <div className="p-6 rounded-[12px] bg-[#19191b] border hairline-border space-y-4">
                 <div>
                   <span className="text-[12px] font-mono text-[#f59e0b]">
-                    MEASURE ONCE IN ROOM 1101 — PLUG & PLAY EVERYWHERE
+                    MEASURED ONCE IN 1101, USED IN EVERY ROOM
                   </span>
                   <h2 className="text-[22px] font-medium text-[#ededed] mt-0.5">
-                    Victory Village Master Furniture & Finishes Catalog
+                    Furniture and finishes
                   </h2>
                 </div>
 
@@ -1935,10 +1980,10 @@ export function App() {
               <div className="p-6 rounded-[12px] bg-[#19191b] border hairline-border space-y-4">
                 <div>
                   <span className="text-[12px] font-mono text-[#f59e0b]">
-                    ZERO-JARGON EQUATIONS & DECISION RULES
+                    THE MATH, IN PLAIN WORDS
                   </span>
                   <h3 className="text-[20px] font-medium text-[#ededed] mt-0.5">
-                    Every Formula Explained for a 16-Year-Old
+                    How each number is worked out
                   </h3>
                 </div>
                 <div className="space-y-3 text-[12px] text-[#a1a1a6]">

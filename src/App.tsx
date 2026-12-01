@@ -87,36 +87,36 @@ const STATUS_META: Record<
   { label: string; shortLabel: string; dotColor: string; pillBg: string; border: string }
 > = {
   unvisited: {
-    label: 'Not Visited Yet',
-    shortLabel: 'To Do',
+    label: 'Not visited yet',
+    shortLabel: 'To do',
     dotColor: 'bg-[#85858b]',
     pillBg: 'bg-[#232325] text-[#a1a1a6]',
     border: 'border-[#2e2e32]',
   },
   occupied_skip: {
-    label: 'Occupied (B-SHARP / Athlete / Staff — Skip)',
-    shortLabel: 'Occupied Skip',
+    label: 'Occupied: skip (B-SHARP, athlete or staff room)',
+    shortLabel: 'Occupied',
     dotColor: 'bg-[#e5484d]',
     pillBg: 'bg-[#e5484d]/15 text-[#ff8b8e]',
     border: 'border-[#e5484d]/40',
   },
   measured: {
-    label: 'Measured & Photographed (Field Done)',
+    label: 'Measured and photographed',
     shortLabel: 'Measured',
     dotColor: 'bg-[#f59e0b]',
     pillBg: 'bg-[#f59e0b]/15 text-[#fbbf24]',
     border: 'border-[#f59e0b]/45',
   },
   cloned_archetype: {
-    label: 'Linked / Cloned from Vertical Stack',
-    shortLabel: 'Stack Clone',
-    dotColor: 'bg-[#38bdf8]',
-    pillBg: 'bg-[#38bdf8]/15 text-[#7dd3fc]',
-    border: 'border-[#38bdf8]/40',
+    label: 'Copy of a room with the same layout',
+    shortLabel: 'Copy',
+    dotColor: 'bg-[#cfc9be]',
+    pillBg: 'bg-[#cfc9be]/12 text-[#ded9d0]',
+    border: 'border-[#cfc9be]/25',
   },
   rendered_uploaded: {
-    label: '3D Rendered & Uploaded to OneDrive',
-    shortLabel: 'Rendered',
+    label: '3D views done and in OneDrive',
+    shortLabel: '3D done',
     dotColor: 'bg-[#4cc38a]',
     pillBg: 'bg-[#4cc38a]/15 text-[#6ee7b7]',
     border: 'border-[#4cc38a]/45',
@@ -518,7 +518,7 @@ export function App() {
               VV
             </div>
             <div className="flex items-center gap-2 text-[13px] sm:text-[14px]">
-              <span className="text-[#85858b] hidden sm:inline">SCADhome Spatial Directory</span>
+              <span className="text-[#85858b] hidden sm:inline">SCADhome</span>
               <span className="text-[#85858b] hidden sm:inline">/</span>
               <span className="font-medium text-[#ededed]">Victory Village</span>
               <span className="text-[#85858b]">/</span>
@@ -576,7 +576,7 @@ export function App() {
               }`}
             >
               <Grid className="w-3.5 h-3.5 text-[#a1a1a6]" />
-              <span>1. Building Matrix</span>
+              <span>Rooms</span>
             </button>
             <button
               onClick={() => { setActiveTab('field_calculator'); setMenuOpen(false); }}
@@ -587,7 +587,7 @@ export function App() {
               }`}
             >
               <Calculator className="w-3.5 h-3.5 text-[#f59e0b]" />
-              <span>2. Room Spec Tabs (C, D, E, F)</span>
+              <span>Measurements</span>
             </button>
             <button
               onClick={() => { setActiveTab('starrez_deduplicator'); setMenuOpen(false); }}
@@ -598,7 +598,7 @@ export function App() {
               }`}
             >
               <Layers className="w-3.5 h-3.5 text-[#a1a1a6]" />
-              <span>3. StarRez Files ({stats.uniqueFilesNeeded})</span>
+              <span>StarRez files ({stats.uniqueFilesNeeded})</span>
             </button>
             <button
               onClick={() => { setActiveTab('furniture_formulas'); setMenuOpen(false); }}
@@ -609,7 +609,7 @@ export function App() {
               }`}
             >
               <Ruler className="w-3.5 h-3.5 text-[#a1a1a6]" />
-              <span>4. Furniture & Formulas</span>
+              <span>Furniture & math</span>
             </button>
           </nav>
 
@@ -670,7 +670,7 @@ export function App() {
         {/* ROOM TABS BAR FOR SELECTED UNIT (Always visible at top so KJ can jump straight to Room C, D, E, F) */}
         <section className="p-4 rounded-[12px] bg-[#19191b] border hairline-border flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor="active-unit" className="text-[12px] font-mono text-[#85858b]">Active unit</label>
+            <label htmlFor="active-unit" className="text-[12px] font-mono text-[#85858b]">Open room</label>
             <select
               id="active-unit"
               value={selectedRoom.id}
@@ -702,7 +702,7 @@ export function App() {
                     : 'text-[#85858b] hover:text-[#ededed]'
                 }`}
               >
-                All Tabs ({selectedRoom.subRooms.length})
+                All spaces ({selectedRoom.subRooms.length})
               </button>
               {selectedRoom.subRooms.map((sr) => {
                 const isRoomLetter = ['A', 'B', 'C', 'D', 'E', 'F', '-1'].includes(sr.code);
@@ -737,7 +737,7 @@ export function App() {
               className="h-8 px-2.5 rounded-[7px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-mono text-[#ededed] flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5 text-[#f59e0b]" />
-              <span>+ Add Room Tab</span>
+              <span>Add a space</span>
             </button>
           </div>
         </section>
@@ -890,7 +890,7 @@ export function App() {
                         : 'text-[#85858b] hover:text-[#ededed]'
                     }`}
                   >
-                    All Floors
+                    All floors
                   </button>
                   {Array.from({ length: currentBuildingMeta.floors }).map((_, idx) => {
                     const fl = idx + 1;
@@ -917,7 +917,7 @@ export function App() {
                       id="room-search"
                       type="search"
                       aria-label="Find a room number"
-                      placeholder="Search room (e.g. 1101)"
+                      placeholder="Room number, e.g. 1101"
                       maxLength={8}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -930,12 +930,12 @@ export function App() {
                     onChange={(e) => setStatusFilter(e.target.value as RoomStatus | 'all')}
                     className="h-8 px-2.5 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed] focus:outline-none"
                   >
-                    <option value="all">All Statuses</option>
-                    <option value="unvisited">Not Visited</option>
+                    <option value="all">Every status</option>
+                    <option value="unvisited">To do</option>
                     <option value="measured">Measured</option>
-                    <option value="cloned_archetype">Stack Cloned</option>
-                    <option value="occupied_skip">Occupied (B-SHARP Skip)</option>
-                    <option value="rendered_uploaded">Rendered & Uploaded</option>
+                    <option value="cloned_archetype">Copy</option>
+                    <option value="occupied_skip">Occupied</option>
+                    <option value="rendered_uploaded">3D done</option>
                   </select>
                 </div>
               </div>
@@ -957,11 +957,11 @@ export function App() {
                         </span>
                         {floorNum === 1 ? (
                           <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#f59e0b]/15 text-[#fbbf24]">
-                            Ground Floor • Check Unique Pillars/ADA
+                            Ground floor: check columns and ADA rooms
                           </span>
                         ) : (
                           <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#232325] text-[#a1a1a6]">
-                            Standard Vertical Stack
+                            Stacked over floor 1
                           </span>
                         )}
                       </div>
@@ -974,7 +974,7 @@ export function App() {
                               r.status === 'rendered_uploaded'
                           ).length
                         }
-                        /{floorRooms.length} documented
+                        /{floorRooms.length} done
                       </span>
                     </div>
 
@@ -988,17 +988,17 @@ export function App() {
                           .map((s) => s.code);
                         const shortArchetype =
                           room.archetype === 'SAND_4BR_CORNER' || room.archetype === 'SAND_4BR_INLINE'
-                            ? '4BR (C-F)'
+                            ? '4 bedrooms'
                             : room.archetype === 'SAND_2BR_STD'
-                            ? '2BR (A,B)'
+                            ? '2 bedrooms'
                             : room.archetype === 'SAND_1BR_STD' || room.archetype === 'SAND_1BR_TIGHT'
-                            ? '1BR (-1)'
+                            ? '1 bedroom'
                             : room.archetype === 'SURF_4P_SUITE' || room.archetype === 'SAIL_4P_SUITE'
-                            ? '2BR Dbl (4 beds)'
+                            ? '2 shared bedrooms'
                             : room.archetype === 'SURF_2P_SUITE' || room.archetype === 'SAIL_2P_SUITE'
-                            ? '1BR Dbl (2 beds)'
+                            ? '1 shared bedroom'
                             : room.archetype === 'SURF_STUDIO' || room.archetype === 'SAIL_STUDIO'
-                            ? '1BR Sgl (-1)'
+                            ? 'Single'
                             : ARCHETYPE_CATALOG[room.archetype]?.title.split(' ')[0] || 'Unit';
                         return (
                           <button
@@ -1024,13 +1024,13 @@ export function App() {
 
                             <div className="space-y-1">
                               <div className="text-[11px] font-mono text-[#f59e0b]">
-                                {shortArchetype} {bedroomTabs.length > 0 ? `• ${bedroomTabs.join(',')}` : ''}
+                                {shortArchetype}{bedroomTabs.length > 1 ? ` · ${bedroomTabs.join(' ')}` : ''}
                               </div>
                               <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-[#85858b]">
-                                <span className="text-[#38bdf8]">{furnManifest.totalMovablePieces} pcs</span>
-                                {!room.hasCouch && <span className="text-[#f59e0b]">No Couch</span>}
-                                {room.isMirroredHorizontally && <span>Flip-X</span>}
-                                {room.isFirstFloorUnique && <span className="text-[#fbbf24]">Fl 1 Unique</span>}
+                                <span className="text-[#a1a1a6]">{furnManifest.totalMovablePieces} pieces</span>
+                                {!room.hasCouch && <span className="text-[#f59e0b]">No couch</span>}
+                                {room.isMirroredHorizontally && <span>Mirrored</span>}
+                                {room.isFirstFloorUnique && <span className="text-[#fbbf24]">Floor 1 only</span>}
                               </div>
                             </div>
                           </button>
@@ -1065,7 +1065,7 @@ export function App() {
                     className="px-3 py-1.5 rounded-[8px] bg-[#f59e0b] hover:bg-[#d97706] text-[#141415] font-medium text-[12px] flex items-center gap-1.5 shrink-0 transition-colors"
                   >
                     <Calculator className="w-3.5 h-3.5" />
-                    <span>Edit C/D/E/F Measurements</span>
+                    <span>Edit measurements</span>
                   </button>
                 </div>
 
@@ -1105,7 +1105,7 @@ export function App() {
 
                 {/* One-Tap Field Status Selector */}
                 <div className="space-y-1.5">
-                  <label className="text-[12px] text-[#85858b] block">Room Documentation Status</label>
+                  <label className="text-[12px] text-[#85858b] block">Where this room stands</label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {(Object.keys(STATUS_META) as RoomStatus[]).map((stKey) => {
                       const meta = STATUS_META[stKey];
@@ -1158,7 +1158,7 @@ export function App() {
                   </div>
 
                   <div>
-                    <label className="text-[12px] text-[#85858b] block mb-1">Bathroom Fixture Variant</label>
+                    <label className="text-[12px] text-[#85858b] block mb-1">Bathroom type</label>
                     <select
                       value={selectedRoom.bathType}
                       onChange={(e) =>
@@ -1169,9 +1169,9 @@ export function App() {
                       }
                       className="w-full h-9 px-2.5 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed]"
                     >
-                      <option value="shower_stall">Walk-in Shower Stall (Standard New)</option>
-                      <option value="bathtub_combo">Bathtub / Shower Combo</option>
-                      <option value="ada_roll_in">ADA Roll-In Shower (1st Floor / Accessible)</option>
+                      <option value="shower_stall">Walk-in shower</option>
+                      <option value="bathtub_combo">Tub with shower</option>
+                      <option value="ada_roll_in">ADA roll-in shower (floor 1)</option>
                     </select>
                   </div>
                 </div>
@@ -1182,7 +1182,7 @@ export function App() {
                     onClick={() => propagateVerticalStack(selectedRoom)}
                     className="w-full py-2.5 px-4 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center justify-center gap-2 transition-colors"
                   >
-                    <Copy className="w-3.5 h-3.5 text-[#38bdf8]" />
+                    <Copy className="w-3.5 h-3.5 text-[#f59e0b]" />
                     <span>
                       Clone Layout & Dimensions to Upper Floors in Stack X{selectedRoom.stackSuffix}
                     </span>
@@ -1225,7 +1225,7 @@ export function App() {
 
                   {/* Quick Preset Buttons for 1BR (C), 2BR (C, D), or 4BR (C, D, E, F) */}
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] font-mono text-[#85858b] mr-1">Set Bedroom Tabs:</span>
+                    <span className="text-[11px] font-mono text-[#85858b] mr-1">Bedrooms:</span>
                     <button
                       onClick={() => {
                         const tpl = ARCHETYPE_CATALOG.SAND_1BR_STD;
@@ -1811,7 +1811,7 @@ export function App() {
                 className="h-9 px-4 rounded-[8px] bg-[#ededed] hover:bg-white text-[#141415] text-[13px] font-medium flex items-center gap-2"
               >
                 <FileSpreadsheet className="w-4 h-4" />
-                <span>Export Full StarRez Naming Manifest (.CSV)</span>
+                <span>Download the StarRez file list (.csv)</span>
               </button>
             </div>
 
@@ -1821,12 +1821,12 @@ export function App() {
                   <thead>
                     <tr className="border-b hairline-border bg-[#141415] text-[12px] font-mono text-[#85858b]">
                       <th className="py-3 px-4">Building</th>
-                      <th className="py-3 px-4">Exact StarRez Filename</th>
-                      <th className="py-3 px-4">Covers Room Numbers</th>
-                      <th className="py-3 px-4">Master Archetype</th>
+                      <th className="py-3 px-4">StarRez file name</th>
+                      <th className="py-3 px-4">Rooms it covers</th>
+                      <th className="py-3 px-4">Room type</th>
                       <th className="py-3 px-4">Orientation</th>
-                      <th className="py-3 px-4">Stack Readiness</th>
-                      <th className="py-3 px-4">Rule Explanation</th>
+                      <th className="py-3 px-4">Ready?</th>
+                      <th className="py-3 px-4">Why</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#ededed]/[0.06] text-[13px]">
@@ -1859,7 +1859,7 @@ export function App() {
                           </td>
                           <td className="py-3 px-4 font-mono text-[12px]">
                             {entry.isMirrored ? (
-                              <span className="text-[#38bdf8]">Mirrored (Flip-X)</span>
+                              <span className="text-[#cfc9be]">Mirrored</span>
                             ) : (
                               <span className="text-[#85858b]">Standard</span>
                             )}

@@ -146,6 +146,15 @@ export function App() {
   const [copiedFilename, setCopiedFilename] = useState<string | null>(null);
   const [importStatus, setImportStatus] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setMenuOpen(false); menuButtonRef.current?.focus(); }
+    };
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [menuOpen]);
 
   // Cloud Sync State (Vercel Blob)
   const [cloudStatus, setCloudStatus] = useState<'loading' | 'saved' | 'saving' | 'local_only' | 'cloud_error'>('loading');
@@ -545,6 +554,7 @@ export function App() {
             </div>
           </div>
           <button
+            ref={menuButtonRef}
             type="button"
             className="md:hidden min-h-11 px-3 rounded-[8px] bg-[#232325] border hairline-border text-[13px]"
             aria-expanded={menuOpen}

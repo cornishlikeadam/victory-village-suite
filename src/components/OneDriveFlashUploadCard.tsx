@@ -71,7 +71,7 @@ if (!window.VV_ONEDRIVE) {
         <div className="flex items-center gap-2">
           <FolderTree className="w-4 h-4 text-[#38bdf8]" />
           <h3 className="text-[14px] font-medium text-[#ededed]">
-            OneDrive Flash-Upload & Deliverable Router
+            OneDrive folder plan
           </h3>
         </div>
         <span
@@ -96,6 +96,7 @@ if (!window.VV_ONEDRIVE) {
             <div className="text-[13px] font-mono text-[#38bdf8] truncate mt-0.5">
               {spec.relativePath}/
             </div>
+            <p className="text-[12px] text-[#a1a1a6] mt-1">Prepares the folder path and file names. It does not send files to OneDrive.</p>
             <div className="text-[11px] font-mono text-[#a1a1a6] mt-0.5">
               StarRez Output: <span className="text-[#fbbf24]">{spec.starRezPrimaryFilename}</span>
               {spec.starRezUpperStackFilename ? (

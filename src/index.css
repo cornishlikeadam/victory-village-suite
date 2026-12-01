@@ -6,11 +6,14 @@
   :root {
     color-scheme: dark;
   }
+  html, body, #root { max-width: 100%; overflow-x: clip; }
   body {
     font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: #141415;
     color: #ededed;
   }
+  main img, main svg { max-width: 100%; }
+  main section, main section > div { min-width: 0; }
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }

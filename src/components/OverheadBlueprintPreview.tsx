@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Copy, Sparkles } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { RoomRecord } from '../types';
 import {
   buildSuite3DPrompt,
@@ -602,7 +602,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                 { id: 'comparison_sheet', label: '4-Panel Comparison' },
               ]
             : [
-                { id: 'suite_3d_placeholder', label: '3D Suite Preview & Generation Placeholder' },
+                { id: 'suite_3d_placeholder', label: 'Type sketch' },
               ]),
         ].map((tab) => (
           <button
@@ -756,9 +756,8 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           <div className="w-full max-w-[740px] space-y-4">
             <div className="rounded-lg border border-[#cfc9be] bg-[#dcd7ce] p-3 flex flex-col items-center">
               <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span className="px-2 py-0.5 rounded bg-[#18181b] text-[#fbbf24] text-[10px] font-mono font-semibold inline-flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" />
-                  3D CONCEPT PLACEHOLDER — GENERATED FROM ARCHETYPE SPECS
+                <span className="text-[12px] text-[#44403c]">
+                  No measured model for this room yet. This sketch follows the room type, not a scan.
                 </span>
                 <span className="text-[11px] font-mono text-[#44403c]">
                   {room.building.toUpperCase()} {room.roomNumber} • {manifest.bedCount} Blue Beds
@@ -917,8 +916,8 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
 
         {(previewMode === 'interactive_after' || previewMode === 'interactive_before') && !renderPack && (
           <div className="w-full max-w-[680px]">
-            <p className="mb-2 px-2.5 py-1 rounded bg-[#7c2d12] text-[#fed7aa] text-[11px] font-mono text-center">
-              GENERIC {room.archetype} SKETCH — NOT THIS UNIT'S REAL LAYOUT. No 3D build for this unit yet.
+            <p className="mb-2 text-[12px] text-[#44403c] text-center">
+              Sketch of the {room.archetype.replace(/_/g, ' ')} type. It is not this room’s measured layout.
             </p>
             {hasVerified1102Renders ? (
               /* TRUE FIELD-VERIFIED SAND 1102 1BR CORNER FLOOR PLAN (20'1" W × 25'9" L — Exact Match to 1102.jpg, Sand_1102_TopDown_Before.jpg, & Polycam Scan) */

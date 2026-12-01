@@ -1,0 +1,32 @@
+# Victory Village design rules
+
+Applies to the Victory Village dashboard and Room Check.
+
+## Purpose
+The dashboard holds room records and finished views. Room Check helps a person walk rooms, add files, check a proposed layout, and send one current batch.
+
+## Look
+- Black and warm charcoal: page and strong text.
+- Orange: primary action and active choice.
+- Warm white: Room Check reading surface.
+- Green: saved or matched. Red: error or different. Do not use either for decoration.
+- Body text: 14–16 px. Page titles: 24–28 px. Section titles: 18–20 px. Small labels: 12–13 px. Avoid large banners.
+- Space: 4, 8, 12, 16, 24 px. Card padding: 12–16 px. Corner radius: 6–8 px.
+- One clear main action per work area. Keep past batches closed; show the current send and its state.
+- Controls may look compact, but touch targets must be at least 44 px high on phones.
+
+## Use
+- Keep the chosen room and the current batch easy to find.
+- Put an error next to the field or action that caused it. State when a save reached the cloud and when it stayed on the device.
+- Show loading, empty, success, failure, and disabled states in plain words.
+- Keep focus visible. Give every field a name. Return focus when a dialog closes.
+- At 320 px and wider, do not let content scroll sideways. Wrap or scroll tabs inside their own row.
+- Honor reduced motion. Use short transitions only to show a state change.
+- Keep existing room facts, files, and user text. Remove no feature without review.
+
+## Shared behavior
+- A room without a measured model shows a type sketch and says so. It is not a finished 3D view.
+- JSON import replaces room records only when the file matches the current room list. A bad file changes nothing and says why. Export a copy before replacing.
+- A cloud save and a device-only save use different words. A failed cloud save stays visible until a later save works.
+- On the Room Check Mac app, Orgo includes the private GitHub handoff. The hosted site can send Orgo on its own.
+- The sending panel lists only a batch that is still going out, waiting, or needs a retry. Finished batches are not listed there. Saved files stay at the bottom.

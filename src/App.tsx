@@ -49,6 +49,36 @@ import { OverheadBlueprintPreview } from './components/OverheadBlueprintPreview'
 import { SuiteFurnitureManifestCard } from './components/SuiteFurnitureManifestCard';
 import { OneDriveFlashUploadCard } from './components/OneDriveFlashUploadCard';
 
+const BUILDING_IDS = new Set(['sand', 'sail', 'surf']);
+
+function outOfRange(value: number, min: number, max: number, name: string) {
+  return Number.isFinite(value) && value >= min && value <= max ? '' : `${name}: use ${min}–${max}.`;
+}
+
+function importProblem(parsed: unknown, current: RoomRecord[]) {
+  const record = parsed && typeof parsed === 'object' ? (parsed as { version?: unknown; rooms?: unknown }) : null;
+  const incoming = Array.isArray(record?.rooms) ? record.rooms : Array.isArray(parsed) ? parsed : null;
+  if (!incoming || incoming.length === 0) return 'This file has no room list. Nothing changed.';
+  if (record && record.version != null && record.version !== 4) return 'This file is not version 4. Nothing changed.';
+  if (incoming.length !== current.length) {
+    return `This file has ${incoming.length} rooms and the dashboard has ${current.length}. Nothing changed.`;
+  }
+  const ids = new Set(current.map((room) => room.id));
+  const seen = new Set<string>();
+  for (const room of incoming as RoomRecord[]) {
+    if (!room || typeof room.id !== 'string' || !ids.has(room.id) || seen.has(room.id)) {
+      return 'This file does not match the current room list. Nothing changed.';
+    }
+    seen.add(room.id);
+    if (typeof room.roomNumber !== 'string' || !room.roomNumber.trim()) return 'A room is missing its number. Nothing changed.';
+    if (!BUILDING_IDS.has(room.building)) return 'A room has an unknown building. Nothing changed.';
+    if (!Array.isArray(room.subRooms) || room.subRooms.length === 0) {
+      return `Room ${room.roomNumber} has no spaces. Nothing changed.`;
+    }
+  }
+  return seen.size === ids.size ? '' : 'This file does not match the current room list. Nothing changed.';
+}
+
 const STORAGE_KEY = 'scad_victory_village_rooms_v4_zoomdocs';
 const HOURS_STORAGE_KEY = 'scad_victory_village_hours_v3';
 
@@ -114,9 +144,12 @@ export function App() {
   const [statusFilter, setStatusFilter] = useState<RoomStatus | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [copiedFilename, setCopiedFilename] = useState<string | null>(null);
+  const [importStatus, setImportStatus] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Cloud Sync State (Vercel Blob)
-  const [cloudStatus, setCloudStatus] = useState<'loading' | 'saved' | 'saving' | 'local_only'>('loading');
+  const [cloudStatus, setCloudStatus] = useState<'loading' | 'saved' | 'saving' | 'local_only' | 'cloud_error'>('loading');
+  const [cloudDetail, setCloudDetail] = useState('');
   const [lastCloudSavedAt, setLastCloudSavedAt] = useState<string | null>(null);
   const saveTimerRef = useRef<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -144,7 +177,10 @@ export function App() {
       try {
         const res = await fetch('/api/state', { cache: 'no-store' });
         if (!res.ok) {
-          if (!cancelled) setCloudStatus('local_only');
+          if (!cancelled) {
+            setCloudStatus('cloud_error');
+            setCloudDetail('Could not load the cloud copy. Showing this device.');
+          }
           return;
         }
         const payload = await res.json();
@@ -157,11 +193,16 @@ export function App() {
           }
           setLastCloudSavedAt(payload.updatedAt || new Date().toISOString());
           setCloudStatus('saved');
+          setCloudDetail('');
         } else if (!cancelled) {
-          setCloudStatus('saved');
+          setCloudStatus('local_only');
+          setCloudDetail('No cloud copy yet. This device’s records are in use.');
         }
       } catch {
-        if (!cancelled) setCloudStatus('local_only');
+        if (!cancelled) {
+          setCloudStatus('cloud_error');
+          setCloudDetail('Could not load the cloud copy. Showing this device.');
+        }
       }
     }
     fetchCloudState();
@@ -192,11 +233,21 @@ export function App() {
           const out = await res.json();
           setLastCloudSavedAt(out.savedAt || new Date().toISOString());
           setCloudStatus('saved');
+          setCloudDetail('');
         } else {
-          setCloudStatus('local_only');
+          let detail = 'Saved on this device. The cloud did not accept this update.';
+          try {
+            const body = await res.json();
+            if (body && typeof body.error === 'string') detail = `Saved on this device. ${body.error}`;
+          } catch {
+            // The status line already says the cloud save failed.
+          }
+          setCloudStatus('cloud_error');
+          setCloudDetail(detail);
         }
       } catch {
-        setCloudStatus('local_only');
+        setCloudStatus('cloud_error');
+        setCloudDetail('Saved on this device. The cloud could not be reached.');
       }
     }, 350);
   };
@@ -341,17 +392,30 @@ export function App() {
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = '';
+    setImportStatus('Checking file…');
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
         const parsed = JSON.parse(String(ev.target?.result || '{}'));
-        if (Array.isArray(parsed.rooms)) {
-          saveRooms(parsed.rooms);
+        const problem = importProblem(parsed, rooms);
+        if (problem) {
+          setImportStatus(problem);
+          return;
         }
+        const incoming = (parsed.rooms || parsed) as RoomRecord[];
+        if (!window.confirm('Replace all room records with this backup? Export a copy of the current data first.')) {
+          setImportStatus('Import cancelled. Nothing changed.');
+          return;
+        }
+        exportDatasetJson();
+        saveRooms(incoming);
+        setImportStatus('Import complete. A copy of the prior data was downloaded.');
       } catch {
-        // ignore invalid json
+        setImportStatus('Could not read this JSON file. Nothing changed.');
       }
     };
+    reader.onerror = () => setImportStatus('Could not read this file. Nothing changed.');
     reader.readAsText(file);
   };
 
@@ -391,7 +455,7 @@ export function App() {
 
   const exportDatasetJson = () => {
     const blob = new Blob(
-      [JSON.stringify({ exportedAt: new Date().toISOString(), rooms, hoursState, manifest: stats.manifest }, null, 2)],
+      [JSON.stringify({ version: 4, exportedAt: new Date().toISOString(), rooms, hoursState, manifest: stats.manifest }, null, 2)],
       {
         type: 'application/json',
       }
@@ -436,11 +500,11 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#141415] text-[#ededed] flex flex-col">
+    <div className="min-h-screen bg-[#141415] text-[#ededed] flex flex-col overflow-x-clip">
       {/* Top Editorial Directory Bar */}
       <header className="sticky top-0 z-30 bg-[#0f0f10]/95 backdrop-blur border-b hairline-border px-4 sm:px-6 py-3">
-        <div className="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-7 h-7 rounded-[6px] bg-[#232325] border hairline-border flex items-center justify-center font-mono text-[13px] font-semibold text-[#f59e0b]">
               VV
             </div>
@@ -465,22 +529,37 @@ export function App() {
                     : 'text-[#85858b]'
                 }`}
               />
-              {cloudStatus === 'saving' && <span className="text-[#f59e0b]">Saving to Cloud...</span>}
+              {cloudStatus === 'saving' && <span className="text-[#f59e0b]">Saving…</span>}
               {cloudStatus === 'saved' && (
                 <span className="text-[#4cc38a]">
-                  Cloud Auto-Saved {lastCloudSavedAt ? new Date(lastCloudSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''}
+                  Cloud saved {lastCloudSavedAt ? new Date(lastCloudSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                 </span>
               )}
-              {cloudStatus === 'loading' && <span className="text-[#a1a1a6]">Syncing Cloud...</span>}
-              {cloudStatus === 'local_only' && <span className="text-[#a1a1a6]">Device Auto-Saved</span>}
+              {cloudStatus === 'loading' && <span className="text-[#a1a1a6]">Syncing…</span>}
+              {cloudStatus === 'local_only' && <span className="text-[#fbbf24]">On this device</span>}
+              {cloudStatus === 'cloud_error' && (
+                <button type="button" onClick={() => pushToCloud(rooms, hoursState)} className="text-[#ff8b8e] underline min-h-11 md:min-h-0">
+                  Cloud save failed. Retry
+                </button>
+              )}
             </div>
           </div>
+          <button
+            type="button"
+            className="md:hidden min-h-11 px-3 rounded-[8px] bg-[#232325] border hairline-border text-[13px]"
+            aria-expanded={menuOpen}
+            aria-controls="suite-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
 
+          <div id="suite-menu" className={`${menuOpen ? 'flex' : 'hidden'} md:flex w-full md:w-auto flex-col md:flex-row md:items-center gap-2 min-w-0`}>
           {/* Primary Navigation Suite Tabs */}
-          <nav className="flex flex-wrap items-center gap-1 bg-[#19191b] p-1 rounded-[10px] border hairline-border">
+          <nav className="flex flex-wrap items-center gap-1 bg-[#19191b] p-1 rounded-[10px] border hairline-border" aria-label="Sections">
             <button
-              onClick={() => setActiveTab('directory_suite')}
-              className={`px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+              onClick={() => { setActiveTab('directory_suite'); setMenuOpen(false); }}
+              className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'directory_suite'
                   ? 'bg-[#232325] text-[#ededed] surface-inset'
                   : 'text-[#a1a1a6] hover:text-[#ededed]'
@@ -490,8 +569,8 @@ export function App() {
               <span>1. Building Matrix</span>
             </button>
             <button
-              onClick={() => setActiveTab('field_calculator')}
-              className={`px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+              onClick={() => { setActiveTab('field_calculator'); setMenuOpen(false); }}
+              className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'field_calculator'
                   ? 'bg-[#232325] text-[#ededed] surface-inset'
                   : 'text-[#a1a1a6] hover:text-[#ededed]'
@@ -501,8 +580,8 @@ export function App() {
               <span>2. Room Spec Tabs (C, D, E, F)</span>
             </button>
             <button
-              onClick={() => setActiveTab('starrez_deduplicator')}
-              className={`px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+              onClick={() => { setActiveTab('starrez_deduplicator'); setMenuOpen(false); }}
+              className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'starrez_deduplicator'
                   ? 'bg-[#232325] text-[#ededed] surface-inset'
                   : 'text-[#a1a1a6] hover:text-[#ededed]'
@@ -512,8 +591,8 @@ export function App() {
               <span>3. StarRez Files ({stats.uniqueFilesNeeded})</span>
             </button>
             <button
-              onClick={() => setActiveTab('furniture_formulas')}
-              className={`px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+              onClick={() => { setActiveTab('furniture_formulas'); setMenuOpen(false); }}
+              className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'furniture_formulas'
                   ? 'bg-[#232325] text-[#ededed] surface-inset'
                   : 'text-[#a1a1a6] hover:text-[#ededed]'
@@ -525,27 +604,28 @@ export function App() {
           </nav>
 
           {/* Export / Import & OneDrive Quick Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <a
               href="https://scad1-my.sharepoint.com/personal/acoust_scad_edu/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Facoust%5Fscad%5Fedu%2FDocuments%2FSCADhome%2FInventory%2FResidence%20Hall%20Floor%20Plans&ga=1"
               target="_blank"
               rel="noreferrer"
-              className="h-8 px-2.5 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
+              className="min-h-11 md:min-h-0 md:h-8 px-2.5 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
             >
               <FolderSync className="w-3.5 h-3.5 text-[#a1a1a6]" />
-              <span className="hidden sm:inline">OneDrive</span>
+              <span>OneDrive folder</span>
               <ExternalLink className="w-3 h-3 text-[#85858b]" />
             </a>
             <input
               ref={fileInputRef}
               type="file"
-              accept=".json"
+              accept=".json,application/json"
+              aria-label="Import a room backup JSON file"
               onChange={handleImportJson}
               className="hidden"
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="h-8 px-2.5 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
+              className="min-h-11 md:min-h-0 md:h-8 px-2.5 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
               title="Import JSON backup"
             >
               <Upload className="w-3.5 h-3.5 text-[#a1a1a6]" />
@@ -553,35 +633,42 @@ export function App() {
             </button>
             <button
               onClick={exportStarRezCsv}
-              className="h-8 px-2.5 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
+              className="min-h-11 md:min-h-0 md:h-8 px-2.5 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-[#a1a1a6]" />
               <span>CSV</span>
             </button>
             <button
               onClick={exportDatasetJson}
-              className="h-8 px-2.5 rounded-[8px] bg-[#ededed] hover:bg-white text-[#141415] text-[12px] font-medium flex items-center gap-1.5 transition-colors"
+              className="min-h-11 md:min-h-0 md:h-8 px-2.5 rounded-[8px] bg-[#ededed] hover:bg-white text-[#141415] text-[12px] font-medium flex items-center gap-1.5 transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               <span>JSON</span>
             </button>
           </div>
+          </div>
+          {(cloudDetail || importStatus) && (
+            <p className={`basis-full text-[13px] ${cloudStatus === 'cloud_error' && !importStatus ? 'text-[#ff8b8e]' : 'text-[#fbbf24]'}`} role="status">
+              {[importStatus, cloudDetail].filter(Boolean).join(' ')}
+            </p>
+          )}
         </div>
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 min-w-0">
         {/* ROOM TABS BAR FOR SELECTED UNIT (Always visible at top so KJ can jump straight to Room C, D, E, F) */}
         <section className="p-4 rounded-[12px] bg-[#19191b] border hairline-border flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[12px] font-mono text-[#85858b]">ACTIVE UNIT:</span>
+            <label htmlFor="active-unit" className="text-[12px] font-mono text-[#85858b]">Active unit</label>
             <select
+              id="active-unit"
               value={selectedRoom.id}
               onChange={(e) => {
                 setSelectedRoomId(e.target.value);
                 setActiveSubRoomCode('ALL');
               }}
-              className="h-8 px-2.5 rounded-[8px] bg-[#141415] border border-[#f59e0b]/50 font-mono text-[13px] font-semibold text-[#f59e0b]"
+              className="min-h-11 md:h-8 px-2.5 rounded-[8px] bg-[#141415] border border-[#f59e0b]/50 font-mono text-[16px] md:text-[13px] font-semibold text-[#f59e0b]"
             >
               {rooms
                 .filter((r) => r.building === activeBuilding)
@@ -817,11 +904,14 @@ export function App() {
                   <div className="relative">
                     <Search className="w-3.5 h-3.5 text-[#85858b] absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="room-search"
                       type="search"
-                      placeholder="Search room (e.g. 1101)..."
+                      aria-label="Find a room number"
+                      placeholder="Search room (e.g. 1101)"
+                      maxLength={8}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="h-8 pl-8 pr-3 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed] placeholder-[#85858b] focus:outline-none focus:border-[#f59e0b]"
+                      className="h-11 md:h-8 w-full min-w-0 max-w-[220px] pl-8 pr-3 rounded-[8px] bg-[#141415] border hairline-border text-[16px] md:text-[12px] text-[#ededed] placeholder-[#85858b] focus:outline-none focus:border-[#f59e0b]"
                     />
                   </div>
                   <select
@@ -1214,10 +1304,14 @@ export function App() {
                 {/* Global Unit Specs: Ceiling Height, Wall Thickness, Polycam Longest Wall */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-[10px] bg-[#141415] border hairline-border">
                   <div>
-                    <label className="text-[12px] text-[#85858b] block mb-1">Ceiling Height (Ft / In)</label>
+                    <label htmlFor="ceiling-ft" className="text-[12px] text-[#85858b] block mb-1">Ceiling height, 7–12 ft</label>
                     <div className="flex items-center gap-2">
                       <input
+                        id="ceiling-ft"
                         type="number"
+                        min={7}
+                        max={12}
+                        aria-invalid={Boolean(outOfRange(selectedRoom.ceilingHeightFt, 7, 12, 'Ceiling feet'))}
                         value={selectedRoom.ceilingHeightFt}
                         onChange={(e) =>
                           updateRoom(selectedRoom.id, (r) => ({ ...r, ceilingHeightFt: Number(e.target.value) }))
@@ -1226,7 +1320,12 @@ export function App() {
                       />
                       <span className="text-[12px] font-mono text-[#85858b]">ft</span>
                       <input
+                        id="ceiling-in"
+                        aria-label="Ceiling inches"
                         type="number"
+                        min={0}
+                        max={11}
+                        aria-invalid={Boolean(outOfRange(selectedRoom.ceilingHeightIn, 0, 11, 'Ceiling inches'))}
                         value={selectedRoom.ceilingHeightIn}
                         onChange={(e) =>
                           updateRoom(selectedRoom.id, (r) => ({ ...r, ceilingHeightIn: Number(e.target.value) }))
@@ -1238,14 +1337,23 @@ export function App() {
                     <div className="mt-1 text-[11px] font-mono text-[#85858b]">
                       = {feetToMeters(toDecimalFeet(selectedRoom.ceilingHeightFt, selectedRoom.ceilingHeightIn))} m in Blender
                     </div>
+                    {(outOfRange(selectedRoom.ceilingHeightFt, 7, 12, 'Ceiling feet') || outOfRange(selectedRoom.ceilingHeightIn, 0, 11, 'Ceiling inches')) && (
+                      <p className="mt-1 text-[12px] text-[#ff8b8e]" role="alert">
+                        {outOfRange(selectedRoom.ceilingHeightFt, 7, 12, 'Ceiling feet') || outOfRange(selectedRoom.ceilingHeightIn, 0, 11, 'Ceiling inches')}
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label className="text-[12px] text-[#85858b] block mb-1">Interior Wall Thickness (In)</label>
+                    <label htmlFor="wall-in" className="text-[12px] text-[#85858b] block mb-1">Interior wall thickness, 3–12 in</label>
                     <div className="flex items-center gap-2">
                       <input
+                        id="wall-in"
                         type="number"
+                        min={3}
+                        max={12}
                         step="0.5"
+                        aria-invalid={Boolean(outOfRange(selectedRoom.wallThicknessIn, 3, 12, 'Wall thickness'))}
                         value={selectedRoom.wallThicknessIn}
                         onChange={(e) =>
                           updateRoom(selectedRoom.id, (r) => ({ ...r, wallThicknessIn: Number(e.target.value) }))
@@ -1257,14 +1365,21 @@ export function App() {
                     <div className="mt-1 text-[11px] font-mono text-[#85858b]">
                       = {inchesToMeters(selectedRoom.wallThicknessIn)} m solidify
                     </div>
+                    {outOfRange(selectedRoom.wallThicknessIn, 3, 12, 'Wall thickness') && (
+                      <p className="mt-1 text-[12px] text-[#ff8b8e]" role="alert">{outOfRange(selectedRoom.wallThicknessIn, 3, 12, 'Wall thickness')}</p>
+                    )}
                   </div>
 
                   <div>
-                    <label className="text-[12px] text-[#f59e0b] block mb-1">Polycam Longest Wall Readout (Ft)</label>
+                    <label htmlFor="polycam-ft" className="text-[12px] text-[#f59e0b] block mb-1">Polycam longest wall, 1–80 ft</label>
                     <div className="flex items-center gap-2">
                       <input
+                        id="polycam-ft"
                         type="number"
+                        min={1}
+                        max={80}
                         step="0.1"
+                        aria-invalid={Boolean(outOfRange(selectedRoom.polycamLongWallFt, 1, 80, 'Polycam wall'))}
                         value={selectedRoom.polycamLongWallFt}
                         onChange={(e) =>
                           updateRoom(selectedRoom.id, (r) => ({ ...r, polycamLongWallFt: Number(e.target.value) }))
@@ -1274,8 +1389,11 @@ export function App() {
                       <span className="text-[12px] font-mono text-[#85858b]">ft</span>
                     </div>
                     <div className="mt-1 text-[11px] font-mono text-[#a1a1a6]">
-                      Compared against Tape ({selectedLivingDecimalFt} ft)
+                      Compared against tape ({selectedLivingDecimalFt} ft)
                     </div>
+                    {outOfRange(selectedRoom.polycamLongWallFt, 1, 80, 'Polycam wall') && (
+                      <p className="mt-1 text-[12px] text-[#ff8b8e]" role="alert">{outOfRange(selectedRoom.polycamLongWallFt, 1, 80, 'Polycam wall')}</p>
+                    )}
                   </div>
                 </div>
 
@@ -1295,13 +1413,16 @@ export function App() {
                           <div className="flex items-center gap-2.5">
                             <input
                               type="text"
+                              aria-label="Space code"
+                              maxLength={12}
                               value={sub.code}
                               onChange={(e) => updateSubRoom(sub.id, { code: e.target.value.toUpperCase() })}
                               className="w-16 h-7 px-2 rounded bg-[#232325] font-mono text-[12px] font-semibold text-[#f59e0b] text-center focus:outline-none"
-                              title="Tab Code (e.g. C, D, E, F, COMMON)"
                             />
                             <input
                               type="text"
+                              aria-label="Space name"
+                              maxLength={40}
                               value={sub.label}
                               onChange={(e) => updateSubRoom(sub.id, { label: e.target.value })}
                               className="bg-transparent font-medium text-[15px] text-[#ededed] focus:outline-none border-b border-transparent focus:border-[#f59e0b]"
@@ -1333,48 +1454,77 @@ export function App() {
                         {/* Primary Dimensions: Length (Ft/In) and Width (Ft/In) */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                           <div>
-                            <label className="text-[11px] text-[#85858b] block mb-1">Length (Feet & Inches)</label>
+                            <label htmlFor={`len-ft-${sub.id}`} className="text-[11px] text-[#85858b] block mb-1">Length, 1–40 ft</label>
                             <div className="flex items-center gap-1.5">
                               <input
+                                id={`len-ft-${sub.id}`}
                                 type="number"
+                                min={1}
+                                max={40}
+                                aria-invalid={Boolean(outOfRange(sub.lengthFt, 1, 40, 'Length'))}
                                 value={sub.lengthFt}
                                 onChange={(e) => updateSubRoom(sub.id, { lengthFt: Number(e.target.value) })}
                                 className="w-full h-9 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[14px] text-[#ededed]"
                               />
                               <span className="text-[11px] font-mono text-[#85858b]">ft</span>
                               <input
+                                id={`len-in-${sub.id}`}
+                                aria-label="Length inches"
                                 type="number"
+                                min={0}
+                                max={11}
+                                aria-invalid={Boolean(outOfRange(sub.lengthIn, 0, 11, 'Length inches'))}
                                 value={sub.lengthIn}
                                 onChange={(e) => updateSubRoom(sub.id, { lengthIn: Number(e.target.value) })}
                                 className="w-full h-9 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[14px] text-[#ededed]"
                               />
                               <span className="text-[11px] font-mono text-[#85858b]">in</span>
                             </div>
+                            {(outOfRange(sub.lengthFt, 1, 40, 'Length') || outOfRange(sub.lengthIn, 0, 11, 'Length inches')) && (
+                              <p className="mt-1 text-[12px] text-[#ff8b8e]" role="alert">
+                                {outOfRange(sub.lengthFt, 1, 40, 'Length') || outOfRange(sub.lengthIn, 0, 11, 'Length inches')}
+                              </p>
+                            )}
                           </div>
 
                           <div>
-                            <label className="text-[11px] text-[#85858b] block mb-1">Width (Feet & Inches)</label>
+                            <label htmlFor={`wid-ft-${sub.id}`} className="text-[11px] text-[#85858b] block mb-1">Width, 1–40 ft</label>
                             <div className="flex items-center gap-1.5">
                               <input
+                                id={`wid-ft-${sub.id}`}
                                 type="number"
+                                min={1}
+                                max={40}
+                                aria-invalid={Boolean(outOfRange(sub.widthFt, 1, 40, 'Width'))}
                                 value={sub.widthFt}
                                 onChange={(e) => updateSubRoom(sub.id, { widthFt: Number(e.target.value) })}
                                 className="w-full h-9 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[14px] text-[#ededed]"
                               />
                               <span className="text-[11px] font-mono text-[#85858b]">ft</span>
                               <input
+                                id={`wid-in-${sub.id}`}
+                                aria-label="Width inches"
                                 type="number"
+                                min={0}
+                                max={11}
+                                aria-invalid={Boolean(outOfRange(sub.widthIn, 0, 11, 'Width inches'))}
                                 value={sub.widthIn}
                                 onChange={(e) => updateSubRoom(sub.id, { widthIn: Number(e.target.value) })}
                                 className="w-full h-9 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[14px] text-[#ededed]"
                               />
                               <span className="text-[11px] font-mono text-[#85858b]">in</span>
                             </div>
+                            {(outOfRange(sub.widthFt, 1, 40, 'Width') || outOfRange(sub.widthIn, 0, 11, 'Width inches')) && (
+                              <p className="mt-1 text-[12px] text-[#ff8b8e]" role="alert">
+                                {outOfRange(sub.widthFt, 1, 40, 'Width') || outOfRange(sub.widthIn, 0, 11, 'Width inches')}
+                              </p>
+                            )}
                           </div>
 
                           <div>
-                            <label className="text-[11px] text-[#85858b] block mb-1">Closet Wall Orientation</label>
+                            <label htmlFor={`closet-${sub.id}`} className="text-[11px] text-[#85858b] block mb-1">Closet wall</label>
                             <select
+                              id={`closet-${sub.id}`}
                               value={sub.closetWall || 'right'}
                               onChange={(e) => updateSubRoom(sub.id, { closetWall: e.target.value as ClosetWall })}
                               className="w-full h-9 px-2 rounded bg-[#19191b] border hairline-border text-[12px] text-[#ededed]"
@@ -1387,8 +1537,9 @@ export function App() {
                           </div>
 
                           <div>
-                            <label className="text-[11px] text-[#85858b] block mb-1">Window Size Variant</label>
+                            <label htmlFor={`window-${sub.id}`} className="text-[11px] text-[#85858b] block mb-1">Window size</label>
                             <select
+                              id={`window-${sub.id}`}
                               value={sub.windowVariant || 'single_std'}
                               onChange={(e) =>
                                 updateSubRoom(sub.id, { windowVariant: e.target.value as WindowVariant })
@@ -1479,11 +1630,14 @@ export function App() {
 
                         {/* Specific Note for This Sub-Room (e.g. Room C specifics) */}
                         <div>
+                          <label htmlFor={`notes-${sub.id}`} className="text-[11px] text-[#85858b] block mb-1">Notes for {sub.label}, up to 240 characters</label>
                           <input
+                            id={`notes-${sub.id}`}
                             type="text"
+                            maxLength={240}
                             value={sub.roomNotes || ''}
                             onChange={(e) => updateSubRoom(sub.id, { roomNotes: e.target.value })}
-                            placeholder={`Notes for ${sub.label} (e.g., bed against left wall, desk under window, closet depth 24")...`}
+                            placeholder="Bed against the left wall, closet depth 24 in"
                             className="w-full h-8 px-2.5 rounded bg-[#19191b] border hairline-border text-[12px] text-[#ededed] placeholder-[#85858b] focus:outline-none focus:border-[#f59e0b]"
                           />
                         </div>
@@ -1565,36 +1719,53 @@ export function App() {
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-[11px]">
                     <div>
-                      <label className="text-[#85858b] block mb-1">Fri Meeting</label>
+                      <label htmlFor="fri-hours" className="text-[#85858b] block mb-1">Friday meeting, 0–12 h</label>
                       <input
+                        id="fri-hours"
                         type="number"
+                        min={0}
+                        max={12}
                         step="0.25"
+                        aria-invalid={Boolean(outOfRange(hoursState.friMeetingHours, 0, 12, 'Friday'))}
                         value={hoursState.friMeetingHours}
                         onChange={(e) => updateHours({ friMeetingHours: Number(e.target.value) })}
                         className="w-full h-8 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[#ededed]"
                       />
                     </div>
                     <div>
-                      <label className="text-[#85858b] block mb-1">Sat 10am Zoom</label>
+                      <label htmlFor="sat-zoom" className="text-[#85858b] block mb-1">Saturday Zoom, 0–12 h</label>
                       <input
+                        id="sat-zoom"
                         type="number"
+                        min={0}
+                        max={12}
                         step="0.1"
+                        aria-invalid={Boolean(outOfRange(hoursState.satMeetingHours, 0, 12, 'Saturday Zoom'))}
                         value={hoursState.satMeetingHours}
                         onChange={(e) => updateHours({ satMeetingHours: Number(e.target.value) })}
                         className="w-full h-8 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[#ededed]"
                       />
                     </div>
                     <div>
-                      <label className="text-[#85858b] block mb-1">Sat Field Walk</label>
+                      <label htmlFor="sat-walk" className="text-[#85858b] block mb-1">Saturday walk, 0–16 h</label>
                       <input
+                        id="sat-walk"
                         type="number"
+                        min={0}
+                        max={16}
                         step="0.5"
+                        aria-invalid={Boolean(outOfRange(hoursState.satFieldHours, 0, 16, 'Saturday walk'))}
                         value={hoursState.satFieldHours}
                         onChange={(e) => updateHours({ satFieldHours: Number(e.target.value) })}
                         className="w-full h-8 px-2 rounded bg-[#19191b] border hairline-border font-mono text-[#ededed]"
                       />
                     </div>
                   </div>
+                  {(outOfRange(hoursState.friMeetingHours, 0, 12, 'Friday') || outOfRange(hoursState.satMeetingHours, 0, 12, 'Saturday Zoom') || outOfRange(hoursState.satFieldHours, 0, 16, 'Saturday walk')) && (
+                    <p className="text-[12px] text-[#ff8b8e]" role="alert">
+                      {outOfRange(hoursState.friMeetingHours, 0, 12, 'Friday') || outOfRange(hoursState.satMeetingHours, 0, 12, 'Saturday Zoom') || outOfRange(hoursState.satFieldHours, 0, 16, 'Saturday walk')}
+                    </p>
+                  )}
                 </div>
               </div>
 

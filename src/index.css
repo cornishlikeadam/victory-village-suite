@@ -14,6 +14,15 @@
   }
   main img, main svg { max-width: 100%; }
   main section, main section > div { min-width: 0; }
+  :focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+  @media (max-width: 767px) {
+    main button, main select, main input, main a, header button, header a { min-height: 44px; }
+  }
+  button:not(:disabled):active { transform: translateY(1px); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }

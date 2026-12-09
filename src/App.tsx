@@ -47,6 +47,8 @@ import {
 } from './utils/spatialCalculators';
 import { OverheadBlueprintPreview } from './components/OverheadBlueprintPreview';
 import { SuiteFurnitureManifestCard } from './components/SuiteFurnitureManifestCard';
+import { FurnitureFitCard } from './components/FurnitureFitCard';
+import { matchRooms } from './utils/roomLookup';
 import { OneDriveFlashUploadCard } from './components/OneDriveFlashUploadCard';
 
 const BUILDING_IDS = new Set(['sand', 'sail', 'surf']);
@@ -103,9 +105,9 @@ const STATUS_META: Record<
   measured: {
     label: 'Measured and photographed',
     shortLabel: 'Measured',
-    dotColor: 'bg-[#f59e0b]',
-    pillBg: 'bg-[#f59e0b]/15 text-[#fbbf24]',
-    border: 'border-[#f59e0b]/45',
+    dotColor: 'bg-[#f7931a]',
+    pillBg: 'bg-[#f7931a]/15 text-[#e9b44c]',
+    border: 'border-[#f7931a]/45',
   },
   cloned_archetype: {
     label: 'Copy of a room with the same layout',
@@ -143,6 +145,14 @@ export function App() {
   const [floorFilter, setFloorFilter] = useState<number | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<RoomStatus | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [recentLookups, setRecentLookups] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('vv_recent_room_lookups');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [copiedFilename, setCopiedFilename] = useState<string | null>(null);
   const [importStatus, setImportStatus] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -312,6 +322,33 @@ export function App() {
       return true;
     });
   }, [rooms, activeBuilding, floorFilter, statusFilter, searchQuery]);
+
+
+  function rememberLookup(query: string) {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setRecentLookups((prev) => {
+      const next = [trimmed, ...prev.filter((q) => q.toLowerCase() !== trimmed.toLowerCase())].slice(0, 5);
+      try { localStorage.setItem('vv_recent_room_lookups', JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  }
+
+  function applyRoomLookup(query: string) {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    const matches = matchRooms(rooms, trimmed);
+    rememberLookup(trimmed);
+    const target = matches[0];
+    if (!target) return;
+    setActiveBuilding(target.building);
+    setSelectedRoomId(target.id);
+    setActiveSubRoomCode('ALL');
+    setFloorFilter('all');
+    setStatusFilter('all');
+    setSearchQuery('');
+    setActiveTab('directory_suite');
+  }
 
   const updateRoom = (roomId: string, updater: (prev: RoomRecord) => RoomRecord) => {
     const next = rooms.map((r) => (r.id === roomId ? { ...updater(r), updatedAt: new Date().toISOString() } : r));
@@ -514,7 +551,7 @@ export function App() {
       <header className="sticky top-0 z-30 bg-[#0f0f10]/95 backdrop-blur border-b hairline-border px-4 sm:px-6 py-3">
         <div className="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-3 min-w-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-7 h-7 rounded-[6px] bg-[#232325] border hairline-border flex items-center justify-center font-mono text-[13px] font-semibold text-[#f59e0b]">
+            <div className="w-7 h-7 rounded-[6px] bg-[#232325] border hairline-border flex items-center justify-center font-mono text-[13px] font-semibold text-[#f7931a]">
               VV
             </div>
             <div className="flex items-center gap-2 text-[13px] sm:text-[14px]">
@@ -522,7 +559,7 @@ export function App() {
               <span className="text-[#85858b] hidden sm:inline">/</span>
               <span className="font-medium text-[#ededed]">Victory Village</span>
               <span className="text-[#85858b]">/</span>
-              <span className="font-mono text-[12px] px-2 py-0.5 rounded bg-[#232325] text-[#f59e0b]">
+              <span className="font-mono text-[12px] px-2 py-0.5 rounded bg-[#232325] text-[#f7931a]">
                 {activeBuilding.toUpperCase()}
               </span>
             </div>
@@ -534,18 +571,18 @@ export function App() {
                   cloudStatus === 'saved'
                     ? 'text-[#4cc38a]'
                     : cloudStatus === 'saving'
-                    ? 'text-[#f59e0b]'
+                    ? 'text-[#f7931a]'
                     : 'text-[#85858b]'
                 }`}
               />
-              {cloudStatus === 'saving' && <span className="text-[#f59e0b]">Saving…</span>}
+              {cloudStatus === 'saving' && <span className="text-[#f7931a]">Saving…</span>}
               {cloudStatus === 'saved' && (
                 <span className="text-[#4cc38a]">
                   Cloud saved {lastCloudSavedAt ? new Date(lastCloudSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                 </span>
               )}
               {cloudStatus === 'loading' && <span className="text-[#a1a1a6]">Syncing…</span>}
-              {cloudStatus === 'local_only' && <span className="text-[#fbbf24]">On this device</span>}
+              {cloudStatus === 'local_only' && <span className="text-[#e9b44c]">On this device</span>}
               {cloudStatus === 'cloud_error' && (
                 <button type="button" onClick={() => pushToCloud(rooms, hoursState)} className="text-[#ff8b8e] underline min-h-11 md:min-h-0">
                   Cloud save failed. Retry
@@ -586,7 +623,7 @@ export function App() {
                   : 'text-[#a1a1a6] hover:text-[#ededed]'
               }`}
             >
-              <Calculator className="w-3.5 h-3.5 text-[#f59e0b]" />
+              <Calculator className="w-3.5 h-3.5 text-[#f7931a]" />
               <span>Measurements</span>
             </button>
             <button
@@ -658,7 +695,7 @@ export function App() {
           </div>
           </div>
           {(cloudDetail || importStatus) && (
-            <p className={`basis-full text-[13px] ${cloudStatus === 'cloud_error' && !importStatus ? 'text-[#ff8b8e]' : 'text-[#fbbf24]'}`} role="status">
+            <p className={`basis-full text-[13px] ${cloudStatus === 'cloud_error' && !importStatus ? 'text-[#ff8b8e]' : 'text-[#e9b44c]'}`} role="status">
               {[importStatus, cloudDetail].filter(Boolean).join(' ')}
             </p>
           )}
@@ -670,28 +707,16 @@ export function App() {
         {/* Opening: what this site is, and how far each building has come */}
         <section
           aria-labelledby="hero-title"
-          className="relative overflow-hidden rounded-[16px] border border-[#f59e0b]/25 bg-[#0f0f10] p-5 sm:p-8"
+          className="rounded-[16px] border hairline-border bg-[#0f0f10] p-4"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-60"
-            style={{
-              backgroundImage:
-                'linear-gradient(rgba(245,158,11,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,0.07) 1px, transparent 1px)',
-              backgroundSize: '28px 28px',
-              maskImage: 'linear-gradient(115deg, black 0%, transparent 70%)',
-              WebkitMaskImage: 'linear-gradient(115deg, black 0%, transparent 70%)',
-            }}
-          />
-          <div className="relative space-y-6">
-            <div className="space-y-3 max-w-[52rem]">
-              <p className="text-[12px] font-mono uppercase tracking-[0.14em] text-[#f59e0b]">SCADhome · Victory Village</p>
-              <h1 id="hero-title" className="font-serif text-[30px] sm:text-[44px] leading-[1.08] tracking-[-0.02em] text-[#ededed]">
-                Every room at Victory Village, measured and built in 3D.
+          <div className="space-y-4">
+            <div className="space-y-1.5 max-w-[52rem]">
+              <p className="text-[12px] text-[#85858b]">SCADhome · Victory Village</p>
+              <h1 id="hero-title" className="font-serif text-[24px] sm:text-[28px] leading-tight tracking-[-0.01em] text-[#ededed]">
+                Victory Village rooms
               </h1>
-              <p className="text-[15px] sm:text-[16px] leading-[25px] text-[#a1a1a6]">
-                Pick a building, then tap a room to see its sizes, its furniture and its 3D views. The StarRez tab
-                lists the picture files each room needs.
+              <p className="text-[13px] leading-[20px] text-[#a1a1a6]">
+                Sand · Sail · Surf · measured + 3D. Find a room or pick a building.
               </p>
             </div>
 
@@ -703,7 +728,7 @@ export function App() {
                 const count = (st: RoomStatus) => inB.filter((r) => r.status === st).length;
                 const parts: Array<[RoomStatus, string]> = [
                   ['rendered_uploaded', '#4cc38a'],
-                  ['measured', '#f59e0b'],
+                  ['measured', '#f7931a'],
                   ['cloned_archetype', '#cfc9be'],
                   ['occupied_skip', '#e5484d'],
                   ['unvisited', '#2e2e32'],
@@ -723,8 +748,8 @@ export function App() {
                     }}
                     className={`group text-left rounded-[12px] border p-4 transition-all duration-150 hover:-translate-y-0.5 ${
                       isSelected
-                        ? 'bg-[#19191b] border-[#f59e0b] shadow-[0_0_0_1px_rgba(245,158,11,0.35)]'
-                        : 'bg-[#141415] border-[#ededed]/10 hover:border-[#f59e0b]/50'
+                        ? 'bg-[#19191b] border-[#f7931a] shadow-[0_0_0_1px_rgba(247,147,26,0.35)]'
+                        : 'bg-[#141415] border-[#ededed]/10 hover:border-[#f7931a]/50'
                     }`}
                   >
                     <div className="flex items-baseline justify-between gap-2">
@@ -732,7 +757,7 @@ export function App() {
                       <span className="font-mono text-[12px] text-[#85858b] tabular-nums">{inB.length} rooms</span>
                     </div>
                     <div className="mt-2 flex items-baseline gap-2">
-                      <span className={`font-mono text-[34px] leading-none font-semibold tabular-nums ${isSelected ? 'text-[#f59e0b]' : 'text-[#ededed]'}`}>
+                      <span className={`font-mono text-[34px] leading-none font-semibold tabular-nums ${isSelected ? 'text-[#f7931a]' : 'text-[#ededed]'}`}>
                         {pct}%
                       </span>
                       <span className="text-[12px] text-[#a1a1a6]">{done} of {inB.length} done</span>
@@ -779,30 +804,30 @@ export function App() {
             </div>
             <p className="text-[15px] leading-[24px] text-[#a1a1a6] max-w-[46rem]">{currentBuildingMeta.summary}</p>
 
-            <div className="p-4 rounded-[12px] bg-[#19191b] border hairline-border space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[13px] font-semibold text-[#ededed] flex items-center gap-1.5">
-                  <Info className="w-3.5 h-3.5 text-[#f59e0b]" />
+            <details className="p-4 rounded-[12px] bg-[#19191b] border hairline-border space-y-2">
+              <summary className="text-[13px] font-semibold text-[#ededed] cursor-pointer list-none">
+                <span className="inline-flex items-center gap-1.5">
+                  <Info className="w-3.5 h-3.5 text-[#f7931a]" aria-hidden="true" />
                   How bedrooms get their letters
-                </h3>
-                <span className="text-[11px] font-mono text-[#85858b]">From the Zoom Docs roster: Sand 114 · Surf 115 · Sail 66</span>
-              </div>
+                </span>
+                <span className="block text-[11px] text-[#85858b] font-normal mt-0.5 pl-[22px]">From the Zoom Docs roster: Sand 114 · Surf 115 · Sail 66</span>
+              </summary>
               <p className="text-[13px] leading-[21px] text-[#ededed]">
                 <strong>Sand</strong> (114 apartments, 337 beds): a 1-bedroom uses{' '}
-                <code className="font-mono text-[#f59e0b]">-1</code>. A 2-bedroom uses{' '}
-                <code className="font-mono text-[#f59e0b]">A-1, B-1</code>. A 4-bedroom uses{' '}
-                <code className="font-mono text-[#f59e0b]">C-1, D-1, E-1, F-1</code>.{' '}
+                <code className="font-mono text-[#f7931a]">-1</code>. A 2-bedroom uses{' '}
+                <code className="font-mono text-[#f7931a]">A-1, B-1</code>. A 4-bedroom uses{' '}
+                <code className="font-mono text-[#f7931a]">C-1, D-1, E-1, F-1</code>.{' '}
                 <strong>Surf</strong> (115 suites, 410 beds) <strong>and Sail</strong> (66 suites, 240 beds): a single uses{' '}
-                <code className="font-mono text-[#f59e0b]">-1</code>, a double uses{' '}
-                <code className="font-mono text-[#f59e0b]">-1, -2</code>, and a 2-bedroom double suite has two Twin XL
-                beds in <code className="font-mono text-[#f59e0b]">Room A (A-1/A-2)</code> and two in{' '}
-                <code className="font-mono text-[#f59e0b]">Room B (B-1/B-2)</code>.
+                <code className="font-mono text-[#f7931a]">-1</code>, a double uses{' '}
+                <code className="font-mono text-[#f7931a]">-1, -2</code>, and a 2-bedroom double suite has two Twin XL
+                beds in <code className="font-mono text-[#f7931a]">Room A (A-1/A-2)</code> and two in{' '}
+                <code className="font-mono text-[#f7931a]">Room B (B-1/B-2)</code>.
               </p>
-            </div>
+            </details>
           </div>
 
-          <div className="lg:col-span-5 bg-[#19191b] rounded-[12px] border hairline-border p-5">
-            <h3 className="text-[13px] font-semibold text-[#ededed] pb-2.5 mb-1 border-b hairline-border">Building facts</h3>
+          <details className="lg:col-span-5 bg-[#19191b] rounded-[12px] border hairline-border p-5">
+            <summary className="text-[13px] font-semibold text-[#ededed] pb-2.5 mb-1 border-b hairline-border cursor-pointer list-none">Building facts</summary>
             <dl className="divide-y divide-[#ededed]/[0.07] text-[13px]">
               <div className="py-2 grid grid-cols-12 gap-2">
                 <dt className="col-span-4 text-[#85858b]">Room numbers</dt>
@@ -812,7 +837,7 @@ export function App() {
               </div>
               <div className="py-2 grid grid-cols-12 gap-2">
                 <dt className="col-span-4 text-[#85858b]">Bedroom letters</dt>
-                <dd className="col-span-8 text-[#f59e0b] font-mono text-[12px]">
+                <dd className="col-span-8 text-[#f7931a] font-mono text-[12px]">
                   {currentBuildingMeta.bedroomLettersRule}
                 </dd>
               </div>
@@ -829,7 +854,7 @@ export function App() {
                 <dd className="col-span-8 text-[#ededed]">{currentBuildingMeta.floorStackRule}</dd>
               </div>
             </dl>
-          </div>
+          </details>
         </section>
 
 
@@ -860,7 +885,7 @@ export function App() {
                         onClick={() => setFloorFilter(fl)}
                         className={`px-2.5 py-1 rounded-[6px] text-[12px] font-mono transition-colors ${
                           floorFilter === fl
-                            ? 'bg-[#232325] text-[#f59e0b] border hairline-border'
+                            ? 'bg-[#232325] text-[#f7931a] border hairline-border'
                             : 'text-[#85858b] hover:text-[#ededed]'
                         }`}
                       >
@@ -870,20 +895,41 @@ export function App() {
                   })}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-[#85858b] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <form
+                    className="relative flex-1 min-w-[180px] max-w-[280px]"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      applyRoomLookup(searchQuery);
+                    }}
+                  >
+                    <Search className="w-3.5 h-3.5 text-[#85858b] absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                     <input
                       id="room-search"
                       type="search"
-                      aria-label="Find a room number"
-                      placeholder="Room number, e.g. 1101"
-                      maxLength={8}
+                      aria-label="Find a room"
+                      placeholder="Sand 1211 · Sail 2204 · room 1101"
+                      maxLength={40}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="h-11 md:h-8 w-full min-w-0 max-w-[220px] pl-8 pr-3 rounded-[8px] bg-[#141415] border hairline-border text-[16px] md:text-[12px] text-[#ededed] placeholder-[#85858b] focus:outline-none focus:border-[#f59e0b]"
+                      className="h-11 md:h-8 w-full min-w-0 max-w-[280px] pl-8 pr-3 rounded-[8px] bg-[#141415] border hairline-border text-[16px] md:text-[12px] text-[#ededed] placeholder-[#85858b] focus:outline-none focus:border-[#f7931a]"
                     />
-                  </div>
+                  </form>
+                  {recentLookups.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 w-full" aria-label="Recent lookups">
+                      <span className="text-[10px] text-[#85858b]">Recent</span>
+                      {recentLookups.map((q) => (
+                        <button
+                          key={q}
+                          type="button"
+                          onClick={() => applyRoomLookup(q)}
+                          className="min-h-11 md:min-h-0 px-2 py-1 rounded-[6px] border hairline-border bg-[#141415] text-[11px] text-[#a1a1a6] hover:text-[#ededed]"
+                        >
+                          {q.length > 22 ? `${q.slice(0, 22)}…` : q}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <select
                     aria-label="Filter by status"
                     value={statusFilter}
@@ -916,7 +962,7 @@ export function App() {
                           {floorRooms[floorRooms.length - 1]?.roomNumber})
                         </span>
                         {floorNum === 1 ? (
-                          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#f59e0b]/15 text-[#fbbf24]">
+                          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#f7931a]/15 text-[#e9b44c]">
                             Ground floor: check columns and ADA rooms
                           </span>
                         ) : (
@@ -971,7 +1017,7 @@ export function App() {
                             aria-label={`Room ${room.roomNumber}, ${st.label}`}
                             className={`p-3 rounded-[10px] border text-left transition-all duration-150 hover:-translate-y-0.5 flex flex-col justify-between gap-2 ${
                               isSelected
-                                ? 'bg-[#232325] border-[#f59e0b] ring-1 ring-[#f59e0b]/40'
+                                ? 'bg-[#232325] border-[#f7931a] ring-1 ring-[#f7931a]/40'
                                 : `bg-[#141415] hover:bg-[#232325]/60 ${st.border}`
                             }`}
                           >
@@ -985,14 +1031,14 @@ export function App() {
                             </div>
 
                             <div className="space-y-1">
-                              <div className="text-[11px] font-mono text-[#f59e0b]">
+                              <div className="text-[11px] font-mono text-[#f7931a]">
                                 {shortArchetype}{bedroomTabs.length > 1 ? ` · ${bedroomTabs.join(' ')}` : ''}
                               </div>
                               <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-[#85858b]">
                                 <span className="text-[#a1a1a6]">{furnManifest.totalMovablePieces} pieces</span>
-                                {!room.hasCouch && <span className="text-[#f59e0b]">No couch</span>}
+                                {!room.hasCouch && <span className="text-[#f7931a]">No couch</span>}
                                 {room.isMirroredHorizontally && <span>Mirrored</span>}
-                                {room.isFirstFloorUnique && <span className="text-[#fbbf24]">Floor 1 only</span>}
+                                {room.isFirstFloorUnique && <span className="text-[#e9b44c]">Floor 1 only</span>}
                               </div>
                             </div>
                           </button>
@@ -1010,7 +1056,7 @@ export function App() {
                 <div className="flex items-start justify-between gap-3 border-b hairline-border pb-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[12px] uppercase px-2 py-0.5 rounded bg-[#232325] text-[#f59e0b]">
+                      <span className="font-mono text-[12px] uppercase px-2 py-0.5 rounded bg-[#232325] text-[#f7931a]">
                         {selectedRoom.building}
                       </span>
                       <h2 className="text-[22px] font-medium text-[#ededed] font-mono tabular-nums">
@@ -1024,7 +1070,7 @@ export function App() {
 
                   <button
                     onClick={() => setActiveTab('field_calculator')}
-                    className="px-3 py-1.5 rounded-[8px] bg-[#f59e0b] hover:bg-[#d97706] text-[#141415] font-medium text-[12px] flex items-center gap-1.5 shrink-0 transition-colors"
+                    className="px-3 py-1.5 rounded-[8px] bg-[#f7931a] hover:bg-[#d67d0a] text-[#141415] font-medium text-[12px] flex items-center gap-1.5 shrink-0 transition-colors"
                   >
                     <Calculator className="w-3.5 h-3.5" />
                     <span>Edit measurements</span>
@@ -1049,14 +1095,14 @@ export function App() {
                           }}
                           className={`px-2.5 py-1.5 rounded-[8px] border text-left transition-colors ${
                             isBedroom
-                              ? 'bg-[#232325] border-[#f59e0b]/40 hover:border-[#f59e0b]'
+                              ? 'bg-[#232325] border-[#f7931a]/40 hover:border-[#f7931a]'
                               : 'bg-[#141415] hairline-border hover:bg-[#232325]'
                           }`}
                         >
                           <div className="font-mono text-[12px] font-semibold text-[#ededed]">
                             {isBedroom ? `Room ${sr.code}` : sr.code}
                           </div>
-                          <div className="font-mono text-[11px] text-[#f59e0b] tabular-nums">
+                          <div className="font-mono text-[11px] text-[#f7931a] tabular-nums">
                             {sr.lengthFt}'{sr.lengthIn}" × {sr.widthFt}'{sr.widthIn}" ({m.areaSqFt} ft²)
                           </div>
                         </button>
@@ -1144,7 +1190,7 @@ export function App() {
                     onClick={() => propagateVerticalStack(selectedRoom)}
                     className="w-full py-2.5 px-4 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center justify-center gap-2 transition-colors"
                   >
-                    <Copy className="w-3.5 h-3.5 text-[#f59e0b]" />
+                    <Copy className="w-3.5 h-3.5 text-[#f7931a]" />
                     <span>
                       Clone Layout & Dimensions to Upper Floors in Stack X{selectedRoom.stackSuffix}
                     </span>
@@ -1163,6 +1209,8 @@ export function App() {
 
               <SuiteFurnitureManifestCard room={selectedRoom} compact />
 
+              <FurnitureFitCard room={selectedRoom} compact />
+
               <OneDriveFlashUploadCard room={selectedRoom} />
             </div>
           </section>
@@ -1177,7 +1225,7 @@ export function App() {
               <div className="p-6 rounded-[12px] bg-[#19191b] border hairline-border space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b hairline-border pb-4">
                   <div>
-                    <span className="text-[12px] font-mono text-[#f59e0b]">
+                    <span className="text-[12px] font-mono text-[#f7931a]">
                       EACH SPACE SAVES AS YOU TYPE
                     </span>
                     <h2 className="text-[24px] font-medium text-[#ededed] mt-0.5">
@@ -1192,7 +1240,7 @@ export function App() {
                 setSelectedRoomId(e.target.value);
                 setActiveSubRoomCode('ALL');
               }}
-              className="min-h-11 md:h-8 w-full sm:w-auto max-w-full min-w-0 truncate px-2.5 rounded-[8px] bg-[#141415] border border-[#f59e0b]/50 font-mono text-[16px] md:text-[13px] font-semibold text-[#f59e0b]"
+              className="min-h-11 md:h-8 w-full sm:w-auto max-w-full min-w-0 truncate px-2.5 rounded-[8px] bg-[#141415] border border-[#f7931a]/50 font-mono text-[16px] md:text-[13px] font-semibold text-[#f7931a]"
             >
               {rooms
                 .filter((r) => r.building === activeBuilding)
@@ -1246,7 +1294,7 @@ export function App() {
                         }));
                         setActiveSubRoomCode('ALL');
                       }}
-                      className="px-2.5 py-1 rounded bg-[#f59e0b]/20 border border-[#f59e0b]/50 text-[11px] font-mono text-[#fbbf24]"
+                      className="px-2.5 py-1 rounded bg-[#f7931a]/20 border border-[#f7931a]/50 text-[11px] font-mono text-[#e9b44c]"
                     >
                       4BR (C, D, E, F)
                     </button>
@@ -1274,9 +1322,9 @@ export function App() {
                         onClick={() => setActiveSubRoomCode(sr.code)}
                         className={`px-3 py-1.5 rounded-[7px] text-[12px] font-mono transition-colors ${
                           active
-                            ? 'bg-[#f59e0b] text-[#141415] font-semibold'
+                            ? 'bg-[#f7931a] text-[#141415] font-semibold'
                             : isBed
-                            ? 'bg-[#19191b] text-[#fbbf24] border border-[#f59e0b]/30 hover:bg-[#232325]'
+                            ? 'bg-[#19191b] text-[#e9b44c] border border-[#f7931a]/30 hover:bg-[#232325]'
                             : 'bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
                         }`}
                       >
@@ -1288,7 +1336,7 @@ export function App() {
                     onClick={() => addSubRoomTab()}
                     className="ml-auto px-2.5 py-1.5 rounded-[7px] bg-[#232325] hover:bg-[#2e2e32] text-[12px] font-mono text-[#ededed] flex items-center gap-1"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#f59e0b]" />
+                    <Plus className="w-3.5 h-3.5 text-[#f7931a]" />
                     <span>Add Tab</span>
                   </button>
                 </div>
@@ -1363,7 +1411,7 @@ export function App() {
                   </div>
 
                   <div>
-                    <label htmlFor="polycam-ft" className="text-[12px] text-[#f59e0b] block mb-1">Polycam longest wall, 1–80 ft</label>
+                    <label htmlFor="polycam-ft" className="text-[12px] text-[#f7931a] block mb-1">Polycam longest wall, 1–80 ft</label>
                     <div className="flex items-center gap-2">
                       <input
                         id="polycam-ft"
@@ -1376,7 +1424,7 @@ export function App() {
                         onChange={(e) =>
                           updateRoom(selectedRoom.id, (r) => ({ ...r, polycamLongWallFt: Number(e.target.value) }))
                         }
-                        className="w-full h-9 px-2.5 rounded-[6px] bg-[#19191b] border border-[#f59e0b]/40 font-mono text-[13px] text-[#ededed]"
+                        className="w-full h-9 px-2.5 rounded-[6px] bg-[#19191b] border border-[#f7931a]/40 font-mono text-[13px] text-[#ededed]"
                       />
                       <span className="text-[12px] font-mono text-[#85858b]">ft</span>
                     </div>
@@ -1398,7 +1446,7 @@ export function App() {
                       <div
                         key={sub.id}
                         className={`p-4 rounded-[10px] bg-[#141415] border space-y-4 ${
-                          isBedroom ? 'border-[#f59e0b]/40' : 'hairline-border'
+                          isBedroom ? 'border-[#f7931a]/40' : 'hairline-border'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b hairline-border">
@@ -1409,7 +1457,7 @@ export function App() {
                               maxLength={12}
                               value={sub.code}
                               onChange={(e) => updateSubRoom(sub.id, { code: e.target.value.toUpperCase() })}
-                              className="w-16 h-7 px-2 rounded bg-[#232325] font-mono text-[12px] font-semibold text-[#f59e0b] text-center focus:outline-none"
+                              className="w-16 h-7 px-2 rounded bg-[#232325] font-mono text-[12px] font-semibold text-[#f7931a] text-center focus:outline-none"
                             />
                             <input
                               type="text"
@@ -1417,7 +1465,7 @@ export function App() {
                               maxLength={40}
                               value={sub.label}
                               onChange={(e) => updateSubRoom(sub.id, { label: e.target.value })}
-                              className="bg-transparent font-medium text-[15px] text-[#ededed] focus:outline-none border-b border-transparent focus:border-[#f59e0b]"
+                              className="bg-transparent font-medium text-[15px] text-[#ededed] focus:outline-none border-b border-transparent focus:border-[#f7931a]"
                             />
                           </div>
 
@@ -1428,7 +1476,7 @@ export function App() {
                             <span className="px-2 py-0.5 rounded bg-[#232325] text-[#ededed]">
                               {metrics.areaSqFt} sq ft
                             </span>
-                            <span className="px-2 py-0.5 rounded bg-[#232325] text-[#f59e0b]">
+                            <span className="px-2 py-0.5 rounded bg-[#232325] text-[#f7931a]">
                               Ratio {metrics.aspectRatio}:1
                             </span>
                             {selectedRoom.subRooms.length > 1 && (
@@ -1606,14 +1654,14 @@ export function App() {
                                 onChange={(e) => updateSubRoom(sub.id, { pillarBumpOutIn: Number(e.target.value) })}
                                 className={`w-full h-8 px-2 rounded bg-[#19191b] border font-mono text-[12px] ${
                                   metrics.hasSignificantPillar
-                                    ? 'border-[#f59e0b] text-[#fbbf24]'
+                                    ? 'border-[#f7931a] text-[#e9b44c]'
                                     : 'hairline-border text-[#ededed]'
                                 }`}
                               />
                               <span className="text-[11px] font-mono text-[#85858b]">in</span>
                             </div>
                             {metrics.hasSignificantPillar && (
-                              <div className="text-[10px] text-[#f59e0b] mt-0.5 font-mono">
+                              <div className="text-[10px] text-[#f7931a] mt-0.5 font-mono">
                                 ≥ 6" Rule: Model pillar in 3D!
                               </div>
                             )}
@@ -1630,7 +1678,7 @@ export function App() {
                             value={sub.roomNotes || ''}
                             onChange={(e) => updateSubRoom(sub.id, { roomNotes: e.target.value })}
                             placeholder="Bed against the left wall, closet depth 24 in"
-                            className="w-full h-8 px-2.5 rounded bg-[#19191b] border hairline-border text-[12px] text-[#ededed] placeholder-[#85858b] focus:outline-none focus:border-[#f59e0b]"
+                            className="w-full h-8 px-2.5 rounded bg-[#19191b] border hairline-border text-[12px] text-[#ededed] placeholder-[#85858b] focus:outline-none focus:border-[#f7931a]"
                           />
                         </div>
                       </div>
@@ -1645,7 +1693,7 @@ export function App() {
               <div className="p-5 rounded-[12px] bg-[#19191b] border hairline-border space-y-5">
                 <div className="flex items-center justify-between border-b hairline-border pb-3">
                   <div className="flex items-center gap-2">
-                    <Calculator className="w-4 h-4 text-[#f59e0b]" />
+                    <Calculator className="w-4 h-4 text-[#f7931a]" />
                     <h3 className="text-[15px] font-medium text-[#ededed]">
                       Numbers worked out for you
                     </h3>
@@ -1664,7 +1712,7 @@ export function App() {
                         polycamCal.status === 'exact'
                           ? 'bg-[#4cc38a]/15 text-[#6ee7b7]'
                           : polycamCal.status === 'minor_drift'
-                          ? 'bg-[#f59e0b]/15 text-[#fbbf24]'
+                          ? 'bg-[#f7931a]/15 text-[#e9b44c]'
                           : 'bg-[#e5484d]/15 text-[#ff8b8e]'
                       }`}
                     >
@@ -1680,7 +1728,7 @@ export function App() {
                     <span className="text-[12px] font-medium text-[#ededed]">
                       2. Blender Orthographic Camera & Shadowless Lighting Preset
                     </span>
-                    <span className="text-[11px] font-mono text-[#f59e0b]">Cheri Standard</span>
+                    <span className="text-[11px] font-mono text-[#f7931a]">Cheri Standard</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-[12px] font-mono tabular-nums">
                     <div className="p-2 rounded bg-[#19191b] border hairline-border">
@@ -1691,7 +1739,7 @@ export function App() {
                     </div>
                     <div className="p-2 rounded bg-[#19191b] border hairline-border">
                       <div className="text-[10px] text-[#85858b]">Orthographic Scale</div>
-                      <div className="text-[#f59e0b] font-semibold">
+                      <div className="text-[#f7931a] font-semibold">
                         {blenderCamera.orthoScaleMeters} m ({blenderCamera.orthoScaleFeet} ft)
                       </div>
                     </div>
@@ -1702,7 +1750,7 @@ export function App() {
                 <div className="p-4 rounded-[10px] bg-[#141415] border hairline-border space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[12px] font-medium text-[#ededed] flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#f59e0b]" />
+                      <Clock className="w-3.5 h-3.5 text-[#f7931a]" />
                       <span>3. Homebase Shift & Hour Cap Calculator</span>
                     </span>
                     <span className="text-[11px] font-mono text-[#4cc38a] tabular-nums">
@@ -1781,7 +1829,7 @@ export function App() {
           <section className="space-y-6">
             <div className="p-6 rounded-[12px] bg-[#19191b] border hairline-border flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="text-[12px] font-mono text-[#f59e0b]">
+                <div className="text-[12px] font-mono text-[#f7931a]">
                   STARREZ UPLOAD LIST
                 </div>
                 <h2 className="text-[24px] font-medium text-[#ededed]">
@@ -1824,7 +1872,7 @@ export function App() {
                                 setCopiedFilename(entry.stackKey);
                                 setTimeout(() => setCopiedFilename(null), 1500);
                               }}
-                              className="font-mono text-[13px] font-medium px-2.5 py-1 rounded bg-[#232325] hover:bg-[#2e2e32] text-[#f59e0b] border hairline-border flex items-center gap-2"
+                              className="font-mono text-[13px] font-medium px-2.5 py-1 rounded bg-[#232325] hover:bg-[#2e2e32] text-[#f7931a] border hairline-border flex items-center gap-2"
                             >
                               <span>{entry.filename}</span>
                               <Copy className="w-3 h-3 text-[#85858b]" />
@@ -1873,9 +1921,10 @@ export function App() {
         {activeTab === 'furniture_formulas' && (
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-5">
+              <FurnitureFitCard room={selectedRoom} />
               <div className="p-6 rounded-[12px] bg-[#19191b] border hairline-border space-y-4">
                 <div>
-                  <span className="text-[12px] font-mono text-[#f59e0b]">
+                  <span className="text-[12px] font-mono text-[#f7931a]">
                     MEASURED ONCE IN 1101, USED IN EVERY ROOM
                   </span>
                   <h2 className="text-[22px] font-medium text-[#ededed] mt-0.5">
@@ -1895,7 +1944,7 @@ export function App() {
                           <span className="text-[14px] font-medium text-[#ededed]">{item.name}</span>
                         </div>
                         <div className="text-[12px] text-[#a1a1a6]">Material: {item.finishMaterial}</div>
-                        <div className="text-[12px] text-[#f59e0b]">{item.notes}</div>
+                        <div className="text-[12px] text-[#f7931a]">{item.notes}</div>
                       </div>
 
                       <div className="text-right font-mono text-[12px] tabular-nums space-y-1">
@@ -1916,7 +1965,7 @@ export function App() {
             <div className="lg:col-span-5 space-y-5">
               <div className="p-6 rounded-[12px] bg-[#19191b] border hairline-border space-y-4">
                 <div>
-                  <span className="text-[12px] font-mono text-[#f59e0b]">
+                  <span className="text-[12px] font-mono text-[#f7931a]">
                     THE MATH, IN PLAIN WORDS
                   </span>
                   <h3 className="text-[20px] font-medium text-[#ededed] mt-0.5">

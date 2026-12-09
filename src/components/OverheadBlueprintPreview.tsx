@@ -556,7 +556,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
       {/* Top Bar */}
       <div className="px-4 py-3 border-b hairline-border flex flex-wrap items-center justify-between gap-2 bg-[#141415]">
         <div className="flex items-center gap-2">
-          <span className="inline-block w-2 h-2 rounded-full bg-[#f59e0b]" />
+          <span className="inline-block w-2 h-2 rounded-full bg-[#f7931a]" />
           <span className="text-[13px] font-medium text-[#ededed]">
             2D &amp; 3D Spatial Blueprint ({room.building.toUpperCase()} {room.roomNumber})
           </span>
@@ -572,7 +572,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           <button
             type="button"
             onClick={handleCopyPrompt}
-            className="ml-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[#fbbf24] text-[11px] font-mono font-medium transition-colors"
+            className="ml-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[#e9b44c] text-[11px] font-mono font-medium transition-colors"
             title="Copy the complete Next-Room Master Kit Prompt pre-filled for this room"
           >
             {copiedPrompt ? <Check className="w-3 h-3 text-[#22c55e]" /> : <Copy className="w-3 h-3" />}
@@ -633,7 +633,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
               onClick={() => onSelectSubRoomCode?.(sr.code)}
               className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
                 isHigh
-                  ? 'bg-[#f59e0b] text-[#141415] font-semibold'
+                  ? 'bg-[#f7931a] text-[#141415] font-semibold'
                   : 'bg-[#232325] text-[#ededed] hover:bg-[#2e2e32]'
               }`}
             >
@@ -867,7 +867,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                 <line x1="340" y1="334" x2="612" y2="170" stroke="#1f2937" strokeWidth="5" />
 
                 <rect x="190" y="348" width="300" height="26" rx="4" fill="#18181b" fillOpacity="0.88" />
-                <text x="340" y="365" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                <text x="340" y="365" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                   {room.building.toUpperCase()} {room.roomNumber} • {manifest.bedCount} BEDS • {manifest.bathroomCount} BATH
                 </text>
               </svg>
@@ -876,7 +876,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
             {/* Copyable 3D Generation Prompt Card */}
             <div className="rounded-lg border border-[#bdb6a8] bg-[#19191b] text-[#ededed] p-3.5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-mono text-[#f59e0b] font-semibold">
+                <span className="text-[11px] font-mono text-[#f7931a] font-semibold">
                   READY-TO-RUN BLENDER / 3D GENERATION PROMPT FOR {room.building.toUpperCase()} {room.roomNumber}
                 </span>
                 <button
@@ -988,7 +988,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <circle cx="150" cy="616" r="4" fill="#64748b" />
 
                   <rect x="64" y="424" width="84" height="18" rx="3" fill="#18181b" fillOpacity="0.84" />
-                  <text x="106" y="436" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="106" y="436" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     BATH-1 (TUB)
                   </text>
                 </g>
@@ -1021,7 +1021,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   )}
 
                   <rect x="86" y="232" width="136" height="18" rx="4" fill="#18181b" fillOpacity="0.84" />
-                  <text x="154" y="244" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="154" y="244" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     LIVING &amp; STUDY DEN
                   </text>
                 </g>
@@ -1042,8 +1042,8 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   {/* As-Scanned (isBefore): Resident moved Media Stand & Coffee Table inside Bedroom -1 */}
                   {isBefore && (
                     <>
-                      <rect x="292" y="106" width="36" height="118" rx="2" fill="#f8fafc" stroke="#f59e0b" strokeWidth="1.8" />
-                      <rect x="344" y="138" width="42" height="68" rx="3" fill="#f8fafc" stroke="#f59e0b" strokeWidth="1.8" />
+                      <rect x="292" y="106" width="36" height="118" rx="2" fill="#f8fafc" stroke="#f7931a" strokeWidth="1.8" />
+                      <rect x="344" y="138" width="42" height="68" rx="3" fill="#f8fafc" stroke="#f7931a" strokeWidth="1.8" />
                     </>
                   )}
 
@@ -1059,7 +1059,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <path d="M 366 340 A 70 70 0 0 0 344 282" fill="none" stroke="#e2e8f0" strokeWidth="1.2" strokeDasharray="3 2" />
 
                   <rect x="314" y="242" width="114" height="18" rx="4" fill="#18181b" fillOpacity="0.84" />
-                  <text x="371" y="254" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="371" y="254" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     BEDROOM -1 (TXL)
                   </text>
                 </g>
@@ -1101,7 +1101,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="458" y="588" width="58" height="68" rx="2" fill="#f8fafc" stroke="#64748b" strokeWidth="1.8" />
 
                   <rect x="296" y="566" width="194" height="18" rx="4" fill="#18181b" fillOpacity="0.84" />
-                  <text x="393" y="578" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="393" y="578" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     SOUTH KITCHEN ROW (NO PENDANTS)
                   </text>
 
@@ -1165,7 +1165,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <circle cx="257" cy="62" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
                   <circle cx="257" cy="98" r="9" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
                   <rect x="188" y="102" width="52" height="16" rx="3" fill="#18181b" fillOpacity="0.86" />
-                  <text x="214" y="113" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="214" y="113" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     BATH-B
                   </text>
                 </g>
@@ -1196,7 +1196,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   ))}
 
                   <rect x="94" y="346" width="136" height="18" rx="4" fill="#18181b" fillOpacity="0.84" />
-                  <text x="162" y="358" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="162" y="358" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     LIVING &amp; DINING (148.5&quot; W)
                   </text>
 
@@ -1230,7 +1230,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="168" y="614" width="46" height="42" rx="2" fill="#f8fafc" stroke="#64748b" strokeWidth="1.6" />
 
                   <rect x="66" y="574" width="154" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
-                  <text x="143" y="586" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="143" y="586" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     GALLEY KITCHEN + 2 STOOLS
                   </text>
                 </g>
@@ -1256,7 +1256,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="128" y="728" width="24" height="13" rx="2" fill="#ffffff" stroke="#85858b" strokeWidth="1.3" />
                   <ellipse cx="140" cy="715" rx="11" ry="13" fill="#ffffff" stroke="#85858b" strokeWidth="1.4" />
                   <rect x="188" y="662" width="52" height="16" rx="3" fill="#18181b" fillOpacity="0.86" />
-                  <text x="214" y="673" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="214" y="673" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     BATH-A
                   </text>
                 </g>
@@ -1304,7 +1304,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                     )}
                     {/* Bedroom Badge */}
                     <rect x="292" y={bed.y0 + 82} width="64" height="17" rx="3" fill="#18181b" fillOpacity="0.86" />
-                    <text x="324" y={bed.y0 + 94} textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                    <text x="324" y={bed.y0 + 94} textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                       BED {bed.code}
                     </text>
                   </g>
@@ -1368,7 +1368,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <ellipse cx="285" cy="56" rx="9" ry="11" fill="#ffffff" stroke="#85858b" strokeWidth="1.5" />
                   <rect x="338" y="38" width="41" height="74" fill="#f7f7f7" stroke="#9e988e" strokeWidth="1.5" />
                   <rect x="312" y="166" width="38" height="18" rx="3" fill="#18181b" fillOpacity="0.72" />
-                  <text x="331" y="178" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">BATH A</text>
+                  <text x="331" y="178" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#e9b44c" fontWeight="700">BATH A</text>
                 </g>
 
                 <g opacity={zoneOpacity('BATH-2')}>
@@ -1398,7 +1398,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="463" y="90" width="10" height="18" fill="#ffffff" stroke="#85858b" strokeWidth="1.2" />
                   <ellipse cx="454" cy="99" rx="10" ry="8" fill="#ffffff" stroke="#85858b" strokeWidth="1.5" />
                   <rect x="404" y="166" width="38" height="18" rx="3" fill="#18181b" fillOpacity="0.72" />
-                  <text x="423" y="178" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">BATH B</text>
+                  <text x="423" y="178" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#e9b44c" fontWeight="700">BATH B</text>
                 </g>
 
                 {/* PROPER EAST ENTRY HALLWAY (1-101 DOOR AT EAST END SWINGING INWARD ALONG KITCHEN WALKWAY) */}
@@ -1480,7 +1480,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                       />
 
                       <rect x="148" y={br.y0 + 70} width="54" height="20" rx="4" fill="#18181b" fillOpacity="0.82" />
-                      <text x="175" y={br.y0 + 83} textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                      <text x="175" y={br.y0 + 83} textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                         ROOM {br.code}
                       </text>
                     </g>
@@ -1502,7 +1502,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <circle cx="446" cy="306" r="5" fill="#1e293b" />
                   <circle cx="426" cy="322" r="5" fill="#1e293b" />
                   <circle cx="446" cy="322" r="5" fill="#1e293b" />
-                  <rect x="415" y="295" width="42" height="18" fill="none" stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="3 2" />
+                  <rect x="415" y="295" width="42" height="18" fill="none" stroke="#f7931a" strokeWidth="1.5" strokeDasharray="3 2" />
                   <rect x="458" y="294" width="18" height="40" fill="#8e8a83" stroke="#52525b" strokeWidth="1.5" />
 
                   <rect x="434" y="388" width="40" height="40" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.8" />
@@ -1525,7 +1525,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="448" y="560" width="24" height="90" rx="2" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.6" />
 
                   <rect x="312" y="255" width="96" height="20" rx="4" fill="#18181b" fillOpacity="0.82" />
-                  <text x="360" y="268" textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="360" y="268" textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     KITCHEN / LIVING
                   </text>
                 </g>
@@ -1555,7 +1555,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="154" y="182" width="58" height="26" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
                   <rect x="174" y="164" width="18" height="14" rx="3" fill="#d95338" />
                   <rect x="78" y="230" width="102" height="18" rx="4" fill="#18181b" fillOpacity="0.82" />
-                  <text x="129" y="243" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="129" y="243" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     ROOM A (A-1, A-2)
                   </text>
                 </g>
@@ -1573,7 +1573,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="578" y="182" width="58" height="26" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
                   <rect x="598" y="164" width="18" height="14" rx="3" fill="#d95338" />
                   <rect x="500" y="230" width="102" height="18" rx="4" fill="#18181b" fillOpacity="0.82" />
-                  <text x="551" y="243" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="551" y="243" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     ROOM B (B-1, B-2)
                   </text>
                 </g>
@@ -1588,7 +1588,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="280" y="245" width="120" height="32" fill="#9ca3af" stroke="#475569" strokeWidth="1.5" />
                   <rect x="315" y="251" width="26" height="18" fill="#475569" />
                   <rect x="260" y="210" width="160" height="18" rx="4" fill="#18181b" fillOpacity="0.82" />
-                  <text x="340" y="223" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="340" y="223" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     SUITE LIVING &amp; WET-BAR
                   </text>
                 </g>
@@ -1599,14 +1599,14 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="44" y="290" width="84" height="40" fill="#f7f7f7" stroke="#9e988e" strokeWidth="1.5" />
                   <rect x="160" y="290" width="76" height="30" fill="#d8d6d2" stroke="#7a7e82" strokeWidth="1.5" />
                   <ellipse cx="110" cy="364" rx="10" ry="12" fill="#ffffff" stroke="#85858b" strokeWidth="1.5" />
-                  <text x="142" y="348" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">BATH A</text>
+                  <text x="142" y="348" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#e9b44c" fontWeight="700">BATH A</text>
                 </g>
                 <g opacity={zoneOpacity('BATH-2')} className="cursor-pointer" onClick={() => onSelectSubRoomCode?.('BATH-2')}>
                   <rect x="430" y="280" width="216" height="112" fill="#7d7265" stroke="#2c3038" strokeWidth="5" />
                   <rect x="550" y="290" width="86" height="40" fill="#f7f7f7" stroke="#9e988e" strokeWidth="1.5" />
                   <rect x="442" y="290" width="76" height="30" fill="#d8d6d2" stroke="#7a7e82" strokeWidth="1.5" />
                   <ellipse cx="566" cy="364" rx="10" ry="12" fill="#ffffff" stroke="#85858b" strokeWidth="1.5" />
-                  <text x="536" y="348" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">BATH B</text>
+                  <text x="536" y="348" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#e9b44c" fontWeight="700">BATH B</text>
                 </g>
                 {/* Suite Entry Hall Center Bottom */}
                 <rect x="305" y="388" width="70" height="12" fill="#7d7265" />
@@ -1648,7 +1648,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                     </g>
                   )}
                   <rect x="242" y="218" width="150" height="18" rx="4" fill="#18181b" fillOpacity="0.82" />
-                  <text x="317" y="231" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="317" y="231" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     {isStudio ? 'STUDIO LIVING / WET-BAR' : isApartment ? 'LIVING & FULL KITCHEN' : 'SUITE LIVING & WET-BAR'}
                   </text>
                 </g>
@@ -1678,7 +1678,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="128" y="176" width="62" height="26" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
                   <rect x="148" y="158" width="20" height="14" rx="3" fill="#d95338" />
                   <rect x="54" y="160" width="64" height="18" rx="4" fill="#18181b" fillOpacity="0.82" />
-                  <text x="86" y="173" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                  <text x="86" y="173" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                     {isDoubleSuite2P ? 'BED (-1, -2)' : `ROOM ${bedrooms[0]?.code || '-1'}`}
                   </text>
                 </g>
@@ -1697,7 +1697,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                     <rect x="444" y="176" width="62" height="26" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
                     <rect x="464" y="158" width="20" height="14" rx="3" fill="#d95338" />
                     <rect x="502" y="100" width="54" height="18" rx="4" fill="#18181b" fillOpacity="0.82" />
-                    <text x="529" y="113" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">
+                    <text x="529" y="113" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#e9b44c" fontWeight="700">
                       ROOM {bedrooms[1]?.code || 'B'}
                     </text>
                   </g>
@@ -1710,7 +1710,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                   <rect x="440" y="262" width="84" height="32" fill="#d8d6d2" stroke="#7a7e82" strokeWidth="1.5" />
                   <ellipse cx="566" cy="350" rx="11" ry="13" fill="#ffffff" stroke="#85858b" strokeWidth="1.5" />
                   <rect x="470" y="340" width="58" height="18" rx="3" fill="#18181b" fillOpacity="0.82" />
-                  <text x="499" y="353" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#fbbf24" fontWeight="700">BATH 1</text>
+                  <text x="499" y="353" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#e9b44c" fontWeight="700">BATH 1</text>
                 </g>
 
                 {/* Entry Door */}
@@ -1746,7 +1746,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
               <a
                 href={`${renderPack.dir}/${renderPack.code}.jpg?${renderPack.v}`}
                 download={`${renderPack.code}.jpg`}
-                className="px-2 py-0.5 rounded bg-[#18181b] text-[#f59e0b] hover:bg-[#27272a] font-semibold"
+                className="px-2 py-0.5 rounded bg-[#18181b] text-[#f7931a] hover:bg-[#27272a] font-semibold"
               >
                 ↓ {renderPack.code}.jpg (Ultra-HD JPEG)
               </a>

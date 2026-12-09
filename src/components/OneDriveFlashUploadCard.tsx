@@ -98,9 +98,9 @@ if (!window.VV_ONEDRIVE) {
             </div>
             <p className="text-[12px] text-[#a1a1a6] mt-1">Prepares the folder path and file names. It does not send files to OneDrive.</p>
             <div className="text-[11px] font-mono text-[#a1a1a6] mt-0.5">
-              StarRez Output: <span className="text-[#fbbf24]">{spec.starRezPrimaryFilename}</span>
+              StarRez Output: <span className="text-[#e9b44c]">{spec.starRezPrimaryFilename}</span>
               {spec.starRezUpperStackFilename ? (
-                <span> + <span className="text-[#fbbf24]">{spec.starRezUpperStackFilename}</span></span>
+                <span> + <span className="text-[#e9b44c]">{spec.starRezUpperStackFilename}</span></span>
               ) : null}
             </div>
           </div>
@@ -119,13 +119,13 @@ if (!window.VV_ONEDRIVE) {
               onClick={copySingleRoomScript}
               className="h-8 px-2.5 rounded-[6px] bg-[#232325] hover:bg-[#2d2d30] border hairline-border text-[11px] text-[#ededed] flex items-center gap-1.5"
             >
-              {copiedWhat === 'script' ? <Check className="w-3.5 h-3.5 text-[#34d399]" /> : <Terminal className="w-3.5 h-3.5 text-[#f59e0b]" />}
+              {copiedWhat === 'script' ? <Check className="w-3.5 h-3.5 text-[#34d399]" /> : <Terminal className="w-3.5 h-3.5 text-[#f7931a]" />}
               <span>{copiedWhat === 'script' ? 'Copied Script' : 'Copy 1-Room Script'}</span>
             </button>
             <button
               type="button"
               onClick={downloadFlashManifest}
-              className="h-8 px-2.5 rounded-[6px] bg-[#f59e0b] hover:bg-[#fbbf24] text-[#141415] text-[11px] font-semibold flex items-center gap-1.5"
+              className="h-8 px-2.5 rounded-[6px] bg-[#f7931a] hover:bg-[#e9b44c] text-[#141415] text-[11px] font-semibold flex items-center gap-1.5"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Flash Manifest (.json)</span>
@@ -169,7 +169,7 @@ if (!window.VV_ONEDRIVE) {
 
         {/* Deliverable Routing Table for Shareholders & Viewers */}
         <div className="space-y-1.5">
-          <div className="text-[11px] font-mono text-[#f59e0b] uppercase tracking-wide">
+          <div className="text-[11px] font-mono text-[#f7931a] uppercase tracking-wide">
             1-Room Flash Upload Deliverable Routing (For Stakeholders & Benefactors)
           </div>
           <div className="rounded-[8px] border hairline-border overflow-hidden divide-y divide-[#ededed]/[0.06] bg-[#141415]">

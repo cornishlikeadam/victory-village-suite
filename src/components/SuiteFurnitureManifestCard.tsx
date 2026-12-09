@@ -41,7 +41,7 @@ export const SuiteFurnitureManifestCard: React.FC<Props> = ({ room, compact = fa
       {/* Header */}
       <div className="px-4 py-3 border-b hairline-border bg-[#141415] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <PackageCheck className="w-4 h-4 text-[#f59e0b]" />
+          <PackageCheck className="w-4 h-4 text-[#f7931a]" />
           <h3 className="text-[14px] font-medium text-[#ededed]">
             Total Suite Furniture Inventory — {room.building.toUpperCase()} {room.roomNumber}
           </h3>
@@ -58,7 +58,7 @@ export const SuiteFurnitureManifestCard: React.FC<Props> = ({ room, compact = fa
             key={b.label}
             className={`px-2.5 py-2 rounded-[8px] border text-center ${
               b.highlight
-                ? 'bg-[#f59e0b]/15 border-[#f59e0b]/50 text-[#fbbf24]'
+                ? 'bg-[#f7931a]/15 border-[#f7931a]/50 text-[#e9b44c]'
                 : 'bg-[#141415] hairline-border text-[#ededed]'
             }`}
           >
@@ -81,7 +81,7 @@ export const SuiteFurnitureManifestCard: React.FC<Props> = ({ room, compact = fa
 
           return (
             <div key={zone} className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#f59e0b] uppercase tracking-wide">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#f7931a] uppercase tracking-wide">
                 <span>{zone}</span>
                 <span>{zoneQty} items</span>
               </div>

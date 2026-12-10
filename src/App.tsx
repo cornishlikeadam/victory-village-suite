@@ -141,6 +141,7 @@ export function App() {
     'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas'
   >('directory_suite');
   const [selectedRoomId, setSelectedRoomId] = useState<string>('sand-1101');
+  const [roomInspectorOpen, setRoomInspectorOpen] = useState<boolean>(true);
   const [activeSubRoomCode, setActiveSubRoomCode] = useState<string>('ALL');
   const [floorFilter, setFloorFilter] = useState<number | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<RoomStatus | 'all'>('all');
@@ -1011,6 +1012,7 @@ export function App() {
                             key={room.id}
                             onClick={() => {
                               setSelectedRoomId(room.id);
+                              setRoomInspectorOpen(true);
                               setActiveSubRoomCode('ALL');
                             }}
                             aria-pressed={isSelected}
@@ -1050,8 +1052,46 @@ export function App() {
               })}
             </div>
 
-            {/* Right 5 Columns: Quick Field Room Inspector + Sub-Room Tabs + Live Orthographic Blueprint */}
-            <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-1">
+            {/* Right 5 Columns: Room inspector — sheet on phones, drawer on desktop; closed state leaves the room grid. */}
+            {!roomInspectorOpen && (
+              <div className="lg:col-span-5 hidden lg:block">
+                <button
+                  type="button"
+                  onClick={() => setRoomInspectorOpen(true)}
+                  className="w-full h-11 px-4 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] text-[#ededed]"
+                >
+                  Open room inspector
+                </button>
+              </div>
+            )}
+            {roomInspectorOpen && (
+              <div
+                className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+                onClick={() => setRoomInspectorOpen(false)}
+                aria-hidden="true"
+              />
+            )}
+            <div
+              role="dialog"
+              aria-modal={roomInspectorOpen ? true : undefined}
+              aria-label="Room inspector"
+              className={
+                roomInspectorOpen
+                  ? 'fixed inset-y-0 right-0 z-50 w-[92vw] max-w-md overflow-y-auto bg-[#141415] p-4 space-y-5 lg:static lg:inset-auto lg:z-auto lg:w-auto lg:max-w-none lg:bg-transparent lg:p-0 lg:col-span-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-1'
+                  : 'hidden'
+              }
+            >
+              <div className="flex items-center justify-between gap-2 lg:hidden -mt-1 -mx-1 pb-2 border-b hairline-border">
+                <span className="text-[12px] text-[#85858b]">Room inspector</span>
+                <button
+                  type="button"
+                  onClick={() => setRoomInspectorOpen(false)}
+                  className="min-h-11 px-3 rounded-[8px] border hairline-border bg-[#232325] text-[12px] text-[#ededed]"
+                  aria-label="Close room inspector"
+                >
+                  Close
+                </button>
+              </div>
               <div className="p-5 rounded-[12px] bg-[#19191b] border hairline-border space-y-4">
                 <div className="flex items-start justify-between gap-3 border-b hairline-border pb-3">
                   <div>

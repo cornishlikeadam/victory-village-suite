@@ -57,10 +57,10 @@ export function FurnitureFitCard({
   const verdictColor = STATUS_COLOR[result.verdict] || 'text-[#a1a1a6]';
 
   return (
-    <div className={`p-4 rounded-[12px] bg-[#19191b] border hairline-border space-y-3 ${compact ? 'text-[12px]' : ''}`}>
+    <div className={`vv-rise p-4 rounded-[12px] bg-[#19191b] border hairline-border space-y-3 ${compact ? 'text-[12px]' : ''}`}>
       <div className="flex items-baseline justify-between gap-2 border-b hairline-border pb-2">
         <h3 className="text-[13px] font-semibold text-[#ededed]">Will it fit?</h3>
-        <span className={`font-mono text-[12px] ${verdictColor}`}>{STATUS_LABEL[result.verdict] || 'Unverified'}</span>
+        <span key={result.verdict} className={`vv-pop font-mono text-[12px] ${verdictColor}`}>{STATUS_LABEL[result.verdict] || 'Unverified'}</span>
       </div>
 
       {/* Which room */}
@@ -168,7 +168,7 @@ export function FurnitureFitCard({
       {/* Results */}
       {result.valid ? (
         <>
-          <ul className="space-y-1.5 pt-1">
+          <ul className="vv-rise space-y-1.5 pt-1">
             {result.checks.map((check) => (
               <li key={check.key} className="flex items-baseline justify-between gap-2 text-[12px]">
                 <span className="text-[#a1a1a6]">{check.label}</span>

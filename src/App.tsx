@@ -708,7 +708,7 @@ export function App() {
         {/* Opening: what this site is, and how far each building has come */}
         <section
           aria-labelledby="hero-title"
-          className="rounded-[16px] border hairline-border bg-[#0f0f10] p-4"
+          className="vv-rise rounded-[16px] border hairline-border bg-[#0f0f10] p-4"
         >
           <div className="space-y-4">
             <div className="space-y-1.5 max-w-[52rem]">
@@ -1066,7 +1066,7 @@ export function App() {
             )}
             {roomInspectorOpen && (
               <div
-                className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+                className="vv-fade fixed inset-0 z-40 bg-black/50 lg:hidden"
                 onClick={() => setRoomInspectorOpen(false)}
                 aria-hidden="true"
               />
@@ -1077,7 +1077,7 @@ export function App() {
               aria-label="Room inspector"
               className={
                 roomInspectorOpen
-                  ? 'fixed inset-y-0 right-0 z-50 w-[92vw] max-w-md overflow-y-auto bg-[#141415] p-4 space-y-5 lg:static lg:inset-auto lg:z-auto lg:w-auto lg:max-w-none lg:bg-transparent lg:p-0 lg:col-span-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-1'
+                  ? 'vv-sheet fixed inset-y-0 right-0 z-50 w-[92vw] max-w-md overflow-y-auto bg-[#141415] p-4 space-y-5 lg:static lg:inset-auto lg:z-auto lg:w-auto lg:max-w-none lg:bg-transparent lg:p-0 lg:col-span-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-1'
                   : 'hidden'
               }
             >

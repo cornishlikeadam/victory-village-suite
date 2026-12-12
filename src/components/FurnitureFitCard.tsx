@@ -5,9 +5,9 @@ import { furnitureFitCheck, FurnitureItemInches } from '../utils/furnitureFit';
 
 const STATUS_LABEL: Record<string, string> = { fits: 'Fits', shortfall: "Doesn't fit", unknown: 'Unverified' };
 const STATUS_COLOR: Record<string, string> = {
-  fits: 'text-[#4cc38a]',
-  shortfall: 'text-[#ff8b8e]',
-  unknown: 'text-[#e9b44c]',
+  fits: 'text-[rgb(var(--c-4cc38a))]',
+  shortfall: 'text-[rgb(var(--c-ff8b8e))]',
+  unknown: 'text-[rgb(var(--c-e9b44c))]',
 };
 
 const PRESET_GROUPS: FurnitureSpec[] = MASTER_FURNITURE_CATALOG;
@@ -54,23 +54,23 @@ export function FurnitureFitCard({
     setSource('product-spec');
   }
 
-  const verdictColor = STATUS_COLOR[result.verdict] || 'text-[#a1a1a6]';
+  const verdictColor = STATUS_COLOR[result.verdict] || 'text-[rgb(var(--c-a1a1a6))]';
 
   return (
-    <div className={`vv-rise p-4 rounded-[12px] bg-[#19191b] border hairline-border space-y-3 ${compact ? 'text-[12px]' : ''}`}>
+    <div className={`vv-rise p-4 rounded-[12px] bg-[rgb(var(--c-19191b))] border hairline-border space-y-3 ${compact ? 'text-[12px]' : ''}`}>
       <div className="flex items-baseline justify-between gap-2 border-b hairline-border pb-2">
-        <h3 className="text-[13px] font-semibold text-[#ededed]">Will it fit?</h3>
+        <h3 className="text-[13px] font-semibold text-[rgb(var(--c-ededed))]">Will it fit?</h3>
         <span key={result.verdict} className={`vv-pop font-mono text-[12px] ${verdictColor}`}>{STATUS_LABEL[result.verdict] || 'Unverified'}</span>
       </div>
 
       {/* Which room */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <label className="text-[11px] text-[#85858b] block">
+        <label className="text-[11px] text-[rgb(var(--c-85858b))] block">
           Room
           <select
             value={subRoom?.code || ''}
             onChange={(e) => setSubRoomCode(e.target.value)}
-            className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed]"
+            className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[rgb(var(--c-141415))] border hairline-border text-[12px] text-[rgb(var(--c-ededed))]"
           >
             {(room.subRooms || []).map((s) => (
               <option key={s.id} value={s.code}>
@@ -80,12 +80,12 @@ export function FurnitureFitCard({
           </select>
         </label>
 
-        <label className="text-[11px] text-[#85858b] block">
+        <label className="text-[11px] text-[rgb(var(--c-85858b))] block">
           Start from a known item
           <select
             value=""
             onChange={(e) => { applyPreset(e.target.value); e.target.value = ''; }}
-            className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed]"
+            className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[rgb(var(--c-141415))] border hairline-border text-[12px] text-[rgb(var(--c-ededed))]"
           >
             <option value="">Pick one, or type dimensions</option>
             {suggestions.map((i) => (
@@ -104,7 +104,7 @@ export function FurnitureFitCard({
           ['Depth in', depthIn, setDepthIn],
           ['Height in', heightIn, setHeightIn],
         ].map(([label, value, set]) => (
-          <label key={label as string} className="text-[11px] text-[#85858b] block">
+          <label key={label as string} className="text-[11px] text-[rgb(var(--c-85858b))] block">
             {label as string}
             <input
               type="number"
@@ -112,24 +112,24 @@ export function FurnitureFitCard({
               step="0.5"
               value={value as string}
               onChange={(e) => (set as (v: string) => void)(e.target.value)}
-              className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed] tabular-nums"
+              className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[rgb(var(--c-141415))] border hairline-border text-[12px] text-[rgb(var(--c-ededed))] tabular-nums"
             />
           </label>
         ))}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <label className="text-[11px] text-[#85858b] block sm:col-span-1">
+        <label className="text-[11px] text-[rgb(var(--c-85858b))] block sm:col-span-1">
           Item name
           <input
             type="text"
             value={itemName}
             onChange={(e) => setItemName(e.target.value)}
             placeholder="e.g. twin XL bed + stand"
-            className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed]"
+            className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[rgb(var(--c-141415))] border hairline-border text-[12px] text-[rgb(var(--c-ededed))]"
           />
         </label>
-        <label className="text-[11px] text-[#85858b] block">
+        <label className="text-[11px] text-[rgb(var(--c-85858b))] block">
           Clearance in
           <input
             type="number"
@@ -137,26 +137,26 @@ export function FurnitureFitCard({
             step="0.5"
             value={marginIn}
             onChange={(e) => setMarginIn(e.target.value)}
-            className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed] tabular-nums"
+            className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[rgb(var(--c-141415))] border hairline-border text-[12px] text-[rgb(var(--c-ededed))] tabular-nums"
           />
         </label>
-        <label className="text-[11px] text-[#85858b] block">
+        <label className="text-[11px] text-[rgb(var(--c-85858b))] block">
           Reorient · degrees
           <input
             type="number"
             value={rotationDeg}
             onChange={(e) => setRotationDeg(e.target.value)}
-            className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed] tabular-nums"
+            className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[rgb(var(--c-141415))] border hairline-border text-[12px] text-[rgb(var(--c-ededed))] tabular-nums"
           />
         </label>
       </div>
 
-      <label className="text-[11px] text-[#85858b] block">
+      <label className="text-[11px] text-[rgb(var(--c-85858b))] block">
         Dimension source
         <select
           value={source}
           onChange={(e) => setSource(e.target.value as FurnitureItemInches['source'])}
-          className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[#141415] border hairline-border text-[12px] text-[#ededed]"
+          className="mt-1 w-full h-9 px-2 rounded-[8px] bg-[rgb(var(--c-141415))] border hairline-border text-[12px] text-[rgb(var(--c-ededed))]"
         >
           <option value="measured">Measured</option>
           <option value="product-spec">Product spec</option>
@@ -171,7 +171,7 @@ export function FurnitureFitCard({
           <ul className="vv-rise space-y-1.5 pt-1">
             {result.checks.map((check) => (
               <li key={check.key} className="flex items-baseline justify-between gap-2 text-[12px]">
-                <span className="text-[#a1a1a6]">{check.label}</span>
+                <span className="text-[rgb(var(--c-a1a1a6))]">{check.label}</span>
                 <span className={`font-mono ${STATUS_COLOR[check.status] || ''}`}>
                   {STATUS_LABEL[check.status] || check.status}
                   {check.shortfallIn ? ` · ${check.shortfallIn}" short` : ''}
@@ -182,33 +182,33 @@ export function FurnitureFitCard({
 
           {result.warnings.length > 0 && (
             <div className="space-y-1 pt-1">
-              <p className="text-[11px] text-[#f7931a]">Check at the room:</p>
+              <p className="text-[11px] text-[rgb(var(--c-f7931a))]">Check at the room:</p>
               {result.warnings.slice(0, 5).map((wmsg) => (
-                <p key={wmsg} className="text-[11px] leading-[16px] text-[#a1a1a6]">• {wmsg}</p>
+                <p key={wmsg} className="text-[11px] leading-[16px] text-[rgb(var(--c-a1a1a6))]">• {wmsg}</p>
               ))}
             </div>
           )}
 
           {result.unverified.length > 0 && (
             <div className="space-y-1 pt-1">
-              <p className="text-[11px] text-[#e9b44c]">Not verified:</p>
+              <p className="text-[11px] text-[rgb(var(--c-e9b44c))]">Not verified:</p>
               {result.unverified.slice(0, 5).map((u) => (
-                <p key={u} className="text-[11px] leading-[16px] text-[#a1a1a6]">• {u}</p>
+                <p key={u} className="text-[11px] leading-[16px] text-[rgb(var(--c-a1a1a6))]">• {u}</p>
               ))}
             </div>
           )}
 
           {result.verdict === 'shortfall' && result.shortfallIn > 0 && (
-            <p className="text-[12px] text-[#ff8b8e]">Shortfall about {result.shortfallIn}" on the failing check.</p>
+            <p className="text-[12px] text-[rgb(var(--c-ff8b8e))]">Shortfall about {result.shortfallIn}" on the failing check.</p>
           )}
         </>
       ) : (
-        <p className="text-[12px] text-[#85858b]">Enter width, depth and height in inches. Nothing is claimed until there are numbers.</p>
+        <p className="text-[12px] text-[rgb(var(--c-85858b))]">Enter width, depth and height in inches. Nothing is claimed until there are numbers.</p>
       )}
 
       <details className="pt-1">
-        <summary className="text-[11px] text-[#85858b] cursor-pointer">Scope & honesty</summary>
-        <p className="mt-1 text-[11px] leading-[16px] text-[#a1a1a6]">{result.scope}</p>
+        <summary className="text-[11px] text-[rgb(var(--c-85858b))] cursor-pointer">Scope & honesty</summary>
+        <p className="mt-1 text-[11px] leading-[16px] text-[rgb(var(--c-a1a1a6))]">{result.scope}</p>
       </details>
     </div>
   );

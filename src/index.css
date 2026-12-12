@@ -6,15 +6,18 @@
   :root {
     color-scheme: dark;
   }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
   html, body, #root { max-width: 100%; overflow-x: clip; }
   body {
     font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #141415;
-    color: #ededed;
+    background-color: rgb(var(--page));
+    color: rgb(var(--c-ededed));
   }
   main img, main svg { max-width: 100%; }
   main section, main section > div { min-width: 0; }
-  :focus-visible { outline: 2px solid #f7931a; outline-offset: 2px; }
+  :focus-visible { outline: 2px solid rgb(var(--c-f7931a)); outline-offset: 2px; }
   @media (max-width: 767px) {
     main button, main select, main input, main a, header button, header a { min-height: 44px; }
   }
@@ -110,6 +113,9 @@
   --c-f59e0b: 245 158 11;
   --c-fbbf24: 251 191 36;
   --c-ff8b8e: 255 153 156;
+  --c-f7931a: 247 147 26;
+  --c-d67d0a: 214 125 10;
+  --c-e9b44c: 233 180 76;
   --hair: 237 237 237;
   --hair-a: 0.08;
   --hair-strong-a: 0.14;
@@ -121,4 +127,44 @@
   --control-radius: 999px;
   --field-radius: 8px;
   --control-duration: 140ms;
+}
+
+/* Light theme: warm paper. Same token names; each maps to its light counterpart. */
+:root[data-theme='light'] {
+  --c-0f0f10: 251 250 246;
+  --c-141415: 244 241 234;
+  --c-161618: 248 246 241;
+  --c-171717: 28 27 24;
+  --c-18181b: 255 254 251;
+  --c-19191b: 255 254 251;
+  --c-232325: 239 235 226;
+  --c-27272a: 233 228 217;
+  --c-2d2d30: 228 221 208;
+  --c-2e2e32: 221 214 200;
+  --c-22c55e: 21 128 61;
+  --c-34d399: 4 120 87;
+  --c-4cc38a: 26 122 75;
+  --c-6ee7b7: 4 120 87;
+  --c-38bdf8: 3 105 161;
+  --c-3b82f6: 37 99 235;
+  --c-44403c: 68 64 60;
+  --c-525252: 138 131 119;
+  --c-85858b: 107 101 91;
+  --c-a1a1a6: 87 82 74;
+  --c-c7c7cc: 58 54 49;
+  --c-ededed: 28 27 24;
+  --c-d97706: 180 83 9;
+  --c-e5484d: 197 48 48;
+  --c-f59e0b: 180 83 10;
+  --c-f7931a: 180 83 10;
+  --c-d67d0a: 154 69 8;
+  --c-e9b44c: 138 90 5;
+  --c-fbbf24: 143 96 5;
+  --c-ff8b8e: 180 35 24;
+  --hair: 28 26 22;
+  --hair-a: 0.1;
+  --hair-strong-a: 0.18;
+  --page: 244 241 234;
+  --dot: 28 26 22;
+  --dot-a: 0.13;
 }

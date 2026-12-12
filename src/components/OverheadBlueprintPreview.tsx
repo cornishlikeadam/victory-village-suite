@@ -552,16 +552,16 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
   };
 
   return (
-    <div className="rounded-[12px] bg-[#19191b] border hairline-border overflow-hidden">
+    <div className="rounded-[12px] bg-[rgb(var(--c-19191b))] border hairline-border overflow-hidden">
       {/* Top Bar */}
-      <div className="px-4 py-3 border-b hairline-border flex flex-wrap items-center justify-between gap-2 bg-[#141415]">
+      <div className="px-4 py-3 border-b hairline-border flex flex-wrap items-center justify-between gap-2 bg-[rgb(var(--c-141415))]">
         <div className="flex items-center gap-2">
-          <span className="inline-block w-2 h-2 rounded-full bg-[#f7931a]" />
-          <span className="text-[13px] font-medium text-[#ededed]">
+          <span className="inline-block w-2 h-2 rounded-full bg-[rgb(var(--c-f7931a))]" />
+          <span className="text-[13px] font-medium text-[rgb(var(--c-ededed))]">
             2D &amp; 3D Spatial Blueprint ({room.building.toUpperCase()} {room.roomNumber})
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5 text-[12px] font-mono text-[#a1a1a6] tabular-nums">
+        <div className="flex flex-wrap items-center gap-2.5 text-[12px] font-mono text-[rgb(var(--c-a1a1a6))] tabular-nums">
           <span>
             {manifest.totalMovablePieces} Movable Pieces ({manifest.bedCount} Beds)
           </span>
@@ -572,18 +572,18 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
           <button
             type="button"
             onClick={handleCopyPrompt}
-            className="ml-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[#e9b44c] text-[11px] font-mono font-medium transition-colors"
+            className="ml-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[rgb(var(--c-232325))] hover:bg-[rgb(var(--c-2e2e32))] border hairline-border text-[rgb(var(--c-e9b44c))] text-[11px] font-mono font-medium transition-colors"
             title="Copy the complete Next-Room Master Kit Prompt pre-filled for this room"
           >
-            {copiedPrompt ? <Check className="w-3 h-3 text-[#22c55e]" /> : <Copy className="w-3 h-3" />}
+            {copiedPrompt ? <Check className="w-3 h-3 text-[rgb(var(--c-22c55e))]" /> : <Copy className="w-3 h-3" />}
             <span>{copiedPrompt ? 'Copied Master Kit Prompt!' : 'Copy Next-Room Master Kit Prompt'}</span>
           </button>
         </div>
       </div>
 
       {/* View Switcher Bar */}
-      <div className="px-4 py-2.5 bg-[#161618] border-b hairline-border flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] font-mono text-[#85858b] mr-1">View Mode:</span>
+      <div className="px-4 py-2.5 bg-[rgb(var(--c-161618))] border-b hairline-border flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] font-mono text-[rgb(var(--c-85858b))] mr-1">View Mode:</span>
         {[
           ...(renderPack
             ? [
@@ -611,8 +611,8 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
             onClick={() => setPreviewMode(tab.id as PreviewMode)}
             className={`px-2.5 py-1 rounded text-[11px] font-mono transition-colors ${
               previewMode === tab.id
-                ? 'bg-[#3b82f6] text-white font-semibold'
-                : 'bg-[#232325] text-[#c7c7cc] hover:bg-[#2e2e32]'
+                ? 'bg-[rgb(var(--c-3b82f6))] text-white font-semibold'
+                : 'bg-[rgb(var(--c-232325))] text-[rgb(var(--c-c7c7cc))] hover:bg-[rgb(var(--c-2e2e32))]'
             }`}
           >
             {tab.label}
@@ -621,8 +621,8 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
       </div>
 
       {/* Sub-Room Quick Jump Pills above Canvas */}
-      <div className="px-4 py-2 bg-[#19191b] border-b hairline-border flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] font-mono text-[#85858b] mr-1">Zones in {room.roomNumber}:</span>
+      <div className="px-4 py-2 bg-[rgb(var(--c-19191b))] border-b hairline-border flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] font-mono text-[rgb(var(--c-85858b))] mr-1">Zones in {room.roomNumber}:</span>
         {room.subRooms.map((sr) => {
           const m = computeSubRoomMetrics(sr);
           const isHigh = activeSubRoomCode === sr.code;
@@ -633,8 +633,8 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
               onClick={() => onSelectSubRoomCode?.(sr.code)}
               className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
                 isHigh
-                  ? 'bg-[#f7931a] text-[#141415] font-semibold'
-                  : 'bg-[#232325] text-[#ededed] hover:bg-[#2e2e32]'
+                  ? 'bg-[rgb(var(--c-f7931a))] text-[rgb(var(--c-141415))] font-semibold'
+                  : 'bg-[rgb(var(--c-232325))] text-[rgb(var(--c-ededed))] hover:bg-[rgb(var(--c-2e2e32))]'
               }`}
             >
               {sr.code}: {m.lenFt}'×{m.widFt}'
@@ -644,23 +644,23 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
       </div>
 
       {/* Canvas Container */}
-      <div className="p-4 sm:p-5 bg-[#e9e5e0] text-[#171717] flex flex-col items-center justify-center relative">
+      <div className="p-4 sm:p-5 bg-[rgb(var(--c-e9e5e0))] text-[rgb(var(--c-171717))] flex flex-col items-center justify-center relative">
         {previewMode === 'blender_ortho' && renderPack && (
           <div className="w-full max-w-[680px] flex flex-col items-center">
             {isMirrored && room.roomNumber !== renderPack.code && (
-              <span className="mb-2 px-2.5 py-0.5 rounded bg-[#18181b] text-[#38bdf8] text-[10px] font-mono font-semibold">
+              <span className="mb-2 px-2.5 py-0.5 rounded bg-[rgb(var(--c-18181b))] text-[rgb(var(--c-38bdf8))] text-[10px] font-mono font-semibold">
                 AUTO FLIP-X MIRRORED FROM MASTER SAND {renderPack.code}
               </span>
             )}
             <img
               src={`${renderPack.dir}/${renderPack.code}.jpg?${renderPack.v}`}
               alt={renderPack.overheadAlt}
-              className="w-full max-w-[560px] h-auto rounded-lg border border-[#cfc9be]"
+              className="w-full max-w-[560px] h-auto rounded-lg border border-[rgb(var(--c-cfc9be))]"
               style={{
                 transform: isMirrored && room.roomNumber !== renderPack.code ? 'scaleX(-1)' : undefined,
               }}
             />
-            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+            <p className="mt-2 text-[11px] font-mono text-[rgb(var(--c-525252))] text-center">
               {renderPack.overheadCaption}
             </p>
           </div>
@@ -671,9 +671,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
             <img
               src={`${renderPack.dir}/${renderPack.closeupFile}?${renderPack.v}`}
               alt={renderPack.closeupAlt}
-              className="w-full h-auto rounded-lg border border-[#cfc9be]"
+              className="w-full h-auto rounded-lg border border-[rgb(var(--c-cfc9be))]"
             />
-            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+            <p className="mt-2 text-[11px] font-mono text-[rgb(var(--c-525252))] text-center">
               {renderPack.closeupCaption}
             </p>
           </div>
@@ -684,9 +684,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
             <img
               src={`${renderPack.dir}/${renderPack.dollhouseFile}?${renderPack.v}`}
               alt={renderPack.dollhouseAlt}
-              className="w-full h-auto rounded-lg border border-[#cfc9be]"
+              className="w-full h-auto rounded-lg border border-[rgb(var(--c-cfc9be))]"
             />
-            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+            <p className="mt-2 text-[11px] font-mono text-[rgb(var(--c-525252))] text-center">
               {renderPack.dollhouseCaption}
             </p>
           </div>
@@ -699,9 +699,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                 <img
                   src={`${renderPack.dir}/${ev.file}?${renderPack.v}`}
                   alt={ev.alt}
-                  className="w-full h-auto rounded-lg border border-[#cfc9be]"
+                  className="w-full h-auto rounded-lg border border-[rgb(var(--c-cfc9be))]"
                 />
-                <span className="mt-1.5 text-[11px] font-mono text-[#525252] text-center">
+                <span className="mt-1.5 text-[11px] font-mono text-[rgb(var(--c-525252))] text-center">
                   {ev.caption}
                 </span>
               </div>
@@ -716,10 +716,10 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
                 <img
                   src={`${renderPack.dir}/Sand_${renderPack.code}_Top_${f}.jpg?${renderPack.v}`}
                   alt={`Sand ${renderPack.code} top-down ${label}`}
-                  className="w-full h-auto rounded border border-[#cfc9be]"
+                  className="w-full h-auto rounded border border-[rgb(var(--c-cfc9be))]"
                   style={{ transform: isMirrored && room.roomNumber !== renderPack.code ? 'scaleX(-1)' : undefined }}
                 />
-                <figcaption className="mt-1 text-[11px] font-mono text-[#525252]">{label}</figcaption>
+                <figcaption className="mt-1 text-[11px] font-mono text-[rgb(var(--c-525252))]">{label}</figcaption>
               </figure>
             ))}
           </div>
@@ -730,9 +730,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
             <img
               src={`${renderPack.dir}/polycam-blueprint.png?${renderPack.v}`}
               alt={renderPack.polycamAlt}
-              className="w-full max-w-[520px] h-auto rounded-lg border border-[#cfc9be] bg-white p-2"
+              className="w-full max-w-[520px] h-auto rounded-lg border border-[rgb(var(--c-cfc9be))] bg-white p-2"
             />
-            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+            <p className="mt-2 text-[11px] font-mono text-[rgb(var(--c-525252))] text-center">
               {renderPack.polycamCaption}
             </p>
           </div>
@@ -743,9 +743,9 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
             <img
               src={`${renderPack.dir}/${renderPack.comparisonFile}?${renderPack.v}`}
               alt={renderPack.comparisonAlt}
-              className="w-full h-auto rounded-lg border border-[#cfc9be]"
+              className="w-full h-auto rounded-lg border border-[rgb(var(--c-cfc9be))]"
             />
-            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+            <p className="mt-2 text-[11px] font-mono text-[rgb(var(--c-525252))] text-center">
               {renderPack.comparisonCaption}
             </p>
           </div>
@@ -754,12 +754,12 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {/* 3D SUITE PREVIEW & GENERATION PROMPT PLACEHOLDER FOR ALL UNRENDERED UNITS */}
         {previewMode === 'suite_3d_placeholder' && !hasVerifiedRenders && (
           <div className="w-full max-w-[740px] space-y-4">
-            <div className="rounded-lg border border-[#cfc9be] bg-[#dcd7ce] p-3 flex flex-col items-center">
+            <div className="rounded-lg border border-[rgb(var(--c-cfc9be))] bg-[rgb(var(--c-dcd7ce))] p-3 flex flex-col items-center">
               <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span className="text-[12px] text-[#44403c]">
+                <span className="text-[12px] text-[rgb(var(--c-44403c))]">
                   No measured model for this room yet. This sketch follows the room type, not a scan.
                 </span>
-                <span className="text-[11px] font-mono text-[#44403c]">
+                <span className="text-[11px] font-mono text-[rgb(var(--c-44403c))]">
                   {room.building.toUpperCase()} {room.roomNumber} • {manifest.bedCount} Blue Beds
                 </span>
               </div>
@@ -874,21 +874,21 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
             </div>
 
             {/* Copyable 3D Generation Prompt Card */}
-            <div className="rounded-lg border border-[#bdb6a8] bg-[#19191b] text-[#ededed] p-3.5 space-y-2.5">
+            <div className="rounded-lg border border-[rgb(var(--c-bdb6a8))] bg-[rgb(var(--c-19191b))] text-[rgb(var(--c-ededed))] p-3.5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-mono text-[#f7931a] font-semibold">
+                <span className="text-[11px] font-mono text-[rgb(var(--c-f7931a))] font-semibold">
                   READY-TO-RUN BLENDER / 3D GENERATION PROMPT FOR {room.building.toUpperCase()} {room.roomNumber}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyPrompt}
-                  className="px-2.5 py-1 rounded bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[11px] font-mono text-[#ededed] inline-flex items-center gap-1.5"
+                  className="px-2.5 py-1 rounded bg-[rgb(var(--c-232325))] hover:bg-[rgb(var(--c-2e2e32))] border hairline-border text-[11px] font-mono text-[rgb(var(--c-ededed))] inline-flex items-center gap-1.5"
                 >
-                  {copiedPrompt ? <Check className="w-3.5 h-3.5 text-[#22c55e]" /> : <Copy className="w-3.5 h-3.5 text-[#38bdf8]" />}
+                  {copiedPrompt ? <Check className="w-3.5 h-3.5 text-[rgb(var(--c-22c55e))]" /> : <Copy className="w-3.5 h-3.5 text-[rgb(var(--c-38bdf8))]" />}
                   <span>{copiedPrompt ? 'Copied!' : 'Copy 3D Prompt'}</span>
                 </button>
               </div>
-              <pre className="text-[11px] font-mono text-[#c7c7cc] whitespace-pre-wrap bg-[#141415] p-3 rounded border hairline-border leading-relaxed">
+              <pre className="text-[11px] font-mono text-[rgb(var(--c-c7c7cc))] whitespace-pre-wrap bg-[rgb(var(--c-141415))] p-3 rounded border hairline-border leading-relaxed">
                 {generationPrompt}
               </pre>
             </div>
@@ -898,17 +898,17 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         {(previewMode === 'interactive_after' || previewMode === 'interactive_before') && renderPack && (
           <div className="w-full max-w-[680px] flex flex-col items-center">
             {room.roomNumber !== renderPack.code && (
-              <span className="mb-2 px-2.5 py-0.5 rounded bg-[#18181b] text-[#38bdf8] text-[10px] font-mono font-semibold">
+              <span className="mb-2 px-2.5 py-0.5 rounded bg-[rgb(var(--c-18181b))] text-[rgb(var(--c-38bdf8))] text-[10px] font-mono font-semibold">
                 {isMirrored ? `FLIP-X MIRROR OF MASTER SAND ${renderPack.code}` : `SAME LAYOUT AS MASTER SAND ${renderPack.code}`} — VERIFY ON SITE
               </span>
             )}
             <img
               src={`${renderPack.dir}/Sand_${renderPack.code}_${isBefore ? 'TopDown_Before' : 'Ortho_2D'}.jpg?${renderPack.v}`}
               alt={`Sand ${renderPack.code} ${isBefore ? 'as-scanned' : 'clean'} 2D floor plan`}
-              className="w-full max-w-[560px] h-auto rounded-lg border border-[#cfc9be]"
+              className="w-full max-w-[560px] h-auto rounded-lg border border-[rgb(var(--c-cfc9be))]"
               style={{ transform: isMirrored && room.roomNumber !== renderPack.code ? 'scaleX(-1)' : undefined }}
             />
-            <p className="mt-2 text-[11px] font-mono text-[#525252] text-center">
+            <p className="mt-2 text-[11px] font-mono text-[rgb(var(--c-525252))] text-center">
               Real Blender 2D render of master Sand {renderPack.code} ({isBefore ? 'before furniture clean-up' : 'clean standard'}).
             </p>
           </div>
@@ -916,7 +916,7 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
 
         {(previewMode === 'interactive_after' || previewMode === 'interactive_before') && !renderPack && (
           <div className="w-full max-w-[680px]">
-            <p className="mb-2 text-[12px] text-[#44403c] text-center">
+            <p className="mb-2 text-[12px] text-[rgb(var(--c-44403c))] text-center">
               Sketch of the {room.archetype.replace(/_/g, ' ')} type. It is not this room’s measured layout.
             </p>
             {hasVerified1102Renders ? (
@@ -1724,19 +1724,19 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
         )}
 
         {/* Live Overlay Badges & CAD/3D Downloads */}
-        <div className="mt-3 w-full max-w-[740px] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#525252]">
+        <div className="mt-3 w-full max-w-[740px] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[rgb(var(--c-525252))]">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="px-2 py-0.5 rounded bg-[#ded9d0] text-[#171717] font-semibold">
+            <span className="px-2 py-0.5 rounded bg-[rgb(var(--c-ded9d0))] text-[rgb(var(--c-171717))] font-semibold">
               Beds: {manifest.bedCount} ({bedrooms.map((b) => b.code).join(', ') || '-1'})
             </span>
-            <span className="px-2 py-0.5 rounded bg-[#ded9d0] text-[#171717]">
+            <span className="px-2 py-0.5 rounded bg-[rgb(var(--c-ded9d0))] text-[rgb(var(--c-171717))]">
               {hasVerified1102Renders
                 ? 'Twin XL (38.5"×84.5" Frame / 36"×80" Blue)'
                 : isApartment
                 ? 'Full Bed (54.5"×80" Blue)'
                 : 'Twin XL (36"×80" Blue)'}
             </span>
-            <span className="px-2 py-0.5 rounded bg-[#ded9d0] text-[#171717]">
+            <span className="px-2 py-0.5 rounded bg-[rgb(var(--c-ded9d0))] text-[rgb(var(--c-171717))]">
               {manifest.totalMovablePieces} Furniture Pieces • {bathrooms.length} Baths
             </span>
           </div>
@@ -1746,34 +1746,34 @@ export const OverheadBlueprintPreview: React.FC<Props> = ({
               <a
                 href={`${renderPack.dir}/${renderPack.code}.jpg?${renderPack.v}`}
                 download={`${renderPack.code}.jpg`}
-                className="px-2 py-0.5 rounded bg-[#18181b] text-[#f7931a] hover:bg-[#27272a] font-semibold"
+                className="px-2 py-0.5 rounded bg-[rgb(var(--c-18181b))] text-[rgb(var(--c-f7931a))] hover:bg-[rgb(var(--c-27272a))] font-semibold"
               >
                 ↓ {renderPack.code}.jpg (Ultra-HD JPEG)
               </a>
               <a
                 href={`${renderPack.dir}/${renderPack.code}.png?${renderPack.v}`}
                 download={`${renderPack.code}.png`}
-                className="px-2 py-0.5 rounded bg-[#18181b] text-[#38bdf8] hover:bg-[#27272a]"
+                className="px-2 py-0.5 rounded bg-[rgb(var(--c-18181b))] text-[rgb(var(--c-38bdf8))] hover:bg-[rgb(var(--c-27272a))]"
               >
                 ↓ {renderPack.code}.png (2800×3360 PNG)
               </a>
               <a
                 href={`${renderPack.dir}/${renderPack.glbFile}?${renderPack.v}`}
                 download={renderPack.glbFile}
-                className="px-2 py-0.5 rounded bg-[#18181b] text-[#ededed] hover:bg-[#27272a]"
+                className="px-2 py-0.5 rounded bg-[rgb(var(--c-18181b))] text-[rgb(var(--c-ededed))] hover:bg-[rgb(var(--c-27272a))]"
               >
                 ↓ .GLB 3D
               </a>
               <a
                 href={`${renderPack.dir}/${renderPack.dxfFile}?${renderPack.v}`}
                 download={renderPack.dxfFile}
-                className="px-2 py-0.5 rounded bg-[#18181b] text-[#ededed] hover:bg-[#27272a]"
+                className="px-2 py-0.5 rounded bg-[rgb(var(--c-18181b))] text-[rgb(var(--c-ededed))] hover:bg-[rgb(var(--c-27272a))]"
               >
                 ↓ .DXF CAD
               </a>
             </div>
           ) : (
-            <span className="text-[#525252]">
+            <span className="text-[rgb(var(--c-525252))]">
               Common: {livingMetrics.lenFt}' × {livingMetrics.widFt}' ({livingMetrics.areaSqFt} sq ft)
             </span>
           )}

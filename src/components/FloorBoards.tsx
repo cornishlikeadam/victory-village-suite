@@ -15,11 +15,11 @@ const STATUS_SHORT: Record<RoomStatus, string> = {
 const DONE: RoomStatus[] = ['rendered_uploaded', 'measured', 'cloned_archetype'];
 
 const STATUS_COLOR: Record<RoomStatus, string> = {
-  rendered_uploaded: 'text-[#4cc38a]',
-  measured: 'text-[#f7931a]',
-  cloned_archetype: 'text-[#cfc9be]',
-  occupied_skip: 'text-[#ff8b8e]',
-  unvisited: 'text-[#85858b]',
+  rendered_uploaded: 'text-[rgb(var(--c-4cc38a))]',
+  measured: 'text-[rgb(var(--c-f7931a))]',
+  cloned_archetype: 'text-[rgb(var(--c-cfc9be))]',
+  occupied_skip: 'text-[rgb(var(--c-ff8b8e))]',
+  unvisited: 'text-[rgb(var(--c-85858b))]',
 };
 
 
@@ -92,10 +92,10 @@ export function FloorBoards({
 
   return (
     <section className="space-y-5" aria-label="Floor boards">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-[12px] bg-[#19191b] border hairline-border">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-[12px] bg-[rgb(var(--c-19191b))] border hairline-border">
         <div>
-          <p className="text-[12px] font-mono text-[#f7931a]">FLOOR BOARDS</p>
-          <h2 className="text-[22px] font-medium text-[#ededed]">Board per floor, room by room</h2>
+          <p className="text-[12px] font-mono text-[rgb(var(--c-f7931a))]">FLOOR BOARDS</p>
+          <h2 className="text-[22px] font-medium text-[rgb(var(--c-ededed))]">Board per floor, room by room</h2>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(['sand', 'sail', 'surf'] as BuildingId[]).map((b) => (
@@ -104,7 +104,7 @@ export function FloorBoards({
               type="button"
               onClick={() => setBuilding(b)}
               className={`min-h-11 md:min-h-0 px-3 py-1.5 rounded-[8px] border text-[12px] capitalize ${
-                building === b ? 'bg-[#f7931a] text-[#141415] border-[#f7931a]' : 'hairline-border text-[#a1a1a6] hover:text-[#ededed]'
+                building === b ? 'bg-[rgb(var(--c-f7931a))] text-[rgb(var(--c-141415))] border-[rgb(var(--c-f7931a))]' : 'hairline-border text-[rgb(var(--c-a1a1a6))] hover:text-[rgb(var(--c-ededed))]'
               }`}
             >
               {b}
@@ -113,11 +113,11 @@ export function FloorBoards({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 p-3 rounded-[12px] bg-[#141415] border hairline-border">
+      <div className="flex flex-wrap items-center gap-1.5 p-3 rounded-[12px] bg-[rgb(var(--c-141415))] border hairline-border">
         <button
           type="button"
           onClick={() => setFloorFilter('all')}
-          className={`px-2.5 py-1 rounded-[6px] text-[12px] font-mono ${floorFilter === 'all' ? 'bg-[#232325] text-[#ededed]' : 'text-[#85858b]'}`}
+          className={`px-2.5 py-1 rounded-[6px] text-[12px] font-mono ${floorFilter === 'all' ? 'bg-[rgb(var(--c-232325))] text-[rgb(var(--c-ededed))]' : 'text-[rgb(var(--c-85858b))]'}`}
         >
           All floors
         </button>
@@ -126,7 +126,7 @@ export function FloorBoards({
             key={fl}
             type="button"
             onClick={() => setFloorFilter(fl)}
-            className={`px-2.5 py-1 rounded-[6px] text-[12px] font-mono ${floorFilter === fl ? 'bg-[#232325] text-[#f7931a]' : 'text-[#85858b]'}`}
+            className={`px-2.5 py-1 rounded-[6px] text-[12px] font-mono ${floorFilter === fl ? 'bg-[rgb(var(--c-232325))] text-[rgb(var(--c-f7931a))]' : 'text-[rgb(var(--c-85858b))]'}`}
           >
             Floor {fl}
           </button>
@@ -139,20 +139,20 @@ export function FloorBoards({
         const doneCount = floorRooms.filter((r) => DONE.includes(r.status)).length;
         const notDoneAll = floorRooms.filter((r) => !DONE.includes(r.status));
         return (
-          <div key={floorNum} className="vv-rise p-4 rounded-[12px] bg-[#19191b] border hairline-border space-y-3">
+          <div key={floorNum} className="vv-rise p-4 rounded-[12px] bg-[rgb(var(--c-19191b))] border hairline-border space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b hairline-border">
-              <span className="font-mono text-[14px] font-semibold text-[#ededed]">
+              <span className="font-mono text-[14px] font-semibold text-[rgb(var(--c-ededed))]">
                 {building.toUpperCase()} — FLOOR {floorNum}
               </span>
-              <span className="font-mono text-[12px] text-[#85858b]">
+              <span className="font-mono text-[12px] text-[rgb(var(--c-85858b))]">
                 {doneCount}/{floorRooms.length} done · {floorRooms.length - doneCount} not done
               </span>
             </div>
 
             {notDoneAll.length > 0 && (
-              <p className="text-[12px] text-[#a1a1a6]">
+              <p className="text-[12px] text-[rgb(var(--c-a1a1a6))]">
                 Not done on this floor:{' '}
-                <span className="font-mono text-[#e9b44c]">{notDoneAll.map((r) => r.roomNumber).join(', ')}</span>
+                <span className="font-mono text-[rgb(var(--c-e9b44c))]">{notDoneAll.map((r) => r.roomNumber).join(', ')}</span>
               </p>
             )}
 
@@ -163,37 +163,37 @@ export function FloorBoards({
                 const starrezFile = starrezFileByRoom.get(room.roomNumber) || '—';
                 const rendered = room.status === 'rendered_uploaded';
                 return (
-                  <article key={room.id} className="p-3 rounded-[10px] border hairline-border bg-[#141415] space-y-2">
+                  <article key={room.id} className="p-3 rounded-[10px] border hairline-border bg-[rgb(var(--c-141415))] space-y-2">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-mono text-[15px] font-semibold text-[#ededed] tabular-nums">{room.roomNumber}</span>
+                      <span className="font-mono text-[15px] font-semibold text-[rgb(var(--c-ededed))] tabular-nums">{room.roomNumber}</span>
                       <span className={`font-mono text-[11px] ${STATUS_COLOR[room.status]}`}>{STATUS_SHORT[room.status]}</span>
                     </div>
-                    <p className="text-[12px] text-[#a1a1a6] leading-[17px]">{archetype}</p>
-                    <p className="text-[12px] font-mono text-[#ededed]">
+                    <p className="text-[12px] text-[rgb(var(--c-a1a1a6))] leading-[17px]">{archetype}</p>
+                    <p className="text-[12px] font-mono text-[rgb(var(--c-ededed))]">
                       {dimensionsOf(room)} · {room.subRooms?.length || 0} spaces
                     </p>
                     <div className="text-[11px] space-y-1">
-                      <p className="text-[#85858b]">
+                      <p className="text-[rgb(var(--c-85858b))]">
                         Rendered views:{' '}
-                        <span className={rendered ? 'text-[#4cc38a]' : 'text-[#85858b]'}>{rendered ? 'marked in OneDrive' : 'not marked'}</span>
+                        <span className={rendered ? 'text-[rgb(var(--c-4cc38a))]' : 'text-[rgb(var(--c-85858b))]'}>{rendered ? 'marked in OneDrive' : 'not marked'}</span>
                       </p>
-                      <p className="text-[#85858b]">
-                        StarRez: <span className="font-mono text-[#e9b44c]">{starrezFile}</span>
+                      <p className="text-[rgb(var(--c-85858b))]">
+                        StarRez: <span className="font-mono text-[rgb(var(--c-e9b44c))]">{starrezFile}</span>
                       </p>
-                      {reason && <p className="text-[#e9b44c]">Why not done: {reason}</p>}
+                      {reason && <p className="text-[rgb(var(--c-e9b44c))]">Why not done: {reason}</p>}
                     </div>
                     <div className="flex gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => onSelectRoom?.(room.id)}
-                        className="min-h-11 md:min-h-0 px-2.5 py-1 rounded-[6px] border hairline-border bg-[#232325] text-[12px] text-[#ededed] hover:bg-[#2e2e32]"
+                        className="min-h-11 md:min-h-0 px-2.5 py-1 rounded-[6px] border hairline-border bg-[rgb(var(--c-232325))] text-[12px] text-[rgb(var(--c-ededed))] hover:bg-[rgb(var(--c-2e2e32))]"
                       >
                         Open room
                       </button>
                       <button
                         type="button"
                         onClick={() => onSelectRoom?.(room.id)}
-                        className="min-h-11 md:min-h-0 px-2.5 py-1 rounded-[6px] border hairline-border bg-[#232325] text-[12px] text-[#ededed] hover:bg-[#2e2e32]"
+                        className="min-h-11 md:min-h-0 px-2.5 py-1 rounded-[6px] border hairline-border bg-[rgb(var(--c-232325))] text-[12px] text-[rgb(var(--c-ededed))] hover:bg-[rgb(var(--c-2e2e32))]"
                       >
                         Board
                       </button>

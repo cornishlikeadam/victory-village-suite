@@ -37,16 +37,16 @@ export const SuiteFurnitureManifestCard: React.FC<Props> = ({ room, compact = fa
   ];
 
   return (
-    <div className="rounded-[12px] bg-[#19191b] border hairline-border overflow-hidden">
+    <div className="rounded-[12px] bg-[rgb(var(--c-19191b))] border hairline-border overflow-hidden">
       {/* Header */}
-      <div className="px-4 py-3 border-b hairline-border bg-[#141415] flex flex-wrap items-center justify-between gap-2">
+      <div className="px-4 py-3 border-b hairline-border bg-[rgb(var(--c-141415))] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <PackageCheck className="w-4 h-4 text-[#f7931a]" />
-          <h3 className="text-[14px] font-medium text-[#ededed]">
+          <PackageCheck className="w-4 h-4 text-[rgb(var(--c-f7931a))]" />
+          <h3 className="text-[14px] font-medium text-[rgb(var(--c-ededed))]">
             Total Suite Furniture Inventory — {room.building.toUpperCase()} {room.roomNumber}
           </h3>
         </div>
-        <span className="text-[11px] font-mono text-[#38bdf8]">
+        <span className="text-[11px] font-mono text-[rgb(var(--c-38bdf8))]">
           {manifest.bedTypeSummary}
         </span>
       </div>
@@ -58,14 +58,14 @@ export const SuiteFurnitureManifestCard: React.FC<Props> = ({ room, compact = fa
             key={b.label}
             className={`px-2.5 py-2 rounded-[8px] border text-center ${
               b.highlight
-                ? 'bg-[#f7931a]/15 border-[#f7931a]/50 text-[#e9b44c]'
-                : 'bg-[#141415] hairline-border text-[#ededed]'
+                ? 'bg-[rgb(var(--c-f7931a)/0.15)] border-[rgb(var(--c-f7931a)/0.5)] text-[rgb(var(--c-e9b44c))]'
+                : 'bg-[rgb(var(--c-141415))] hairline-border text-[rgb(var(--c-ededed))]'
             }`}
           >
             <div className="text-[18px] font-mono font-semibold tabular-nums leading-tight">
               {b.value}
             </div>
-            <div className="text-[10px] font-mono text-[#a1a1a6] mt-0.5 uppercase tracking-wide">
+            <div className="text-[10px] font-mono text-[rgb(var(--c-a1a1a6))] mt-0.5 uppercase tracking-wide">
               {b.label}
             </div>
           </div>
@@ -81,29 +81,29 @@ export const SuiteFurnitureManifestCard: React.FC<Props> = ({ room, compact = fa
 
           return (
             <div key={zone} className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#f7931a] uppercase tracking-wide">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[rgb(var(--c-f7931a))] uppercase tracking-wide">
                 <span>{zone}</span>
                 <span>{zoneQty} items</span>
               </div>
-              <div className="rounded-[8px] border hairline-border overflow-hidden divide-y divide-[#ededed]/[0.06] bg-[#141415]">
+              <div className="rounded-[8px] border hairline-border overflow-hidden divide-y divide-[rgb(var(--c-ededed)/0.06)] bg-[rgb(var(--c-141415))]">
                 {rows.map((item) => (
                   <div
                     key={item.name}
                     className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="px-2 py-0.5 rounded bg-[#232325] text-[#38bdf8] font-mono font-semibold text-[11px] tabular-nums shrink-0">
+                      <span className="px-2 py-0.5 rounded bg-[rgb(var(--c-232325))] text-[rgb(var(--c-38bdf8))] font-mono font-semibold text-[11px] tabular-nums shrink-0">
                         ×{item.quantity}
                       </span>
                       <div className="min-w-0">
-                        <div className="text-[#ededed] font-medium truncate">{item.name}</div>
-                        <div className="text-[11px] text-[#85858b]">
+                        <div className="text-[rgb(var(--c-ededed))] font-medium truncate">{item.name}</div>
+                        <div className="text-[11px] text-[rgb(var(--c-85858b))]">
                           {item.finish}
                           {item.notes ? ` • ${item.notes}` : ''}
                         </div>
                       </div>
                     </div>
-                    <span className="font-mono text-[11px] text-[#c7c7cc] tabular-nums shrink-0">
+                    <span className="font-mono text-[11px] text-[rgb(var(--c-c7c7cc))] tabular-nums shrink-0">
                       {item.dimensions}
                     </span>
                   </div>

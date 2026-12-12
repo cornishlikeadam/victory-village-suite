@@ -14,6 +14,7 @@ import {
   Info,
   Layers,
   LayoutGrid,
+  Map,
   Plus,
   RefreshCw,
   Ruler,
@@ -55,6 +56,7 @@ import { VillagePad } from './components/VillagePad';
 import { CanvasApp } from './canvas/CanvasApp';
 
 const DrawHome = React.lazy(() => import('./tldraw/DrawHome').then((mod) => ({ default: mod.DrawHome })));
+const SpatialHome = React.lazy(() => import('./spatial/SpatialHome').then((mod) => ({ default: mod.SpatialHome })));
 import { RoomWorkspace } from './components/RoomWorkspace';
 import { matchRooms } from './utils/roomLookup';
 import { OneDriveFlashUploadCard } from './components/OneDriveFlashUploadCard';
@@ -95,7 +97,7 @@ function importProblem(parsed: unknown, current: RoomRecord[]) {
 const STORAGE_KEY = 'scad_victory_village_rooms_v4_zoomdocs';
 const HOURS_STORAGE_KEY = 'scad_victory_village_hours_v3';
 
-type TabId = 'pad' | 'workspace' | 'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas' | 'boards';
+type TabId = 'pad' | 'workspace' | 'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas' | 'boards' | 'spatial';
 const TAB_HASH: Record<TabId, string> = {
   pad: 'pad',
   directory_suite: 'rooms',
@@ -104,6 +106,7 @@ const TAB_HASH: Record<TabId, string> = {
   field_calculator: 'measurements',
   starrez_deduplicator: 'starrez',
   furniture_formulas: 'furniture',
+  spatial: 'spatial',
 };
 const TAB_LABEL: Record<TabId, string> = {
   pad: 'Pad',
@@ -113,6 +116,7 @@ const TAB_LABEL: Record<TabId, string> = {
   field_calculator: 'Measurements',
   starrez_deduplicator: 'StarRez files',
   furniture_formulas: 'Furniture',
+  spatial: 'Campus Memory',
 };
 function tabFromHash(): TabId {
   const h = typeof window === 'undefined' ? '' : window.location.hash.replace('#', '');
@@ -228,7 +232,9 @@ export function App() {
   useEffect(() => {
     document.title = activeTab === 'pad'
       ? (homeSurface === 'pad' ? 'Victory Village · Pad' : homeSurface === 'draw' ? 'Victory Village · Draw' : 'Victory Village')
-      : `${TAB_LABEL[activeTab]} · Victory Village`;
+      : activeTab === 'spatial'
+        ? 'Victory Village · Campus Memory'
+        : `${TAB_LABEL[activeTab]} · Victory Village`;
     if (prevTabRef.current === activeTab) return;
     prevTabRef.current = activeTab;
     if (!clickNavRef.current) return;
@@ -730,6 +736,18 @@ export function App() {
               <span>Pad</span>
             </button>
             <button
+              aria-current={activeTab === 'spatial' ? 'page' : undefined}
+              onClick={() => { setActiveTab('spatial'); setMenuOpen(false); }}
+              className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+                activeTab === 'spatial'
+                  ? 'bg-[rgb(var(--c-232325))] text-[rgb(var(--c-ededed))] surface-inset'
+                  : 'text-[rgb(var(--c-a1a1a6))] hover:text-[rgb(var(--c-ededed))]'
+              }`}
+            >
+              <Map className="w-3.5 h-3.5 text-[rgb(var(--c-f7931a))]" />
+              <span>Campus</span>
+            </button>
+            <button
               aria-current={activeTab === 'directory_suite' ? 'page' : undefined}
               onClick={() => { setActiveTab('directory_suite'); setMenuOpen(false); }}
               className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
@@ -861,9 +879,9 @@ export function App() {
       <main
         id="main"
         tabIndex={-1}
-        className={`flex-1 w-full min-w-0 focus:outline-none ${activeTab === 'pad' ? '' : 'max-w-[1560px] mx-auto px-4 sm:px-6 py-6 space-y-6'}`}
+        className={`flex-1 w-full min-w-0 focus:outline-none ${activeTab === 'pad' || activeTab === 'spatial' ? '' : 'max-w-[1560px] mx-auto px-4 sm:px-6 py-6 space-y-6'}`}
       >
-        {activeTab !== 'pad' && (
+        {activeTab !== 'pad' && activeTab !== 'spatial' && (
           <div className="vv-backbar">
             <button type="button" onClick={backToPad}>
               <span aria-hidden="true">←</span> Back to the Pad
@@ -1049,6 +1067,23 @@ export function App() {
         {/* ===================================================================== */}
         {/* PAD: mind-map panel board (restored from Gemini checkout)           */}
         {/* ===================================================================== */}
+        {activeTab === 'spatial' && (
+          <React.Suspense fallback={<p id="page-title" tabIndex={-1} style={{ padding: 24 }}>Opening Campus Memory.</p>}>
+            <SpatialHome
+              rooms={rooms}
+              initialRoomId={selectedRoomId}
+              oneDriveUrl={ONEDRIVE_FLOOR_PLAN_URL}
+              onOpenTab={(tab) => setActiveTab(tab)}
+              onSelectRoom={(roomId) => {
+                const room = rooms.find((item) => item.id === roomId);
+                if (!room) return;
+                setActiveBuilding(room.building);
+                setSelectedRoomId(room.id);
+                setActiveSubRoomCode('ALL');
+              }}
+            />
+          </React.Suspense>
+        )}
         {activeTab === 'pad' && homeSurface === 'canvas' && (
           <CanvasApp
             rooms={rooms}

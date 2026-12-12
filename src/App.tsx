@@ -48,6 +48,7 @@ import {
 import { OverheadBlueprintPreview } from './components/OverheadBlueprintPreview';
 import { SuiteFurnitureManifestCard } from './components/SuiteFurnitureManifestCard';
 import { FurnitureFitCard } from './components/FurnitureFitCard';
+import { FloorBoards } from './components/FloorBoards';
 import { matchRooms } from './utils/roomLookup';
 import { OneDriveFlashUploadCard } from './components/OneDriveFlashUploadCard';
 
@@ -129,7 +130,11 @@ export function App() {
   const [rooms, setRooms] = useState<RoomRecord[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // Never boot a crashing, empty or corrupt room list; keep any real saved rooms.
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
     } catch {
       // ignore storage errors
     }
@@ -138,7 +143,7 @@ export function App() {
 
   const [activeBuilding, setActiveBuilding] = useState<BuildingId>('sand');
   const [activeTab, setActiveTab] = useState<
-    'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas'
+    'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas' | 'boards'
   >('directory_suite');
   const [selectedRoomId, setSelectedRoomId] = useState<string>('sand-1101');
   const [roomInspectorOpen, setRoomInspectorOpen] = useState<boolean>(true);
@@ -300,9 +305,10 @@ export function App() {
 
   // Selected sub-room for quick single-tab editing (e.g., Room C, Room D, Room E, Room F, or COMMON)
   const activeSubRoomsToShow = useMemo(() => {
-    if (activeSubRoomCode === 'ALL') return selectedRoom.subRooms;
-    const match = selectedRoom.subRooms.filter((sr) => sr.code === activeSubRoomCode);
-    return match.length > 0 ? match : selectedRoom.subRooms;
+    const subRooms = selectedRoom?.subRooms || [];
+    if (activeSubRoomCode === 'ALL') return subRooms;
+    const match = subRooms.filter((sr) => sr.code === activeSubRoomCode);
+    return match.length > 0 ? match : subRooms;
   }, [selectedRoom, activeSubRoomCode]);
 
   const currentBuildingMeta = BUILDINGS[activeBuilding];
@@ -617,6 +623,17 @@ export function App() {
               <span>Rooms</span>
             </button>
             <button
+              onClick={() => { setActiveTab('boards'); setMenuOpen(false); }}
+              className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+                activeTab === 'boards'
+                  ? 'bg-[#232325] text-[#ededed] surface-inset'
+                  : 'text-[#a1a1a6] hover:text-[#ededed]'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5 text-[#a1a1a6]" />
+              <span>Boards</span>
+            </button>
+            <button
               onClick={() => { setActiveTab('field_calculator'); setMenuOpen(false); }}
               className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'field_calculator'
@@ -708,16 +725,28 @@ export function App() {
         {/* Opening: what this site is, and how far each building has come */}
         <section
           aria-labelledby="hero-title"
-          className="vv-rise rounded-[16px] border hairline-border bg-[#0f0f10] p-4"
+          className="vv-rise relative overflow-hidden rounded-[16px] border border-[#f7931a]/25 bg-[#0f0f10] p-5 sm:p-8"
         >
-          <div className="space-y-4">
-            <div className="space-y-1.5 max-w-[52rem]">
-              <p className="text-[12px] text-[#85858b]">SCADhome · Victory Village</p>
-              <h1 id="hero-title" className="font-serif text-[24px] sm:text-[28px] leading-tight tracking-[-0.01em] text-[#ededed]">
-                Victory Village rooms
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-60"
+            style={{
+              backgroundImage:
+                'linear-gradient(rgba(247,147,26,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(247,147,26,0.07) 1px, transparent 1px)',
+              backgroundSize: '28px 28px',
+              maskImage: 'linear-gradient(115deg, black 0%, transparent 70%)',
+              WebkitMaskImage: 'linear-gradient(115deg, black 0%, transparent 70%)',
+            }}
+          />
+          <div className="relative space-y-6">
+            <div className="space-y-3 max-w-[52rem]">
+              <p className="text-[12px] font-mono uppercase tracking-[0.14em] text-[#f7931a]">SCADhome · Victory Village</p>
+              <h1 id="hero-title" className="font-serif text-[30px] sm:text-[44px] leading-[1.08] tracking-[-0.02em] text-[#ededed]">
+                Every room at Victory Village, modeled in 3D, building by building.
               </h1>
-              <p className="text-[13px] leading-[20px] text-[#a1a1a6]">
-                Sand · Sail · Surf · measured + 3D. Find a room or pick a building.
+              <p className="text-[15px] sm:text-[16px] leading-[25px] text-[#a1a1a6]">
+                Sand, Sail and Surf on one map. Find a room, open its 3D views, and get the OneDrive folder and file
+                names for its pictures. Pick a building, then tap a room to see its sizes, its furniture and its 3D views.
               </p>
             </div>
 
@@ -858,6 +887,22 @@ export function App() {
           </details>
         </section>
 
+
+        {/* ===================================================================== */}
+        {/* BOARDS: per-floor boards, room by room, honest done + not-done      */}
+        {/* ===================================================================== */}
+        {activeTab === 'boards' && (
+          <FloorBoards
+            rooms={rooms}
+            building={activeBuilding}
+            onSelectRoom={(roomId) => {
+              setSelectedRoomId(roomId);
+              setRoomInspectorOpen(true);
+              setActiveTab('directory_suite');
+              setActiveSubRoomCode('ALL');
+            }}
+          />
+        )}
 
         {/* ===================================================================== */}
         {/* TAB 1: INTERACTIVE FLOOR MATRIX & FIELD INSPECTOR SPLIT               */}

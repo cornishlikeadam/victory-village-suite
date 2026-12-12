@@ -21,7 +21,7 @@ import { SAND_OWN_RENDER_PACKS } from '../data/sandOwnRenders';
 import type { BuildingId, RoomRecord, RoomStatus } from '../types';
 import './field-studio.css';
 
-export type PadTab = 'workspace' | 'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas';
+export type PadTab = 'workspace' | 'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas' | 'boards';
 
 type Props = {
   rooms: RoomRecord[];
@@ -31,49 +31,58 @@ type Props = {
   onSelectRoom: (room: RoomRecord) => void;
   onOpenBuilding: (building: BuildingId) => void;
   onOpenTab: (tab: PadTab) => void;
+  /** Select a room and open it in Rooms. */
+  onOpenRoom: (room: RoomRecord) => void;
   onImport: () => void;
   onExportCsv: () => void;
   onExportJson: () => void;
   importStatus?: string;
 };
 
-type BoxId = 'workspace' | 'sand' | 'sail' | 'surf' | 'room' | 'measure' | 'files' | 'math' | 'cloud' | 'source' | 'export';
+type BoxId = 'attention' | 'boards' | 'workspace' | 'sand' | 'sail' | 'surf' | 'room' | 'measure' | 'files' | 'math' | 'cloud' | 'source' | 'export';
 type Pos = { x: number; y: number };
 
 const BOX_W = 300;
 const SEED_W = 230;
 const SEED_H = 60;
-const LAYOUT_KEY = 'vv-pad-layout-v1';
+const LAYOUT_KEY = 'vv-pad-layout-v2';
+const CAMERA_KEY = 'vv-pad-camera-v1';
 const VIEW_KEY = 'vv-pad-view-v1';
 
 // World coordinates of each box's top-left corner. The seed sits at 0,0.
+// Columns are 300 wide with 40 between them; the first two rows are what a manager needs first.
 const DEFAULT_LAYOUT: Record<BoxId, Pos> = {
-  // Main flow: buildings above the seed, the chosen room and its tools below.
-  sand: { x: -490, y: -330 },
-  sail: { x: -150, y: -330 },
-  surf: { x: 190, y: -330 },
-  room: { x: -490, y: 84 },
-  measure: { x: -150, y: 84 },
-  files: { x: 190, y: 84 },
-  // Reference boxes to the right; Fit shows them all.
-  cloud: { x: 560, y: -330 },
-  math: { x: 900, y: -330 },
-  source: { x: 560, y: 680 },
-  workspace: { x: 560, y: 84 },
-  export: { x: 900, y: 84 },
+  // Above the seed: the three buildings and what needs attention.
+  attention: { x: -660, y: -400 },
+  sand: { x: -320, y: -400 },
+  sail: { x: 20, y: -400 },
+  surf: { x: 360, y: -400 },
+  // Below the seed: the selected unit and the pages that work on it.
+  room: { x: -660, y: 70 },
+  workspace: { x: -320, y: 70 },
+  boards: { x: 20, y: 70 },
+  measure: { x: 360, y: 70 },
+  // Reference tools further right; Fit shows them all.
+  files: { x: 720, y: -400 },
+  math: { x: 1060, y: -400 },
+  cloud: { x: 720, y: 70 },
+  source: { x: 1060, y: 70 },
+  export: { x: 1400, y: -400 },
 };
-const MAIN_BOXES: BoxId[] = ['sand', 'sail', 'surf', 'room', 'measure', 'files', 'workspace'];
+const MAIN_BOXES: BoxId[] = ['sand', 'sail', 'surf', 'attention', 'room', 'workspace', 'boards', 'measure'];
 
 const EDGE_LABEL: Record<BoxId, string> = {
-  workspace: 'work together',
-  sand: 'buildings',
-  sail: 'buildings',
-  surf: 'buildings',
-  room: 'open room',
-  measure: 'measure',
-  files: 'deliver',
-  math: 'math',
-  cloud: 'files',
+  attention: 'needs attention',
+  boards: 'floors',
+  workspace: 'tasks',
+  sand: 'building',
+  sail: 'building',
+  surf: 'building',
+  room: 'selected unit',
+  measure: 'sizes',
+  files: 'StarRez',
+  math: 'furniture',
+  cloud: 'OneDrive',
   source: 'source',
   export: 'backup',
 };
@@ -184,9 +193,11 @@ type BoxProps = {
   children: React.ReactNode;
   style?: React.CSSProperties;
   className?: string;
+  /** Hide the title and status line (the tag already names the panel). */
+  compact?: boolean;
 };
 
-function PadBox({ id, tag, tagColor, address, title, status, highlight, onDragStart, action, children, style, className = '' }: BoxProps) {
+function PadBox({ id, tag, tagColor, address, title, status, highlight, onDragStart, action, children, style, className = '', compact = false }: BoxProps) {
   return (
     <article
       aria-label={title}
@@ -211,10 +222,10 @@ function PadBox({ id, tag, tagColor, address, title, status, highlight, onDragSt
       </div>
       <div className="field-window-content flex-1 p-3">{children}</div>
       <div className="field-window-foot px-3 pb-3 space-y-2">
-        <h3 className="text-[0.9375rem] font-semibold leading-[1.25rem] text-[rgb(var(--c-ededed))]">{title}</h3>
-        <p className="field-window-status font-mono text-[0.75rem] leading-[1.125rem] px-2 py-1 rounded-[8px] bg-[rgb(var(--c-232325))] text-[rgb(var(--c-a1a1a6))] truncate" title={status}>
+        <h3 className={compact ? 'sr-only' : 'text-[0.9375rem] font-semibold leading-[1.25rem] text-[rgb(var(--c-ededed))]'}>{title}</h3>
+        {!compact && <p className="field-window-status font-mono text-[0.75rem] leading-[1.125rem] px-2 py-1 rounded-[8px] bg-[rgb(var(--c-232325))] text-[rgb(var(--c-a1a1a6))] truncate" title={status}>
           {status}
-        </p>
+        </p>}
         {action && <div className="flex justify-end">{action}</div>}
       </div>
     </article>
@@ -236,6 +247,7 @@ export function VillagePad({
   onSelectRoom,
   onOpenBuilding,
   onOpenTab,
+  onOpenRoom,
   onImport,
   onExportCsv,
   onExportJson,
@@ -258,17 +270,59 @@ export function VillagePad({
   };
 
   const [layout, setLayout] = useState<Record<BoxId, Pos>>(readLayout);
-  const [zoom, setZoom] = useState(0.85);
-  const [pan, setPan] = useState<Pos>({ x: 0, y: 0 });
+  // The camera survives leaving the Pad and coming back in the same visit.
+  const savedCamera = useMemo(() => {
+    try {
+      const c = JSON.parse(sessionStorage.getItem(CAMERA_KEY) || 'null');
+      const sameWindow = c && Math.abs((c.w ?? 0) - window.innerWidth) < 40 && Math.abs((c.h ?? 0) - window.innerHeight) < 40;
+      if (sameWindow && Number.isFinite(c.zoom) && Number.isFinite(c.x) && Number.isFinite(c.y)) return c as { zoom: number; x: number; y: number };
+    } catch { /* storage blocked: fit instead */ }
+    return null;
+  }, []);
+  const [zoom, setZoom] = useState(savedCamera?.zoom ?? 0.85);
+  const [pan, setPan] = useState<Pos>(savedCamera ? { x: savedCamera.x, y: savedCamera.y } : { x: 0, y: 0 });
+  const cameraRef = useRef({ zoom, x: pan.x, y: pan.y });
+  cameraRef.current = { zoom, x: pan.x, y: pan.y };
+  useEffect(() => {
+    const save = () => {
+      try { sessionStorage.setItem(CAMERA_KEY, JSON.stringify({ ...cameraRef.current, w: window.innerWidth, h: window.innerHeight })); } catch { /* ignore */ }
+    };
+    const t = window.setTimeout(save, 200);
+    return () => window.clearTimeout(t);
+  }, [zoom, pan]);
+  // Write the last view when leaving the Pad, so a quick click away does not lose it.
+  useEffect(() => () => {
+    try { sessionStorage.setItem(CAMERA_KEY, JSON.stringify({ ...cameraRef.current, w: window.innerWidth, h: window.innerHeight })); } catch { /* ignore */ }
+  }, []);
   const [heights, setHeights] = useState<Partial<Record<BoxId, number>>>({});
   const [flash, setFlash] = useState<BoxId | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
+  // The top bar wraps on narrower windows; fit the panels below whatever height it takes.
+  const [mastheadH, setMastheadH] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = document.querySelector<HTMLElement>('.field-pad-bar');
+    if (!el) return;
+    setMastheadH(el.offsetHeight + 12);
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setMastheadH(el.offsetHeight + 12));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [effectiveView]);
   const worldRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // ---------- room search (omnibar) ----------
   const [query, setQuery] = useState('');
   const [searchMsg, setSearchMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const pickRoom = (match: RoomRecord) => {
+    onSelectRoom(match);
+    searchRef.current?.focus();
+    setSearchMsg({ kind: 'ok', text: `${BUILDINGS[match.building].name.replace(' at Victory Village', '')} ${match.roomNumber} is now the selected unit.` });
+    setFlash('room');
+    window.setTimeout(() => setFlash(null), 1600);
+    if (effectiveView === 'map') centerOn('room');
+    else document.getElementById('pad-outline-room')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
   const runSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim().toLowerCase();
@@ -279,24 +333,17 @@ export function VillagePad({
     }
     const num = q.replace(/[^0-9]/g, '');
     const bWord = (['sand', 'sail', 'surf'] as BuildingId[]).find((b) => q.includes(b));
+    // Unit numbers are unique across buildings (the first digit is the building), so one match is enough.
     const match = rooms.find((r) => r.roomNumber === num && (!bWord || r.building === bWord));
     if (!match) {
       setSearchMsg({
         kind: 'error',
-        text: `No room “${query.trim()}” in Sand, Sail or Surf. Room numbers look like 1211, 2204 or 3105.`,
+        text: `No unit “${query.trim()}” in Sand, Sail or Surf. Unit numbers look like 1211, 2204 or 3106.`,
       });
       searchRef.current?.focus();
       return;
     }
-    onSelectRoom(match);
-    setSearchMsg({
-      kind: 'ok',
-      text: `Found ${BUILDINGS[match.building].name.replace(' at Victory Village', '')} ${match.roomNumber}. It is on the room box now.`,
-    });
-    setFlash('room');
-    window.setTimeout(() => setFlash(null), 1600);
-    if (effectiveView === 'map') centerOn('room');
-    else document.getElementById('pad-outline-room')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    pickRoom(match);
   };
 
   // ---------- measuring boxes so connectors meet their edges ----------
@@ -322,12 +369,17 @@ export function VillagePad({
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
     // A short field index sits above the working paper; the tools retain the full width.
     const left = 24;
-    const top = 180, bottom = 132, right = 24;
+    const top = (mastheadH ?? 84) + 24, bottom = 76, right = 24;
     const w = el.clientWidth - left - right, h = el.clientHeight - top - bottom;
-    const z = Math.max(0.35, Math.min(1, Math.min(w / (maxX - minX), h / (maxY - minY))));
+    const exact = Math.min(1, Math.min(w / (maxX - minX), h / (maxY - minY)));
+    // Keep text readable on the first view, but never so zoomed that whole columns fall off a small screen.
+    const z = readable ? Math.max(exact, exact >= 0.55 ? 0.8 : 0.6) : Math.max(0.35, exact);
     setZoom(z);
-    setPan({ x: left + (w - (maxX - minX) * z) / 2 - minX * z, y: top + (h - (maxY - minY) * z) / 2 - minY * z });
-  }, [layout, heights]);
+    // When the readable view is wider than the window, start at the left so the buildings show first.
+    const spareX = w - (maxX - minX) * z;
+    const spareY = h - (maxY - minY) * z;
+    setPan({ x: left + Math.max(0, spareX / 2) - minX * z, y: top + Math.max(0, spareY / 2) - minY * z });
+  }, [layout, heights, mastheadH]);
 
   const centerOn = (id: BoxId) => {
     const el = canvasRef.current;
@@ -337,14 +389,14 @@ export function VillagePad({
   };
 
   // Fit once the boxes have been measured
-  const fittedRef = useRef(false);
+  const fittedRef = useRef(Boolean(savedCamera));
   useEffect(() => {
     if (effectiveView !== 'map') { fittedRef.current = false; return; }
-    if (!fittedRef.current && Object.keys(heights).length >= 10) {
+    if (!fittedRef.current && mastheadH !== null && Object.keys(heights).length >= MAIN_BOXES.length) {
       fittedRef.current = true;
       fit(true);
     }
-  }, [heights, effectiveView, fit]);
+  }, [heights, effectiveView, fit, mastheadH]);
 
   const zoomBy = (factor: number, cx?: number, cy?: number) => {
     const el = canvasRef.current;
@@ -446,6 +498,21 @@ export function VillagePad({
     return { units: rooms.length, beds };
   }, [rooms]);
 
+  // What a manager should look at first, from fields every room record has.
+  const attention = useMemo(() => {
+    // Only status-backed numbers: the photo and fire-map flags are seed values nothing in the app updates.
+    const occupied = rooms.filter((r) => r.status === 'occupied_skip');
+    const notVisited = rooms.filter((r) => r.status === 'unvisited');
+    const measuredNo3d = rooms.filter((r) => r.status === 'measured' || r.status === 'cloned_archetype');
+    const byBuilding = (list: RoomRecord[]) =>
+      (['sand', 'sail', 'surf'] as BuildingId[])
+        .map((b) => [b, list.filter((r) => r.building === b).length] as const)
+        .filter(([, n]) => n > 0)
+        .map(([b, n]) => `${BUILDINGS[b].name.replace(' at Victory Village', '')} ${n}`)
+        .join(' · ');
+    return { occupied, notVisited, measuredNo3d, byBuilding };
+  }, [rooms]);
+
   const pack = selectedRoom.building === 'sand' ? SAND_OWN_RENDER_PACKS[selectedRoom.roomNumber] : undefined;
   const shortName = (b: BuildingId) => BUILDINGS[b].name.replace(' at Victory Village', '');
 
@@ -462,7 +529,7 @@ export function VillagePad({
             tagColor="rgb(var(--c-85858b))"
             address={`vv://${b}`}
             title={BUILDINGS[b].name}
-            status={`${c.done} of ${c.inB.length} rooms documented · ${BUILDINGS[b].totalBedsEstimate} estimated beds`}
+            status={`${c.done} of ${c.inB.length} units documented · ${BUILDINGS[b].totalBedsEstimate} beds`}
             onDragStart={drag}
             style={style}
             action={
@@ -472,11 +539,12 @@ export function VillagePad({
             }
           >
             <div className="field-building-ledger">
-              <div><strong>{c.inB.length}</strong><span>room records</span></div>
+              <div><strong>{c.inB.length}</strong><span>units</span></div>
               <dl>
                 <div><dt>3D done</dt><dd>{c.count('rendered_uploaded')}</dd></div>
                 <div><dt>Measured</dt><dd>{c.count('measured')}</dd></div>
-                <div><dt>To do</dt><dd>{c.count('unvisited')}</dd></div>
+                <div><dt>Not visited</dt><dd>{c.count('unvisited')}</dd></div>
+                <div><dt>Can't enter</dt><dd>{c.count('occupied_skip')}</dd></div>
               </dl>
             </div>
             <div className="mt-3 flex h-2 w-full overflow-hidden rounded-full bg-[rgb(var(--c-232325))]" aria-hidden="true">
@@ -499,22 +567,90 @@ export function VillagePad({
       },
     })),
     {
+      id: 'attention',
+      node: (drag, style) => (
+        <PadBox
+          key="attention"
+          id="attention"
+          tag="Needs attention"
+          tagColor="rgb(var(--c-e5484d))"
+          address="vv://attention"
+          title="What to look at next"
+          status={`${attention.notVisited.length} units still need a visit`}
+          compact
+          onDragStart={drag}
+          style={style}
+          action={
+            <button type="button" className={openBtn} onClick={() => onOpenTab('boards')}>
+              See by floor <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          }
+        >
+          <ul className="field-attention">
+            <li>
+              <div><strong>{attention.occupied.length}</strong><span>Can't enter yet (occupied, on the skip list)</span></div>
+              {attention.occupied.length > 0 && (
+                <div className="field-attention-rooms">
+                  {attention.occupied.slice(0, 3).map((r) => (
+                    <button key={r.id} type="button" onClick={() => onOpenRoom(r)} aria-label={`Open ${shortName(r.building)} ${r.roomNumber}`}>
+                      {shortName(r.building)} {r.roomNumber}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {attention.occupied.length > 3 && <small>+{attention.occupied.length - 3} more on the floor boards</small>}
+            </li>
+            <li><div><strong>{attention.notVisited.length}</strong><span>Not visited yet</span></div><small>{attention.byBuilding(attention.notVisited)}</small></li>
+            <li><div><strong>{attention.measuredNo3d.length}</strong><span>Measured, 3D views not done yet</span></div><small>{attention.byBuilding(attention.measuredNo3d) || 'None waiting'}</small></li>
+          </ul>
+        </PadBox>
+      ),
+    },
+    {
+      id: 'boards',
+      node: (drag, style) => (
+        <PadBox
+          key="boards"
+          id="boards"
+          tag="Floors"
+          tagColor="rgb(var(--c-85858b))"
+          address="vv://floors"
+          title="Floor boards"
+          status="Every floor, unit by unit, done and not done"
+          onDragStart={drag}
+          style={style}
+          action={
+            <button type="button" className={openBtn} onClick={() => onOpenTab('boards')}>
+              Open floors <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          }
+        >
+          <div className="flex items-center gap-3">
+            <Layers className="field-tool-icon w-4 h-4 text-[rgb(var(--c-a1a1a6))]" aria-hidden="true" />
+            <p className="text-[0.8125rem] leading-[1.25rem] text-[rgb(var(--c-a1a1a6))]">
+              Walk a building floor by floor. Tap any unit to open it.
+            </p>
+          </div>
+        </PadBox>
+      ),
+    },
+    {
       id: 'room',
       node: (drag, style) => (
         <PadBox
           key="room"
           id="room"
-          tag="Room"
-          tagColor="rgb(var(--c-85858b))"
+          tag="Selected unit"
+          tagColor="rgb(var(--c-f59e0b))"
           address={`vv://${selectedRoom.building}/${selectedRoom.roomNumber}`}
           title={`${shortName(selectedRoom.building)} ${selectedRoom.roomNumber}`}
-          status={pack ? 'Room-specific render available · 2D, 3D and detail views' : 'No room-specific render · measurements and type sketch available'}
+          status={pack || selectedRoom.status === 'rendered_uploaded' ? 'Floor plan and 3D views ready' : 'No floor plan made for this unit yet'}
           highlight={flash === 'room'}
           onDragStart={drag}
           style={style}
           action={
-            <button type="button" className={openBtn} onClick={() => onOpenTab('directory_suite')}>
-              Open room <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <button type="button" className={openBtn} onClick={() => onOpenRoom(selectedRoom)}>
+              Open unit <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           }
         >
@@ -523,8 +659,17 @@ export function VillagePad({
               <RoomThumb key={selectedRoom.id} src={`${pack.dir}/${pack.code}.jpg?${pack.v}`} alt={pack.overheadAlt} />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 p-4 text-center">
-                <span className="text-[0.9375rem] font-medium text-[rgb(var(--c-ededed))]">No measured 3D view yet</span>
-                <span className="text-[0.8125rem] text-[rgb(var(--c-85858b))]">Add measurements and source evidence before making a room-specific render.</span>
+                {selectedRoom.status === 'rendered_uploaded' ? (
+                  <>
+                    <span className="text-[0.9375rem] font-medium text-[rgb(var(--c-ededed))]">Floor plan ready</span>
+                    <span className="text-[0.8125rem] text-[rgb(var(--c-85858b))]">Open the unit to see its floor plan and 3D views.</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[0.9375rem] font-medium text-[rgb(var(--c-ededed))]">No floor plan yet</span>
+                    <span className="text-[0.8125rem] text-[rgb(var(--c-85858b))]">Its sizes and a type sketch are in the unit page.</span>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -535,10 +680,10 @@ export function VillagePad({
       id: 'workspace',
       node: (drag, style) => (
         <PadBox key="workspace" id="workspace" tag="Workspace" tagColor="rgb(var(--c-85858b))"
-          address={`vv://workspace/${selectedRoom.roomNumber}`} title="Room workspace"
-          status="Sources, discussion and task progress" onDragStart={drag} style={style}
-          action={<button type="button" className={openBtn} onClick={() => onOpenTab('workspace')}>Open workspace <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" /></button>}>
-          <p className="text-[0.8125rem] text-[rgb(var(--c-a1a1a6))]">Sources, field notes and assigned checks for {selectedRoom.building.toUpperCase()} {selectedRoom.roomNumber}. Open the workspace to move these tools and edit the room record.</p>
+          address={`vv://workspace/${selectedRoom.roomNumber}`} title="Unit tasks and notes"
+          status="Assign checks, leave notes, attach sources" onDragStart={drag} style={style}
+          action={<button type="button" className={openBtn} onClick={() => onOpenTab('workspace')}>Open tasks <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" /></button>}>
+          <p className="text-[0.8125rem] text-[rgb(var(--c-a1a1a6))]">Everything your team is doing for {shortName(selectedRoom.building)} {selectedRoom.roomNumber}: open checks, who owns them, and the notes behind them.</p>
         </PadBox>
       ),
     },
@@ -552,7 +697,7 @@ export function VillagePad({
           tagColor="rgb(var(--c-85858b))"
           address={`vv://measure/${selectedRoom.roomNumber}`}
           title="Measurements"
-          status={`${selectedRoom.subRooms.length} spaces · current room record`}
+          status={`${selectedRoom.subRooms.length} spaces in ${shortName(selectedRoom.building)} ${selectedRoom.roomNumber}`}
           onDragStart={drag}
           style={style}
           action={
@@ -618,7 +763,7 @@ export function VillagePad({
           tagColor="rgb(var(--c-a1a1a6))"
           address="vv://furniture"
           title="Furniture & math"
-          status="Furniture sizes and camera math"
+          status="Furniture list and sizes"
           onDragStart={drag}
           style={style}
           action={
@@ -630,7 +775,7 @@ export function VillagePad({
           <div className="flex items-center gap-3">
             <Calculator className="field-tool-icon w-4 h-4 text-[rgb(var(--c-a1a1a6))]" aria-hidden="true" />
             <p className="text-[0.8125rem] leading-[1.25rem] text-[rgb(var(--c-a1a1a6))]">
-              Every bed, desk and sofa size used in the 3D models, plus feet-to-meters and Polycam scale.
+              Furniture measured in Sand, with sizes, for move-in checks and replacement orders.
             </p>
           </div>
         </PadBox>
@@ -731,11 +876,15 @@ export function VillagePad({
     },
   ];
 
+  // Phones read the Pad top to bottom, so put what a manager needs first.
+  const ORDER: BoxId[] = ['attention', 'sand', 'sail', 'surf', 'room', 'workspace', 'boards', 'measure', 'files', 'math', 'cloud', 'source', 'export'];
+  boxes.sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id));
+
   const seed = (
     <div className="field-map-seed flex flex-col items-center gap-0.5 md:whitespace-nowrap max-w-full rounded-full border-2 border-[rgb(var(--c-f59e0b))] bg-[rgb(var(--c-19191b))] card-shadow px-5 py-2.5 text-center">
       <span className="text-[0.9375rem] font-semibold text-[rgb(var(--c-ededed))]">Victory Village</span>
       <span className="font-mono text-[0.75rem] text-[rgb(var(--c-a1a1a6))] tabular-nums">
-        {totals.units} room records · {totals.beds} est. beds
+        {totals.units} units · {totals.beds} beds
       </span>
     </div>
   );
@@ -751,6 +900,12 @@ export function VillagePad({
     const my = (sy + ty) / 2;
     return { id, d: `M 0 ${sy} C 0 ${my}, ${tx} ${my}, ${tx} ${ty}`, mx: tx, my: above ? ty + 22 : ty - 22 };
   });
+  // Two labels in one column with a short gap would sit on top of each other; keep the lower one.
+  const crowded = new Set(
+    edges
+      .filter((e) => edges.some((o) => o.id !== e.id && Math.abs(o.mx - e.mx) < BOX_W / 2 && o.my > e.my && o.my - e.my < 34))
+      .map((e) => e.id)
+  );
 
   /* ---------------- render ---------------- */
 
@@ -781,8 +936,7 @@ export function VillagePad({
       <p
         id="pad-search-msg"
         role={searchMsg?.kind === 'error' ? 'alert' : 'status'}
-        key={searchMsg?.text ?? 'none'}
-        className={`vv-fade mt-1.5 min-h-[1.25rem] px-4 text-[0.8125rem] ${searchMsg?.kind === 'error' ? 'text-[rgb(var(--c-ff8b8e))]' : 'text-[rgb(var(--c-4cc38a))]'}`}
+        className={`mt-1.5 min-h-[1.25rem] px-4 text-[0.8125rem] ${searchMsg?.kind === 'error' ? 'text-[rgb(var(--c-ff8b8e))]' : 'text-[rgb(var(--c-4cc38a))]'}`}
       >
         {searchMsg?.text}
       </p>
@@ -791,20 +945,37 @@ export function VillagePad({
 
   const hero = (
     <section aria-labelledby="pad-title" className="field-pad-intro">
-      <div className="field-index-line"><span>SCADhome / Residence records</span><span>Sand · Sail · Surf</span></div>
+      <div className="field-index-line"><span>SCADhome · Residence Life</span><span>Sand · Sail · Surf</span></div>
       <div className="field-pad-title-row">
         <div>
-          <h1 id="pad-title">The room field studio</h1>
-          <p>Find a room. Check the evidence. Keep the record moving.</p>
+          <h1 id="pad-title" tabIndex={-1} className="focus:outline-none">Victory Village</h1>
+          <p>Every unit in Sand, Sail and Surf. See what needs attention, then open any unit.</p>
         </div>
         <button type="button" onClick={() => onOpenTab('directory_suite')} className={openBtn}>
-          Room directory <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+          All units <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
       <div className="field-current-room">
-        <span>On the desk</span><strong>{shortName(selectedRoom.building)} {selectedRoom.roomNumber}</strong>
-        <span>{selectedRoom.subRooms.length} recorded spaces</span>
-        <button type="button" onClick={() => onOpenTab('workspace')}>Open workspace <ArrowUpRight className="w-4 h-4" aria-hidden="true" /></button>
+        <span>Selected unit</span><strong>{shortName(selectedRoom.building)} {selectedRoom.roomNumber}</strong>
+        <span>{selectedRoom.subRooms.length} spaces</span>
+        <button type="button" onClick={() => onOpenTab('workspace')}>Open its tasks <ArrowUpRight className="w-4 h-4" aria-hidden="true" /></button>
+      </div>
+    </section>
+  );
+
+  // Map view: one slim bar on top so the panels get the room.
+  const mapMasthead = (
+    <section aria-labelledby="pad-title" className="field-pad-bar">
+      <div className="field-pad-bar-title">
+        <h1 id="pad-title" tabIndex={-1} className="focus:outline-none">Victory Village</h1>
+        <span>{totals.units} units · {totals.beds} beds · Sand, Sail, Surf</span>
+      </div>
+      <div className="field-pad-bar-search">{searchBar}</div>
+      <div className="field-pad-bar-actions">
+        <span className="field-pad-bar-unit">Selected <strong>{shortName(selectedRoom.building)} {selectedRoom.roomNumber}</strong></span>
+        <button type="button" onClick={() => onOpenTab('directory_suite')} className={openBtn}>
+          All units <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+        </button>
       </div>
     </section>
   );
@@ -838,10 +1009,10 @@ export function VillagePad({
 
   if (effectiveView === 'outline') {
     return (
-      <div className="field-pad field-pad-outline paper-dots min-h-[calc(100vh-72px)] px-4 sm:px-6 py-5">
+      <div className="field-pad field-pad-outline paper-dots min-h-[calc(100dvh-var(--vv-header-h,72px))] px-4 sm:px-6 py-5">
         <div className="mx-auto max-w-[760px] space-y-5">
           {hero}
-          <div className="sticky top-2 z-20">{searchBar}</div>
+          <div className="sticky top-[calc(var(--vv-header-h,72px)+8px)] z-20">{searchBar}</div>
           {!isPhone && <div className="flex justify-end">{viewToggle}</div>}
           <div className="flex justify-center">{seed}</div>
           <ol className="relative space-y-4 pl-5 border-l-2 border-dashed border-[rgb(var(--c-f59e0b)/0.45)] ml-3">
@@ -859,14 +1030,9 @@ export function VillagePad({
   }
 
   return (
-    <div className="field-pad field-pad-map relative h-[calc(100vh-72px)] min-h-[560px] overflow-hidden">
-      {/* A compact field index leaves the paper for room tools. */}
-      <div className="field-pad-masthead absolute inset-x-6 top-[84px] z-10">{hero}</div>
-
-      {/* Search bar */}
-      <div className="absolute inset-x-0 bottom-16 z-10 flex justify-center px-4 pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-[560px]">{searchBar}</div>
-      </div>
+    <div className="field-pad field-pad-map relative h-[calc(100dvh-var(--vv-header-h,72px))] min-h-[560px] overflow-hidden">
+      {/* One slim bar: title, room search, all units. The paper below is for the panels. */}
+      <div className="absolute inset-x-4 top-3 z-10">{mapMasthead}</div>
 
       <div
         ref={canvasRef}
@@ -891,7 +1057,7 @@ export function VillagePad({
               <path key={e.id} d={e.d} fill="none" stroke="rgb(var(--c-85858b))" strokeOpacity="0.32" strokeWidth={1.25} />
             ))}
           </svg>
-          {edges.map((e) => (
+          {edges.filter((e) => !crowded.has(e.id)).map((e) => (
             <span
               key={`l-${e.id}`}
               className="absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-[8px] border hairline-border-strong bg-[rgb(var(--c-19191b))] font-mono text-[0.75rem] text-[rgb(var(--c-a1a1a6))] whitespace-nowrap pointer-events-none"

@@ -92,6 +92,31 @@ function importProblem(parsed: unknown, current: RoomRecord[]) {
 const STORAGE_KEY = 'scad_victory_village_rooms_v4_zoomdocs';
 const HOURS_STORAGE_KEY = 'scad_victory_village_hours_v3';
 
+type TabId = 'pad' | 'workspace' | 'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas' | 'boards';
+const TAB_HASH: Record<TabId, string> = {
+  pad: 'pad',
+  directory_suite: 'rooms',
+  workspace: 'tasks',
+  boards: 'floors',
+  field_calculator: 'measurements',
+  starrez_deduplicator: 'starrez',
+  furniture_formulas: 'furniture',
+};
+const TAB_LABEL: Record<TabId, string> = {
+  pad: 'Pad',
+  directory_suite: 'Rooms',
+  workspace: 'Tasks',
+  boards: 'Floors',
+  field_calculator: 'Measurements',
+  starrez_deduplicator: 'StarRez files',
+  furniture_formulas: 'Furniture',
+};
+function tabFromHash(): TabId {
+  const h = typeof window === 'undefined' ? '' : window.location.hash.replace('#', '');
+  const hit = (Object.keys(TAB_HASH) as TabId[]).find((t) => TAB_HASH[t] === h);
+  return hit ?? 'pad';
+}
+
 const STATUS_META: Record<
   RoomStatus,
   { label: string; shortLabel: string; dotColor: string; pillBg: string; border: string }
@@ -149,9 +174,59 @@ export function App() {
   });
 
   const [activeBuilding, setActiveBuilding] = useState<BuildingId>('sand');
-  const [activeTab, setActiveTab] = useState<
-    'pad' | 'workspace' | 'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas' | 'boards'
-  >('directory_suite');
+  // The Pad is home. The tab lives in the address (#rooms, #floors, ...) so Back returns to the Pad.
+  const [activeTab, setActiveTabState] = useState<TabId>(() => tabFromHash());
+  // True when the current page was opened from the Pad inside the app, so "Back to the Pad" can use history.back()
+  // instead of stacking a new #pad entry (which would make the browser Back button bounce between pages).
+  const openedFromPadRef = useRef(false);
+  const clickNavRef = useRef(false);
+  const setActiveTab = (tab: TabId) => {
+    clickNavRef.current = true;
+    if (tab !== 'pad') openedFromPadRef.current = activeTab === 'pad' || openedFromPadRef.current;
+    setActiveTabState(tab);
+    const want = TAB_HASH[tab];
+    if (window.location.hash.replace('#', '') !== want) window.location.hash = want;
+  };
+  const backToPad = () => {
+    if (openedFromPadRef.current && window.history.length > 1) {
+      openedFromPadRef.current = false;
+      clickNavRef.current = true; // still a click: start the Pad at its heading
+      window.history.back();
+    } else {
+      setActiveTab('pad');
+    }
+  };
+  useEffect(() => {
+    const onHash = () => {
+      const tab = tabFromHash();
+      if (tab === 'pad') openedFromPadRef.current = false;
+      setActiveTabState(tab);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  // Each page says where you are. Clicks inside the app start the new page at the top and move focus to its
+  // heading; Back/Forward keep the browser's own scroll position.
+  const prevTabRef = useRef(activeTab);
+  useEffect(() => {
+    document.title = activeTab === 'pad' ? 'Victory Village · Pad' : `${TAB_LABEL[activeTab]} · Victory Village`;
+    if (prevTabRef.current === activeTab) return;
+    prevTabRef.current = activeTab;
+    if (!clickNavRef.current) return;
+    clickNavRef.current = false;
+    window.scrollTo({ top: 0 });
+    const heading = document.getElementById(activeTab === 'pad' ? 'pad-title' : 'page-title');
+    (heading ?? document.getElementById('main'))?.focus({ preventScroll: true });
+  }, [activeTab]);
+  // The Pad fills the window under the header, whatever height the header wraps to.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--vv-header-h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [selectedRoomId, setSelectedRoomId] = useState<string>('sand-1101');
   const [roomInspectorOpen, setRoomInspectorOpen] = useState<boolean>(true);
   const [activeSubRoomCode, setActiveSubRoomCode] = useState<string>('ALL');
@@ -562,12 +637,17 @@ export function App() {
   return (
     <div className="min-h-screen bg-[#141415] text-[#ededed] flex flex-col overflow-x-clip">
       {/* Top Editorial Directory Bar */}
-      <header className="sticky top-0 z-30 bg-[#0f0f10]/95 backdrop-blur border-b hairline-border px-4 sm:px-6 py-3">
+      <header ref={headerRef} className="sticky top-0 z-30 bg-[#0f0f10]/95 backdrop-blur border-b hairline-border px-4 sm:px-6 py-3">
         <div className="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-3 min-w-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-7 h-7 rounded-[6px] bg-[#232325] border hairline-border flex items-center justify-center font-mono text-[13px] font-semibold text-[#f7931a]">
+            <button
+              type="button"
+              onClick={() => { setActiveTab('pad'); setMenuOpen(false); }}
+              aria-label="Go to the Pad (home)"
+              className="w-7 h-7 min-h-11 min-w-11 md:min-h-0 md:min-w-0 rounded-[6px] bg-[#232325] border hairline-border flex items-center justify-center font-mono text-[13px] font-semibold text-[#f7931a] hover:bg-[#2e2e32]"
+            >
               VV
-            </div>
+            </button>
             <div className="flex items-center gap-2 text-[13px] sm:text-[14px]">
               <span className="text-[#85858b] hidden sm:inline">SCADhome</span>
               <span className="text-[#85858b] hidden sm:inline">/</span>
@@ -619,17 +699,7 @@ export function App() {
           {/* Primary Navigation Suite Tabs */}
           <nav className="flex flex-wrap items-center gap-1 bg-[#19191b] p-1 rounded-[10px] border hairline-border" aria-label="Sections">
             <button
-              onClick={() => { setActiveTab('directory_suite'); setMenuOpen(false); }}
-              className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
-                activeTab === 'directory_suite'
-                  ? 'bg-[#232325] text-[#ededed] surface-inset'
-                  : 'text-[#a1a1a6] hover:text-[#ededed]'
-              }`}
-            >
-              <Grid className="w-3.5 h-3.5 text-[#a1a1a6]" />
-              <span>Rooms</span>
-            </button>
-            <button
+              aria-current={activeTab === 'pad' ? 'page' : undefined}
               onClick={() => { setActiveTab('pad'); setMenuOpen(false); }}
               className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'pad'
@@ -641,6 +711,19 @@ export function App() {
               <span>Pad</span>
             </button>
             <button
+              aria-current={activeTab === 'directory_suite' ? 'page' : undefined}
+              onClick={() => { setActiveTab('directory_suite'); setMenuOpen(false); }}
+              className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+                activeTab === 'directory_suite'
+                  ? 'bg-[#232325] text-[#ededed] surface-inset'
+                  : 'text-[#a1a1a6] hover:text-[#ededed]'
+              }`}
+            >
+              <Grid className="w-3.5 h-3.5 text-[#a1a1a6]" />
+              <span>Rooms</span>
+            </button>
+            <button
+              aria-current={activeTab === 'workspace' ? 'page' : undefined}
               onClick={() => { setActiveTab('workspace'); setMenuOpen(false); }}
               className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'workspace'
@@ -649,9 +732,10 @@ export function App() {
               }`}
             >
               <ClipboardList className="w-3.5 h-3.5 text-[#a1a1a6]" />
-              <span>Workspace</span>
+              <span>Tasks</span>
             </button>
             <button
+              aria-current={activeTab === 'boards' ? 'page' : undefined}
               onClick={() => { setActiveTab('boards'); setMenuOpen(false); }}
               className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'boards'
@@ -660,9 +744,10 @@ export function App() {
               }`}
             >
               <Layers className="w-3.5 h-3.5 text-[#a1a1a6]" />
-              <span>Boards</span>
+              <span>Floors</span>
             </button>
             <button
+              aria-current={activeTab === 'field_calculator' ? 'page' : undefined}
               onClick={() => { setActiveTab('field_calculator'); setMenuOpen(false); }}
               className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'field_calculator'
@@ -674,6 +759,7 @@ export function App() {
               <span>Measurements</span>
             </button>
             <button
+              aria-current={activeTab === 'starrez_deduplicator' ? 'page' : undefined}
               onClick={() => { setActiveTab('starrez_deduplicator'); setMenuOpen(false); }}
               className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'starrez_deduplicator'
@@ -685,6 +771,7 @@ export function App() {
               <span>StarRez files ({stats.uniqueFilesNeeded})</span>
             </button>
             <button
+              aria-current={activeTab === 'furniture_formulas' ? 'page' : undefined}
               onClick={() => { setActiveTab('furniture_formulas'); setMenuOpen(false); }}
               className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'furniture_formulas'
@@ -697,7 +784,7 @@ export function App() {
             </button>
           </nav>
 
-          {/* Export / Import & OneDrive Quick Actions */}
+          {/* Export / Import & OneDrive Quick Actions (the Pad has its own Backup panel) */}
           <div className="flex flex-wrap items-center gap-2">
             <a
               href={ONEDRIVE_FLOOR_PLAN_URL}
@@ -717,6 +804,7 @@ export function App() {
               onChange={handleImportJson}
               className="hidden"
             />
+            {activeTab !== 'pad' && (<>
             <button
               onClick={() => fileInputRef.current?.click()}
               className="min-h-11 md:min-h-0 md:h-8 px-2.5 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
@@ -739,6 +827,7 @@ export function App() {
               <Download className="w-3.5 h-3.5" />
               <span>JSON</span>
             </button>
+            </>)}
           </div>
           </div>
           {(cloudDetail || importStatus) && (
@@ -750,9 +839,26 @@ export function App() {
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 min-w-0">
-        {/* Opening: what this site is, and how far each building has come */}
+      <main
+        id="main"
+        tabIndex={-1}
+        className={`flex-1 w-full min-w-0 focus:outline-none ${activeTab === 'pad' ? '' : 'max-w-[1560px] mx-auto px-4 sm:px-6 py-6 space-y-6'}`}
+      >
         {activeTab !== 'pad' && (
+          <div className="vv-backbar">
+            <button type="button" onClick={backToPad}>
+              <span aria-hidden="true">←</span> Back to the Pad
+            </button>
+            <h1 id="page-title" tabIndex={-1} className="focus:outline-none">
+              {TAB_LABEL[activeTab]}
+              {activeTab === 'directory_suite' || activeTab === 'workspace' || activeTab === 'field_calculator' ? (
+                <span> · {BUILDINGS[selectedRoom.building].name.replace(' at Victory Village', '')} {selectedRoom.roomNumber}</span>
+              ) : null}
+            </h1>
+          </div>
+        )}
+        {/* Opening: what this site is, and how far each building has come */}
+        {activeTab === 'directory_suite' && (
         <section
           aria-labelledby="hero-title"
           className="vv-rise relative overflow-hidden rounded-[16px] border border-[#f7931a]/25 bg-[#0f0f10] p-5 sm:p-8"
@@ -771,12 +877,12 @@ export function App() {
           <div className="relative space-y-6">
             <div className="space-y-3 max-w-[52rem]">
               <p className="text-[12px] font-mono uppercase tracking-[0.14em] text-[#f7931a]">SCADhome · Victory Village</p>
-              <h1 id="hero-title" className="font-serif text-[30px] sm:text-[44px] leading-[1.08] tracking-[-0.02em] text-[#ededed]">
-                Every room at Victory Village, modeled in 3D, building by building.
-              </h1>
+              <h2 id="hero-title" className="font-serif text-[30px] sm:text-[44px] leading-[1.08] tracking-[-0.02em] text-[#ededed]">
+                Every unit at Victory Village, building by building.
+              </h2>
               <p className="text-[15px] sm:text-[16px] leading-[25px] text-[#a1a1a6]">
-                Sand, Sail and Surf on one map. Find a room, open its 3D views, and get the OneDrive folder and file
-                names for its pictures. Pick a building, then tap a room to see its sizes, its furniture and its 3D views.
+                Pick a building, then a unit to see its sizes, furniture and status, and its floor plan where one has been
+                made. The Pad shows what needs attention across all three buildings.
               </p>
             </div>
 
@@ -847,6 +953,7 @@ export function App() {
         </section>
         )}
 
+        {(activeTab === 'directory_suite' || activeTab === 'boards') && (
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-4">
             <div className="flex flex-wrap items-center gap-3">
@@ -887,7 +994,7 @@ export function App() {
             </details>
           </div>
 
-          <details className="lg:col-span-5 bg-[#19191b] rounded-[12px] border hairline-border p-5">
+          <details className="lg:col-span-5 self-start bg-[#19191b] rounded-[12px] border hairline-border p-5">
             <summary className="text-[13px] font-semibold text-[#ededed] pb-2.5 mb-1 border-b hairline-border cursor-pointer list-none">Building facts</summary>
             <dl className="divide-y divide-[#ededed]/[0.07] text-[13px]">
               <div className="py-2 grid grid-cols-12 gap-2">
@@ -917,6 +1024,7 @@ export function App() {
             </dl>
           </details>
         </section>
+        )}
 
 
         {/* ===================================================================== */}
@@ -941,6 +1049,13 @@ export function App() {
               setActiveTab('directory_suite');
             }}
             onOpenTab={(t) => setActiveTab(t)}
+            onOpenRoom={(room) => {
+              setActiveBuilding(room.building);
+              setSelectedRoomId(room.id);
+              setActiveSubRoomCode('ALL');
+              setRoomInspectorOpen(true);
+              setActiveTab('directory_suite');
+            }}
             importStatus={importStatus}
             onImport={() => fileInputRef.current?.click()}
             onExportCsv={exportStarRezCsv}

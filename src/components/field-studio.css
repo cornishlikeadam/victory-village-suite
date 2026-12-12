@@ -49,3 +49,41 @@
 @media(min-width:1100px){.field-pad-masthead{max-width:720px}}
 @media(max-width:1099px){.field-pad-masthead .field-index-line>span:last-child{display:none}.field-pad-title-row h1{font-size:1.5rem}}
 @media(max-width:767px){.field-pad-title-row{align-items:flex-start;gap:12px}.field-pad-title-row h1{font-size:1.5rem}.field-pad-title-row>button{font-size:.75rem;min-height:44px;padding-inline:12px}.field-index-line{flex-direction:column;gap:4px}.field-current-room{gap:8px}.field-current-room>button{margin-left:0;flex-basis:100%;min-height:44px}.field-workspace-heading h1{font-size:2rem;gap:8px}.field-workspace-heading .field-workspace-label{font-size:1.125rem}.field-room-docket>div{min-width:50%;flex-basis:50%;border-bottom:1px solid rgb(var(--hair)/var(--hair-a));padding:12px 16px}.field-room-docket>div:last-child{flex-basis:100%}.field-workspace-heading>button{width:100%}}
+
+/* Needs-attention panel: one list, the count leads each line */
+.field-attention{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.field-attention>li{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:1px solid rgb(var(--hair)/var(--hair-a))}
+.field-attention>li:last-child{border-bottom:0;padding-bottom:0}
+.field-attention>li>div:first-child{display:flex;align-items:baseline;gap:10px}
+.field-attention strong{font-family:var(--font-mono,'IBM Plex Mono',monospace);font-size:1.25rem;font-weight:500;font-variant-numeric:tabular-nums;min-width:2.5ch;color:rgb(var(--c-ededed))}
+.field-attention span{font-size:.8125rem;color:rgb(var(--c-ededed))}
+.field-attention small{font-size:.75rem;color:rgb(var(--c-85858b));padding-left:calc(2.5ch + 10px)}
+.field-attention-rooms{display:flex;flex-wrap:wrap;gap:6px;padding-left:calc(2.5ch + 10px)}
+.field-attention-rooms button{font-family:var(--font-mono,'IBM Plex Mono',monospace);font-size:.75rem;min-height:28px;padding:2px 10px;border-radius:999px;border:1px solid rgb(var(--hair)/var(--hair-strong-a));color:rgb(var(--c-ededed));background:rgb(var(--c-161618))}
+.field-attention-rooms button:hover{border-color:rgb(var(--c-f59e0b)/.6)}
+.field-attention-rooms button:active{background:rgb(var(--c-232325))}
+@media(max-width:767px){.field-attention-rooms button{min-height:44px}}
+/* The Pad's paper: a faint dot grid that moves with the camera */
+.paper-dots{background-color:rgb(var(--page));background-image:radial-gradient(rgb(var(--dot)/var(--dot-a)) 1.1px,transparent 1.3px);background-size:22px 22px}
+/* Back-to-Pad strip on every other page */
+.vv-backbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.8125rem;color:rgb(var(--c-85858b))}
+.vv-backbar>button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 14px 4px 10px;border-radius:999px;border:1px solid rgb(var(--hair)/var(--hair-strong-a));background:rgb(var(--c-19191b));color:rgb(var(--c-ededed));font-weight:500}
+.vv-backbar>button:hover{background:rgb(var(--c-232325))}
+.vv-backbar>button:active{background:rgb(var(--c-2e2e32))}
+.vv-backbar h1{margin:0;font-size:1.125rem;line-height:1.3;font-weight:600;color:rgb(var(--c-ededed))}
+.vv-backbar h1>span{font-weight:400;color:rgb(var(--c-85858b))}
+@media(max-width:767px){.vv-backbar>button{min-height:44px}}
+
+/* Map view top bar */
+.field-pad-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 12px 10px 16px;border-radius:14px;border:1px solid rgb(var(--hair)/var(--hair-strong-a));background:rgb(var(--c-19191b)/.96);backdrop-filter:blur(6px)}
+.field-pad-bar-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.field-pad-bar-title h1{font-size:1.5rem;line-height:1.15;font-weight:600;margin:0;color:rgb(var(--c-ededed))}
+.field-pad-bar-title span{font-family:var(--font-mono,'IBM Plex Mono',monospace);font-size:.75rem;color:rgb(var(--c-85858b))}
+.field-pad-bar-search{flex:1 1 360px;min-width:260px;max-width:560px}
+.field-pad-bar-search form{max-width:none}
+.field-pad-bar-search #pad-search-msg{min-height:0;margin-top:4px}
+.field-pad-bar-search #pad-search-msg:empty{margin:0}
+.field-pad-bar-actions{display:flex;align-items:center;gap:12px;margin-left:auto}
+.field-pad-bar-unit{font-size:.8125rem;color:rgb(var(--c-85858b))}
+.field-pad-bar-unit strong{color:rgb(var(--c-ededed));font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:767px){.field-pad-outline .field-index-line{display:none}}

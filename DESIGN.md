@@ -37,3 +37,11 @@ The dashboard holds room records and finished views. Room Check helps a person w
 - Status names are words a new student would use: To do, Occupied, Measured, Copy, 3D done.
 - Every focusable control shows an orange outline. On phones, every control is at least 44 px tall (43 were smaller on the Rooms page).
 - Page title, description and favicon are set.
+
+## The Pad is home (12/12)
+- The app opens on the Pad: a map of panels for a community director or property manager. Every other page is reached from a Pad panel and has a "Back to the Pad" button at the top.
+- The address bar holds the page (#rooms, #tasks, #floors, #measurements, #starrez, #furniture). No hash means the Pad. Browser Back returns to the Pad.
+- The Pad keeps its pan and zoom for the visit. Panel positions are kept on the device.
+- The first row is what needs attention, then the three buildings. The second row is the selected unit and the pages that work on it.
+- Attention numbers come only from fields the app updates (room status). Do not show counts from fields nothing can change.
+- Write for a property manager: units, beds, visits, floor plans. Keep builder words (Blender, Polycam, render) inside the tool pages.

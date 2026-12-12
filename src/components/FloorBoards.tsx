@@ -22,7 +22,26 @@ const STATUS_COLOR: Record<RoomStatus, string> = {
   unvisited: 'text-[#85858b]',
 };
 
-export function notDoneReason(room: RoomRecord): string | null {
+
+// Verified from VICTORY VILLAGE - REVIEW HERE · 5 - Sail layout groups / Sail_Layout_Groups.csv
+// (+ All_Units_From_Zoom_Docs.csv). Keep app archetype for rendering; show verified layout when known.
+const VERIFIED_SAIL_FLOOR1_LAYOUT: Record<string, string> = {
+  '2106': 'S-STD: 2BR suite, standard',
+  '2107': 'S-STD: 2BR suite, standard',
+  '2109': 'S-STD: 2BR suite, standard',
+  '2110': 'S-STD: 2BR suite, standard',
+  '2111': 'S-STD: 2BR suite, standard (confidence medium)',
+  '2112': 'S-ADA: 2BR suite, accessible',
+  '2114': 'D-NARROW: 1BR double, suite-shaped living (1 end window)',
+  '2115': 'S-M: 2BR suite, mirrored',
+};
+
+function verifiedLayout(room: RoomRecord): string | null {
+  if (room.building === 'sail' && room.floor === 1) return VERIFIED_SAIL_FLOOR1_LAYOUT[room.roomNumber] || null;
+  return null;
+}
+
+function notDoneReason(room: RoomRecord): string | null {
   if (DONE.includes(room.status)) return null;
   switch (room.status) {
     case 'occupied_skip':
@@ -140,7 +159,7 @@ export function FloorBoards({
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {floorRooms.map((room) => {
                 const reason = notDoneReason(room);
-                const archetype = ARCHETYPE_CATALOG[room.archetype]?.title || room.archetype;
+                const archetype = verifiedLayout(room) || ARCHETYPE_CATALOG[room.archetype]?.title || room.archetype;
                 const starrezFile = starrezFileByRoom.get(room.roomNumber) || '—';
                 const rendered = room.status === 'rendered_uploaded';
                 return (

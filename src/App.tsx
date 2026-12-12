@@ -53,6 +53,8 @@ import { FurnitureFitCard } from './components/FurnitureFitCard';
 import { FloorBoards } from './components/FloorBoards';
 import { VillagePad } from './components/VillagePad';
 import { CanvasApp } from './canvas/CanvasApp';
+
+const DrawHome = React.lazy(() => import('./tldraw/DrawHome').then((mod) => ({ default: mod.DrawHome })));
 import { RoomWorkspace } from './components/RoomWorkspace';
 import { matchRooms } from './utils/roomLookup';
 import { OneDriveFlashUploadCard } from './components/OneDriveFlashUploadCard';
@@ -178,14 +180,16 @@ export function App() {
   // The Pad is home. The tab lives in the address (#rooms, #floors, ...) so Back returns to the Pad.
   const [activeTab, setActiveTabState] = useState<TabId>(() => tabFromHash());
   // The canvas is the home surface. The classic pad stays one click away.
-  const [homeSurface, setHomeSurface] = useState<'canvas' | 'pad'>(() => {
+  const [homeSurface, setHomeSurface] = useState<'canvas' | 'pad' | 'draw'>(() => {
     try {
-      return localStorage.getItem('vv-home') === 'pad' ? 'pad' : 'canvas';
+      const saved = localStorage.getItem('vv-home');
+      if (saved === 'pad' || saved === 'draw') return saved;
+      return 'canvas';
     } catch {
       return 'canvas';
     }
   });
-  const setHome = (surface: 'canvas' | 'pad') => {
+  const setHome = (surface: 'canvas' | 'pad' | 'draw') => {
     setHomeSurface(surface);
     try { localStorage.setItem('vv-home', surface); } catch { /* ignore */ }
   };
@@ -223,7 +227,7 @@ export function App() {
   const prevTabRef = useRef(activeTab);
   useEffect(() => {
     document.title = activeTab === 'pad'
-      ? (homeSurface === 'canvas' ? 'Victory Village' : 'Victory Village · Pad')
+      ? (homeSurface === 'pad' ? 'Victory Village · Pad' : homeSurface === 'draw' ? 'Victory Village · Draw' : 'Victory Village')
       : `${TAB_LABEL[activeTab]} · Victory Village`;
     if (prevTabRef.current === activeTab) return;
     prevTabRef.current = activeTab;
@@ -1067,7 +1071,24 @@ export function App() {
             importStatus={importStatus}
             onOpenClassic={(tab) => setActiveTab(tab)}
             onShowPad={() => setHome('pad')}
+            onShowDraw={() => setHome('draw')}
           />
+        )}
+        {activeTab === 'pad' && homeSurface === 'draw' && (
+          <React.Suspense fallback={<p style={{ padding: 24 }}>Opening the draw layer.</p>}>
+            <DrawHome
+              rooms={rooms}
+              onShowCanvas={() => setHome('canvas')}
+              onShowPad={() => setHome('pad')}
+              onSelectRoom={(roomId) => {
+                const room = rooms.find((item) => item.id === roomId);
+                if (!room) return;
+                setActiveBuilding(room.building);
+                setSelectedRoomId(room.id);
+                setActiveSubRoomCode('ALL');
+              }}
+            />
+          </React.Suspense>
         )}
         {activeTab === 'pad' && homeSurface === 'pad' && selectedRoom && (
           <VillagePad
@@ -1100,6 +1121,7 @@ export function App() {
             onExportCsv={exportStarRezCsv}
             onExportJson={exportDatasetJson}
             onOpenCanvas={() => setHome('canvas')}
+            onOpenDraw={() => setHome('draw')}
           />
         )}
 

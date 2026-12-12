@@ -1,0 +1,161 @@
+.vv-draw-root {
+  position: fixed;
+  top: var(--vv-header-h, 72px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: #141415;
+  color: #ededed;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.vv-draw-editor {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.vv-draw-editor .tl-container {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+body:has(.vv-draw-root) {
+  overflow: hidden;
+}
+
+.vv-draw-sticker {
+  margin: 0;
+  padding: 6px 12px;
+  background: #f7931a;
+  color: #141415;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.2;
+  border-radius: 999px;
+  transform: rotate(-2deg);
+  box-shadow: 3px 3px 0 #1c1b18;
+}
+
+.vv-draw-dock {
+  position: relative;
+  flex: none;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  padding: 8px;
+  background: #f4efe4;
+  color: #1c1b18;
+  border: 2px solid #1c1b18;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 #1c1b18;
+  touch-action: manipulation;
+}
+
+.vv-draw-dock button,
+.vv-draw-dock input,
+.vv-draw-dock select {
+  min-height: 48px;
+  font-size: 16px;
+  font-family: inherit;
+  color: #1c1b18;
+  background: #fffdf8;
+  border: 2px solid #1c1b18;
+  border-radius: 999px;
+}
+
+.vv-draw-dock button {
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+.vv-draw-dock button:active {
+  transform: translate(1px, 1px);
+}
+
+.vv-draw-search {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.vv-draw-search input {
+  width: 100%;
+  padding: 0 14px;
+}
+
+.vv-draw-hits {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fffdf8;
+  color: #1c1b18;
+  border: 2px solid #1c1b18;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 #1c1b18;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.vv-draw-hits button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+}
+
+.vv-draw-share {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.vv-draw-share label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vv-draw-share input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 0 14px;
+}
+
+.vv-draw-note,
+.vv-draw-status {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.vv-draw-status {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 56px;
+  z-index: 25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vv-draw-sticker {
+    transform: none;
+  }
+}

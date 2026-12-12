@@ -39,6 +39,8 @@ type Props = {
   importStatus?: string;
   /** Leave the classic pad and open the canvas home. */
   onOpenCanvas?: () => void;
+  /** Open the tldraw layer. The classic pad stays available. */
+  onOpenDraw?: () => void;
 };
 
 type BoxId = 'attention' | 'boards' | 'workspace' | 'sand' | 'sail' | 'surf' | 'room' | 'measure' | 'files' | 'math' | 'cloud' | 'source' | 'export';
@@ -255,6 +257,7 @@ export function VillagePad({
   onExportJson,
   importStatus = '',
   onOpenCanvas,
+  onOpenDraw,
 }: Props) {
   const isPhone = useIsPhone();
   const [view, setView] = useState<'map' | 'outline'>(() => {
@@ -1016,6 +1019,15 @@ export function VillagePad({
           Canvas
         </button>
       )}
+      {onOpenDraw && (
+        <button
+          type="button"
+          onClick={onOpenDraw}
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[0.8125rem] font-medium text-[rgb(var(--c-a1a1a6))] hover:text-[rgb(var(--c-ededed))] hover:bg-[rgb(var(--c-232325))] active:bg-[rgb(var(--c-2e2e32))] transition-colors"
+        >
+          Draw
+        </button>
+      )}
     </div>
   );
 
@@ -1025,6 +1037,20 @@ export function VillagePad({
         <div className="mx-auto max-w-[760px] space-y-5">
           {hero}
           <div className="sticky top-[calc(var(--vv-header-h,72px)+8px)] z-20">{searchBar}</div>
+          {isPhone && (onOpenCanvas || onOpenDraw) && (
+            <div className="flex justify-end gap-2">
+              {onOpenCanvas && (
+                <button type="button" onClick={onOpenCanvas} className="inline-flex items-center h-11 px-3 rounded-full text-[0.8125rem] font-medium text-[rgb(var(--c-a1a1a6))] hover:text-[rgb(var(--c-ededed))] hover:bg-[rgb(var(--c-232325))]">
+                  Canvas
+                </button>
+              )}
+              {onOpenDraw && (
+                <button type="button" onClick={onOpenDraw} className="inline-flex items-center h-11 px-3 rounded-full text-[0.8125rem] font-medium text-[rgb(var(--c-a1a1a6))] hover:text-[rgb(var(--c-ededed))] hover:bg-[rgb(var(--c-232325))]">
+                  Draw
+                </button>
+              )}
+            </div>
+          )}
           {!isPhone && <div className="flex justify-end">{viewToggle}</div>}
           <div className="flex justify-center">{seed}</div>
           <ol className="relative space-y-4 pl-5 border-l-2 border-dashed border-[rgb(var(--c-f59e0b)/0.45)] ml-3">

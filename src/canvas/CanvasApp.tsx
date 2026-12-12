@@ -79,6 +79,7 @@ export interface CanvasAppProps {
   importStatus: string;
   onOpenClassic: (tab: ClassicTab) => void;
   onShowPad: () => void;
+  onShowDraw: () => void;
 }
 
 type Snap = { nodes: CanvasNode[]; edges: Edge[] };
@@ -725,6 +726,7 @@ function CanvasSurface(props: CanvasAppProps) {
                   <Cloud size={14} aria-hidden="true" /> Save
                 </button>
                 <button type="button" className="vv-btn vv-btn-ghost" onClick={props.onShowPad}>Classic pad</button>
+                <button type="button" className="vv-btn vv-btn-ghost" onClick={props.onShowDraw} title="Open the draw layer. This canvas stays.">Draw</button>
                 {menu === 'align' && (
                   <div className="vv-pop vv-pop-right" role="menu" aria-label="Align boards">
                     {(['left', 'hcenter', 'right', 'top', 'vcenter', 'bottom'] as AlignHow[]).map((how) => (

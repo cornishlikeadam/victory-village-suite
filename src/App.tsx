@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calculator,
   CheckCircle2,
+  ClipboardList,
   Clock,
   Cloud,
   Copy,
@@ -12,6 +13,7 @@ import {
   Grid,
   Info,
   Layers,
+  LayoutGrid,
   Plus,
   RefreshCw,
   Ruler,
@@ -49,8 +51,13 @@ import { OverheadBlueprintPreview } from './components/OverheadBlueprintPreview'
 import { SuiteFurnitureManifestCard } from './components/SuiteFurnitureManifestCard';
 import { FurnitureFitCard } from './components/FurnitureFitCard';
 import { FloorBoards } from './components/FloorBoards';
+import { VillagePad } from './components/VillagePad';
+import { RoomWorkspace } from './components/RoomWorkspace';
 import { matchRooms } from './utils/roomLookup';
 import { OneDriveFlashUploadCard } from './components/OneDriveFlashUploadCard';
+
+const ONEDRIVE_FLOOR_PLAN_URL =
+  'https://scad1-my.sharepoint.com/personal/acoust_scad_edu/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Facoust%5Fscad%5Fedu%2FDocuments%2FSCADhome%2FInventory%2FResidence%20Hall%20Floor%20Plans&ga=1';
 
 const BUILDING_IDS = new Set(['sand', 'sail', 'surf']);
 
@@ -143,7 +150,7 @@ export function App() {
 
   const [activeBuilding, setActiveBuilding] = useState<BuildingId>('sand');
   const [activeTab, setActiveTab] = useState<
-    'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas' | 'boards'
+    'pad' | 'workspace' | 'directory_suite' | 'field_calculator' | 'starrez_deduplicator' | 'furniture_formulas' | 'boards'
   >('directory_suite');
   const [selectedRoomId, setSelectedRoomId] = useState<string>('sand-1101');
   const [roomInspectorOpen, setRoomInspectorOpen] = useState<boolean>(true);
@@ -623,6 +630,28 @@ export function App() {
               <span>Rooms</span>
             </button>
             <button
+              onClick={() => { setActiveTab('pad'); setMenuOpen(false); }}
+              className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+                activeTab === 'pad'
+                  ? 'bg-[#232325] text-[#ededed] surface-inset'
+                  : 'text-[#a1a1a6] hover:text-[#ededed]'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-[#f7931a]" />
+              <span>Pad</span>
+            </button>
+            <button
+              onClick={() => { setActiveTab('workspace'); setMenuOpen(false); }}
+              className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+                activeTab === 'workspace'
+                  ? 'bg-[#232325] text-[#ededed] surface-inset'
+                  : 'text-[#a1a1a6] hover:text-[#ededed]'
+              }`}
+            >
+              <ClipboardList className="w-3.5 h-3.5 text-[#a1a1a6]" />
+              <span>Workspace</span>
+            </button>
+            <button
               onClick={() => { setActiveTab('boards'); setMenuOpen(false); }}
               className={`min-h-11 md:min-h-0 px-2.5 py-1.5 rounded-[7px] text-[12px] sm:text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === 'boards'
@@ -671,7 +700,7 @@ export function App() {
           {/* Export / Import & OneDrive Quick Actions */}
           <div className="flex flex-wrap items-center gap-2">
             <a
-              href="https://scad1-my.sharepoint.com/personal/acoust_scad_edu/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Facoust%5Fscad%5Fedu%2FDocuments%2FSCADhome%2FInventory%2FResidence%20Hall%20Floor%20Plans&ga=1"
+              href={ONEDRIVE_FLOOR_PLAN_URL}
               target="_blank"
               rel="noreferrer"
               className="min-h-11 md:min-h-0 md:h-8 px-2.5 rounded-[8px] bg-[#232325] hover:bg-[#2e2e32] border hairline-border text-[12px] font-medium text-[#ededed] flex items-center gap-1.5 transition-colors"
@@ -723,6 +752,7 @@ export function App() {
       {/* Main Content Container */}
       <main className="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 min-w-0">
         {/* Opening: what this site is, and how far each building has come */}
+        {activeTab !== 'pad' && (
         <section
           aria-labelledby="hero-title"
           className="vv-rise relative overflow-hidden rounded-[16px] border border-[#f7931a]/25 bg-[#0f0f10] p-5 sm:p-8"
@@ -815,6 +845,7 @@ export function App() {
             </div>
           </div>
         </section>
+        )}
 
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-4">
@@ -887,6 +918,54 @@ export function App() {
           </details>
         </section>
 
+
+        {/* ===================================================================== */}
+        {/* PAD: mind-map panel board (restored from Gemini checkout)           */}
+        {/* ===================================================================== */}
+        {activeTab === 'pad' && (
+          <VillagePad
+            rooms={rooms}
+            selectedRoom={selectedRoom}
+            starRezFileCount={stats.uniqueFilesNeeded}
+            oneDriveUrl={ONEDRIVE_FLOOR_PLAN_URL}
+            onSelectRoom={(room) => {
+              setActiveBuilding(room.building);
+              setSelectedRoomId(room.id);
+              setActiveSubRoomCode('ALL');
+            }}
+            onOpenBuilding={(b) => {
+              setActiveBuilding(b);
+              const firstInB = rooms.find((r) => r.building === b);
+              if (firstInB) setSelectedRoomId(firstInB.id);
+              setActiveSubRoomCode('ALL');
+              setActiveTab('directory_suite');
+            }}
+            onOpenTab={(t) => setActiveTab(t)}
+            importStatus={importStatus}
+            onImport={() => fileInputRef.current?.click()}
+            onExportCsv={exportStarRezCsv}
+            onExportJson={exportDatasetJson}
+          />
+        )}
+
+        {activeTab === 'workspace' && (
+          <RoomWorkspace
+            key={selectedRoom.id}
+            room={selectedRoom}
+            rooms={rooms}
+            onRoom={(id) => {
+              const room = rooms.find((r) => r.id === id);
+              if (room) {
+                setSelectedRoomId(id);
+                setActiveBuilding(room.building);
+                setActiveSubRoomCode('ALL');
+              }
+            }}
+            onMeasurements={() => setActiveTab('field_calculator')}
+            onUpdateRoom={(room) => updateRoom(room.id, () => room)}
+            roomSaveStatus={cloudStatus}
+          />
+        )}
 
         {/* ===================================================================== */}
         {/* BOARDS: per-floor boards, room by room, honest done + not-done      */}

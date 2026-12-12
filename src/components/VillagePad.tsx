@@ -37,6 +37,8 @@ type Props = {
   onExportCsv: () => void;
   onExportJson: () => void;
   importStatus?: string;
+  /** Leave the classic pad and open the canvas home. */
+  onOpenCanvas?: () => void;
 };
 
 type BoxId = 'attention' | 'boards' | 'workspace' | 'sand' | 'sail' | 'surf' | 'room' | 'measure' | 'files' | 'math' | 'cloud' | 'source' | 'export';
@@ -252,6 +254,7 @@ export function VillagePad({
   onExportCsv,
   onExportJson,
   importStatus = '',
+  onOpenCanvas,
 }: Props) {
   const isPhone = useIsPhone();
   const [view, setView] = useState<'map' | 'outline'>(() => {
@@ -1004,6 +1007,15 @@ export function VillagePad({
       >
         <List className="w-3.5 h-3.5" aria-hidden="true" /> Outline
       </button>
+      {onOpenCanvas && (
+        <button
+          type="button"
+          onClick={onOpenCanvas}
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[0.8125rem] font-medium text-[rgb(var(--c-a1a1a6))] hover:text-[rgb(var(--c-ededed))] hover:bg-[rgb(var(--c-232325))] active:bg-[rgb(var(--c-2e2e32))] transition-colors"
+        >
+          Canvas
+        </button>
+      )}
     </div>
   );
 

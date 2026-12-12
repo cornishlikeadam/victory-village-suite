@@ -1,6 +1,6 @@
 import { createHash, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { get, put, BlobNotFoundError, BlobPreconditionFailedError } from '@vercel/blob';
-import type { Workspace } from '../src/lib/workspace.ts';
+import type { Workspace } from '../src/lib/workspace.js';
 export class WorkspaceConflict extends Error {}
 export interface WorkspaceStore {
   read(roomId: string): Promise<{ data: Workspace; etag: string } | null>;

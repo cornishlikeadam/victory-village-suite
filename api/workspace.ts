@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { applyOperation, emptyWorkspace, validRoomId, validateOperation } from '../src/lib/workspace.ts';
-import { blobWorkspaceStore, WorkspaceConflict } from '../server/workspace-store.ts';
-import type { WorkspaceStore } from '../server/workspace-store.ts';
+import { applyOperation, emptyWorkspace, validRoomId, validateOperation } from '../src/lib/workspace.js';
+import { blobWorkspaceStore, WorkspaceConflict } from '../server/workspace-store.js';
+import type { WorkspaceStore } from '../server/workspace-store.js';
 export function createWorkspaceHandler(store: WorkspaceStore, expectedKey = () => process.env.SUITE_EDIT_KEY || '') {
   return async (req: VercelRequest, res: VercelResponse) => {
     res.setHeader('Cache-Control', 'private, no-store');

@@ -10,6 +10,9 @@
     "preview": "vite preview --port 3456"
   },
   "dependencies": {
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
+    "@sparkjsdev/spark": "^2.4.0",
     "@tldraw/sync": "^5.7.0",
     "@vercel/blob": "^2.9.0",
     "@vercel/functions": "^3.11.3",
@@ -18,11 +21,13 @@
     "lucide-react": "^0.454.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "three": "^0.180.0",
     "tldraw": "^5.7.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.180.0",
     "@vercel/node": "^32.0.0",
     "@vitejs/plugin-react": "^4.3.3",
     "autoprefixer": "^10.4.20",
